@@ -87,11 +87,22 @@ jobs:
           git diff --cached --quiet || git commit -m "APK v${{ steps.ver.outputs.name }} [skip ci]"
           git push
 
-      - name: Skapa release (används av uppdateringsfunktionen)
-        if: startsWith(github.ref, 'refs/tags/v')
+      - name: Skapa eller uppdatera release v<version> (används av uppdateringsfunktionen)
         uses: softprops/action-gh-release@v2
         with:
+          tag_name: v${{ steps.ver.outputs.name }}
+          target_commitish: ${{ github.sha }}
+          name: Uhmolah ${{ steps.ver.outputs.name }}
+          make_latest: true
+          body: |
+            Uhmolah ${{ steps.ver.outputs.name }} för LineageOS 23 på OnePlus 13R.
+
+            - Uhmolah.apk / Uhmolah-v${{ steps.ver.outputs.name }}.apk: appen
+            - Uhmolah-magisk.zip: Magisk/KernelSU-modul som installerar appen som systemapp (båda parter i telefonsamtal spelas in)
+
+            Utvecklad av: Shakoor
           files: |
             Uhmolah.apk
             Uhmolah-v${{ steps.ver.outputs.name }}.apk
             Uhmolah-magisk.zip
+            Uhmolah-magisk-v${{ steps.ver.outputs.name }}.zip
