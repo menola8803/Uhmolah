@@ -3,4 +3,4 @@ name=Uhmolah (systemapp)
 version=v@VERSION@
 versionCode=@CODE@
 author=Shakoor · Scandinavian Nexum Consulting AB
-description=Installerar Uhmolah som systemapp på LineageOS 23 (OnePlus 13R) så att båda parter i telefonsamtal spelas in.
+description=Gör Uhmolah till systemapp (LineageOS, OnePlus 13R) så att båda parter spelas in digitalt: telefonsamtal och motparten i WhatsApp. Fungerar med Magisk och KernelSU/KernelSU-Next.
