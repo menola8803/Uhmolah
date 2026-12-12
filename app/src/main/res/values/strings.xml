@@ -119,4 +119,17 @@
     <string name="key_expired">Nyckeln gick ut %1$s.</string>
     <string name="key_ok">Licensen är aktiv. Giltig t.o.m. %1$s.</string>
     <string name="license_active_badge">AKTIV</string>
+    <string name="cancel">Avbryt</string>
+    <string name="sign_title">SIGNERA</string>
+    <string name="sign_here">SIGNERA HÄR</string>
+    <string name="undo">Ångra</string>
+    <string name="redo">Gör om</string>
+    <string name="done">Klar</string>
+    <string name="sign_empty">Rita en signatur först.</string>
+    <string name="signature">Signatur</string>
+    <string name="no_signature_yet">Ingen signatur ännu</string>
+    <string name="sign_landscape">Signera (liggande)</string>
+    <string name="edit_signature">Ändra signatur</string>
+    <string name="delete_signature">Ta bort signatur</string>
+    <string name="sign_landscape_sub">Skärmen vänds till liggande läge så att det finns plats att signera. Ångra och Gör om steg för steg.</string>
 </resources>

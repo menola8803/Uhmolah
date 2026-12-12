@@ -14,7 +14,7 @@ import java.io.File
 /** Inställningar för den enda signaturen och det enda sigillet (Inställningar › Signatur & sigill). */
 data class SignatureSealSettings(
     val strokeWidthPx: Float = 2f,
-    val inkColor: Int = 0xFF1B3A6B.toInt(),
+    val inkColor: Int = INK_BLUE,
     val sealSizePx: Int = 96,
     val sealOpacity: Float = 0.5f,
     val sealRotationDeg: Float = -8f,
@@ -26,9 +26,16 @@ class SignatureSealRepository(private val context: Context) {
     private val signatureFile get() = File(context.filesDir, "signature.png")
     private val sealFile get() = File(context.filesDir, "seal_source.png")
 
+    /** Dragen i den sparade signaturen, så att den kan öppnas och ändras igen (som i Sign). */
+    val strokesFile get() = File(context.filesDir, "signature.json")
+
+    fun signatureBitmap(): Bitmap? = signatureFile.takeIf { it.exists() }?.let { BitmapFactory.decodeFile(it.path) }
+
+    fun deleteSignature() { signatureFile.delete(); strokesFile.delete() }
+
     fun load() = SignatureSealSettings(
         strokeWidthPx = prefs.getFloat("stroke", 2f),
-        inkColor = prefs.getInt("ink", 0xFF1B3A6B.toInt()),
+        inkColor = prefs.getInt("ink", INK_BLUE),
         sealSizePx = prefs.getInt("sealSize", 96),
         sealOpacity = prefs.getFloat("sealOpacity", 0.5f),
         sealRotationDeg = prefs.getFloat("sealRotation", -8f),

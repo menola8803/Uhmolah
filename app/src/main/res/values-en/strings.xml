@@ -118,4 +118,17 @@
     <string name="key_expired">The key expired %1$s.</string>
     <string name="key_ok">The licence is active. Valid until %1$s.</string>
     <string name="license_active_badge">ACTIVE</string>
+    <string name="cancel">Cancel</string>
+    <string name="sign_title">SIGN</string>
+    <string name="sign_here">SIGN HERE</string>
+    <string name="undo">Undo</string>
+    <string name="redo">Redo</string>
+    <string name="done">Done</string>
+    <string name="sign_empty">Draw a signature first.</string>
+    <string name="signature">Signature</string>
+    <string name="no_signature_yet">No signature yet</string>
+    <string name="sign_landscape">Sign (landscape)</string>
+    <string name="edit_signature">Edit signature</string>
+    <string name="delete_signature">Delete signature</string>
+    <string name="sign_landscape_sub">The screen turns to landscape so there is room to sign. Undo and Redo step by step.</string>
 </resources>

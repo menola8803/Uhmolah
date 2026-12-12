@@ -92,6 +92,13 @@
         </receiver>
 
         <activity
+            android:name=".contract.SignActivity"
+            android:exported="false"
+            android:screenOrientation="sensorLandscape"
+            android:theme="@style/Theme.Uhmolah"
+            tools:ignore="DiscouragedApi,LockedOrientationActivity" />
+
+        <activity
             android:name=".service.CaptureActivity"
             android:exported="false"
             android:excludeFromRecents="true"

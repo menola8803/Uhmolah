@@ -27,6 +27,9 @@ import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableFloatStateOf
+import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.foundation.layout.Box
+import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.runtime.mutableStateListOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -177,13 +180,11 @@ fun SignatureSetupScreen(onBack: () -> Unit) {
     val ctx = LocalContext.current
     val repo = remember { SignatureSealRepository(ctx) }
     var s by remember { mutableStateOf(repo.load()) }
-    val strokes = remember { mutableStateListOf<List<Offset>>() }
-    var current by remember { mutableStateOf<List<Offset>>(emptyList()) }
-    var canvasSize by remember { mutableStateOf(androidx.compose.ui.geometry.Size.Zero) }
+    var sigVersion by remember { mutableIntStateOf(0) }
+    val signLauncher = rememberLauncherForActivityResult(ActivityResultContracts.StartActivityForResult()) { sigVersion++ }
     val pickSeal = rememberLauncherForActivityResult(ActivityResultContracts.GetContent()) { uri: Uri? ->
         uri?.let { ctx.contentResolver.openInputStream(it)?.use { input -> repo.saveSealSource(input.readBytes()) } }
     }
-    val ink = Color(s.inkColor)
 
     Column(
         Modifier.fillMaxSize().background(c.ground).verticalScroll(rememberScrollState()).padding(16.dp),
@@ -191,35 +192,21 @@ fun SignatureSetupScreen(onBack: () -> Unit) {
     ) {
         Header(stringResource(R.string.signature_seal), crumb = stringResource(R.string.settings), onBack = onBack)
 
-        Label(stringResource(R.string.draw_signature))
-        Canvas(
-            Modifier.fillMaxWidth().height(160.dp).background(c.paper).border(1.dp, c.line)
-                .onSizeChanged { canvasSize = androidx.compose.ui.geometry.Size(it.width.toFloat(), it.height.toFloat()) }
-                .pointerInput(Unit) {
-                    detectDragGestures(
-                        onDragStart = { current = listOf(it) },
-                        onDrag = { change, _ -> current = current + change.position },
-                        onDragEnd = { strokes += current; current = emptyList() },
-                    )
-                }
-        ) {
-            (strokes + listOf(current)).forEach { line ->
-                line.zipWithNext { a, b -> drawLine(ink, a, b, strokeWidth = s.strokeWidthPx * density, cap = StrokeCap.Round) }
+        UhmCard {
+            Text(stringResource(R.string.signature), fontWeight = FontWeight.ExtraBold, color = c.ink)
+            val sig = remember(sigVersion) { repo.signatureBitmap() }
+            Box(
+                Modifier.fillMaxWidth().height(140.dp).background(c.paper).border(1.dp, c.line),
+                contentAlignment = Alignment.Center,
+            ) {
+                if (sig != null) androidx.compose.foundation.Image(sig.asImageBitmap(), contentDescription = stringResource(R.string.signature), modifier = Modifier.fillMaxSize().padding(12.dp))
+                else Label(stringResource(R.string.no_signature_yet))
             }
-        }
-        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            PlainButton(stringResource(R.string.clear), Modifier.weight(1f)) { strokes.clear() }
-            GoldButton(stringResource(R.string.save_signature), Modifier.weight(1f)) {
-                repo.saveSignature(renderStrokes(strokes, canvasSize, s.strokeWidthPx * 2, s.inkColor))
+            GoldButton(stringResource(if (sig == null) R.string.sign_landscape else R.string.edit_signature)) {
+                signLauncher.launch(android.content.Intent(ctx, se.snc.uhmolah.contract.SignActivity::class.java))
             }
-        }
-        Label(stringResource(R.string.line_width, s.strokeWidthPx.toInt()))
-        Slider(value = s.strokeWidthPx, onValueChange = { s = s.copy(strokeWidthPx = it); repo.save(s) }, valueRange = 1f..5f, steps = 3)
-        Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
-            Label(stringResource(R.string.color))
-            listOf(0xFF1B3A6B, 0xFF1B2230, 0xFF85590C).forEach { col ->
-                Choice(" ", s.inkColor == col.toInt(), Modifier.weight(1f).background(Color(col))) { s = s.copy(inkColor = col.toInt()); repo.save(s) }
-            }
+            if (sig != null) PlainButton(stringResource(R.string.delete_signature)) { repo.deleteSignature(); sigVersion++ }
+            Label(stringResource(R.string.sign_landscape_sub))
         }
 
         UhmCard {
@@ -240,17 +227,6 @@ fun SignatureSetupScreen(onBack: () -> Unit) {
         }
         Label(stringResource(R.string.one_signature_one_seal))
     }
-}
-
-private fun renderStrokes(strokes: List<List<Offset>>, size: androidx.compose.ui.geometry.Size, width: Float, color: Int): Bitmap {
-    val w = size.width.toInt().coerceAtLeast(1); val h = size.height.toInt().coerceAtLeast(1)
-    val bmp = Bitmap.createBitmap(w, h, Bitmap.Config.ARGB_8888)
-    val canvas = android.graphics.Canvas(bmp)
-    val paint = android.graphics.Paint(android.graphics.Paint.ANTI_ALIAS_FLAG).apply {
-        this.color = color; strokeWidth = width; style = android.graphics.Paint.Style.STROKE; strokeCap = android.graphics.Paint.Cap.ROUND
-    }
-    strokes.forEach { line -> line.zipWithNext { a, b -> canvas.drawLine(a.x, a.y, b.x, b.y, paint) } }
-    return bmp
 }
 
 @Composable

@@ -2,6 +2,12 @@
 
 Varje avsnitt visas i appen under Uppdateringar. Skriv bara vad som är nytt eller förbättrat för användaren.
 
+## 1.0.3
+- Ny signeringsyta i liggande läge, samma beprövade metod som i Sign
+- Ångra och Gör om steg för steg, även Rensa kan ångras
+- Mjuka penndrag i blått eller svart bläck
+- Den sparade signaturen kan öppnas och ändras igen
+
 ## 1.0.2
 - Knappen Bekräfta nyckel visar direkt om licensnyckeln är giltig
 - Aktiv licens visas med giltighetsdatum
