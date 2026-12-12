@@ -2,7 +2,7 @@
 
 Gjord för **LineageOS 23 (Android 16) och senare på OnePlus 13R** (kodnamn giulia).
 
-Android-app för Scandinavian Nexum Consulting AB: starta timer, ta foto först, spela in samtal, media eller video, och få ett ifyllt SNC-avtal med arvodesuträkning, signatur och sigill.
+Android-app: starta timer, ta foto först, spela in samtal, media eller video, och få ett ifyllt SNC-avtal med arvodesuträkning, signatur och sigill.
 
 Utvecklad av: Shakoor
 
