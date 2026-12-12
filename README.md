@@ -1,121 +1,128 @@
 # Uhmolah · عموله
 
-Gjord för **LineageOS 23 (Android 16) och senare på OnePlus 13R** (kodnamn giulia).
+Built for **LineageOS 23 (Android 16) and later on the OnePlus 13R** (codename giulia).
 
-Android-app: starta timer, ta foto först, spela in samtal, media eller video, och få ett ifyllt avtal med arvodesuträkning, signatur och sigill.
+Android app: start a timer, take a photo first, record calls, media or video, and get a completed agreement with fee calculation, signature and seal.
 
-Utvecklad av: Shakoor
+Developed by: Shakoor
 
-![Appikon](design/ikon-forhandsvisning.png)
+![App icon](design/ikon-forhandsvisning.png)
 
-## Funktioner
+## Features
 
-- **Timer och serienummer:** varje ärende får ett serienummer, `UHM-ÅÅÅÅ-NNNNNN`. Filerna får nummer som bygger på det: `-S01` skärmbild, `-B01` bild, `-V01` video, `-R01` röst.
-- **Källor:** mikrofon, media i mobilen, telefonsamtal, appsamtal (WhatsApp, Zoom, Teams) och video med fram- och bakkamera samtidigt.
-- **Flytande widget:** dubbeltryck startar inspelningen och enkeltryck stoppar och slutför dokumentet. Widgeten går att dra.
-- **Samtal in/ut:** appen frågar "Starta timer?". Telefonnumret läggs in direkt, och en skärmbild kan tas.
-- **Avtal:** "SNC – Avtal om arvode" fylls i automatiskt med parter, telefon, start och stopp, SNC CEO-uppgifter, filnummer och uträkning.
-- **Prisregel:** första minuten är informativ, men debitering sker från första sekunden: 200 kr per påbörjad minut exklusive moms. Exempel: 6 s blir 200 kr, och 12 min 30 s blir 13 minuter, alltså 2 600 kr plus 650 kr moms (3 250 kr). En faktura skapas automatiskt.
-- **Signatur och sigill:** ställs in under Inställningar. Ett dokument har bara en signatur och ett sigill. Sigillet är en PNG med transparens, och du kan ändra storlek, genomskinlighet och rotation.
-- **Export och delning:** formaten är .docx, .odt, .pdf, .png, .jpg och .jpeg. Dokument kan markeras som färdiga eller ofärdiga (utkast) och delas via e-post, WhatsApp eller till en annan app eller mapp.
-- **Lagring:** `Download/Uhmolah/<serienummer>/`, t.ex. `Download/Uhmolah/UHM-2026-000004/`. Där finns avtal (.docx, .pdf), faktura, ljud, video och skärmbilder. Demo ligger i `Download/Demo/`.
-- **Tema och språk:** ljust tema är standard. Mörkt tema följer Alif-stilen. Appen finns på svenska och engelska.
-- **Licensnyckel:** signerade nycklar (`UHM2-…`) som bara kan skapas med den privata nyckeln på laptopen: `java tools/UhmolahLicens.java skapa 30 2050`. Den privata nyckeln ligger aldrig i repot.
-- **Manuell uppdatering (som i Alif):** appen söker bara när du trycker på knappen. Den laddar ner `Uhmolah.apk` från den senaste GitHub-releasen.
+- **Timer and serial number:** every case gets a serial number, `UHM-YYYY-NNNNNN`. File names build on it: `-S01` screenshot, `-B01` photo, `-V01` video, `-R01` voice.
+- **Sources:** microphone, media on the phone, phone calls, app calls (WhatsApp, Zoom, Teams) and video with the front and back camera at once.
+- **Floating widget:** double-tap starts recording, a single tap stops and completes the documents. The widget can be dragged.
+- **Incoming/outgoing calls:** the app asks "Start timer?". The phone number is filled in automatically, and a screenshot can be taken.
+- **Information period:** the first 0–60 seconds (set in Settings, default 60) are free. During this time you tell the other party that the call is recorded. When the period ends, recording and billing start. When the other party hangs up, the timer stops automatically.
+- **Rate:** chosen after the call: **SEK 9 per minute** (standard) or **SEK 200 per minute** (critical situation), excluding 25 % VAT. Every commenced minute after the information period is charged. Example: 12 min 30 s with 60 s information period = 12 minutes, which is SEK 108 + SEK 27 VAT = SEK 135 at the standard rate.
+- **Channel:** phone call, WhatsApp, Zoom, Teams, or manual voice/video recording is set automatically and saved in the agreement.
+- **Agreement and invoice:** created as .docx and .pdf with the parties, phone number, start and stop with date, place, channel, the files used with their sizes, and the calculation. The layout follows SNC's Interaction and Advisory Fee Agreement. Language follows the app (Swedish or English).
+- **Signature and seal:** set up in Settings on first use. A document has one signature and one seal, placed automatically. The seal is a transparent PNG with adjustable size, opacity and rotation.
+- **Review and adjust:** after OK, the whole agreement can be scrolled page by page and adjusted: edit fields, change rate or channel, move the signature and seal, with undo and redo.
+- **Export and sharing:** .docx, .odt, .pdf, .png, .jpg and .jpeg.
+- **Theme and language:** light theme by default; the dark theme follows the Alif style. The app is available in Swedish and English.
+- **Licence key:** signed keys (`UHM2-…`) that can only be created with the private key on the laptop: `java tools/UhmolahLicens.java skapa 30 2050`. The private key is never in the repository.
+- **Manual updates (as in Alif):** the app only checks when you press the button. It downloads `Uhmolah.apk` from the latest GitHub release and shows what is new in each version.
 
-## Media och lagring
+## Media and storage
 
-Varje samtal eller inspelning får ett eget serienummer, och alla filer sparas i en mapp med samma namn:
+Every call or recording gets its own serial number, and all files are saved in a folder with the same name:
 
 ```
 Download/Uhmolah/UHM-2026-000004/
-  Avtal_UHM-2026-000004.docx
+  Avtal_UHM-2026-000004.docx       agreement (Agreement_… when the app is in English)
   Avtal_UHM-2026-000004.pdf
-  Faktura_UHM-2026-000004.pdf
-  UHM-2026-000004-R01.ogg          röst
-  UHM-2026-000004-V01_dubbel.mp4   video, fram- och bakkamera i samma film
-  UHM-2026-000004-S01.png          skärmbild
+  Faktura_UHM-2026-000004.pdf      invoice
+  UHM-2026-000004-R01.ogg          voice
+  UHM-2026-000004-V01_dubbel.mp4   video, front and back camera in one video
+  UHM-2026-000004-S01.png          screenshot
 ```
 
-**Dela hela ärendet:** öppna ärendet och tryck på *Dela hela ärendet*. Då skickas alla filer i mappen på en gång till WhatsApp, e-post (Thunderbird, K-9, Gmail), Snabbdelning eller Filer. Med *Kopiera till annan mapp* väljer du en mapp, t.ex. på SD-kort eller i Nextcloud, och där skapas en kopia av mappen `UHM-2026-000004`.
+**Share the whole case:** open the case and tap *Share whole case*. All files in the folder are sent at once to WhatsApp, e-mail (Thunderbird, K-9, Gmail), Quick Share or Files. With *Copy to another folder* you pick a folder, for example on an SD card or in Nextcloud, and a copy of the folder `UHM-2026-000004` is created there.
 
-### Ljudformat (Inställningar › Media)
+### Audio format (Settings › Media)
 
-| Val | Inställning | Per minut | Per timme | Kommentar |
+| Option | Setting | Per minute | Per hour | Notes |
 |---|---|---|---|---|
-| **.ogg (Opus)**, standard | 32 kbit/s mono, 48 kHz | ca 0,24 MB | ca 14 MB | Bäst ljud för minst plats när det gäller tal. Samma format som röstmeddelanden i WhatsApp. Spelas i Android, WhatsApp, Thunderbird, VLC och moderna webbläsare. |
-| .m4a (AAC) | 64 kbit/s mono, 44,1 kHz | ca 0,48 MB | ca 29 MB | Spelas överallt, även på äldre iPhone och Windows. Välj det om mottagaren inte kan spela .ogg. |
+| **.ogg (Opus)**, default | 32 kbit/s mono, 48 kHz | about 0.24 MB | about 14 MB | Best speech quality for the smallest size. Same format as WhatsApp voice messages. Plays in Android, WhatsApp, Thunderbird, VLC and modern browsers. |
+| .m4a (AAC) | 64 kbit/s mono, 44.1 kHz | about 0.48 MB | about 29 MB | Plays everywhere, including older iPhones and Windows. Choose it if the recipient can't play .ogg. |
 
-### Kamera (Inställningar › Media)
+### Camera (Settings › Media)
 
-| Val | Resultat |
+| Option | Result |
 |---|---|
-| **Båda**, standard | Fram- och bakkameran samtidigt i **en** film, `-V01_dubbel.mp4`, som i CamOne: bilden delas i två halvor med en guldlinje emellan. |
-| Bak | Bara bakkameran: `-V01_bak.mp4`. |
-| Fram | Bara framkameran: `-V01_fram.mp4`. |
+| **Both**, default | Front and back camera at once in **one** video, `-V01_dubbel.mp4`, as in CamOne: the picture is split into two halves with a gold line between them. |
+| Back | Back camera only: `-V01_bak.mp4`. |
+| Front | Front camera only: `-V01_fram.mp4`. |
 
-Dubbelvideon använder samma beprövade metod som CamOne. Båda kamerorna körs i 4:3, och varje bild skalas lika mycket på bredd och höjd och beskärs på mitten, så att huvuden och ansikten får rätt proportioner. Filmen är stående 3:4 (1080 × 1440). Klarar telefonen inte två kameror samtidigt spelas bakkameran in.
+A video started manually in the app always uses both cameras and shows both live on the recording screen. The widget follows this setting.
 
-### Videokvalitet (Inställningar › Media)
+Dual video uses the same proven method as CamOne. Both cameras run in 4:3, and each picture is scaled equally in width and height and cropped in the centre, so heads and faces keep their proportions. The video is portrait 3:4 (1080 × 1440). If the phone can't run two cameras at once, the back camera is recorded.
 
-Video sparas som .mp4 med AAC-ljud. Dubbelvideon kodas med H.265 (HEVC) när telefonen har en sådan kodare, vilket OnePlus 13R har, och annars med H.264. En kamera spelas in med H.264.
+### Video quality (Settings › Media)
 
-| Val | Båda kamerorna (en film) | En kamera |
+Video is saved as .mp4 with AAC audio. Dual video is encoded with H.265 (HEVC) when the phone has such an encoder, which the OnePlus 13R does, and otherwise with H.264. A single camera is recorded with H.264.
+
+| Option | Both cameras (one video) | One camera |
 |---|---|---|
-| **Effektiv 1080p**, standard | H.265 ca 5 Mbit/s, **ca 38 MB/min** | ca 6 Mbit/s, ca 45 MB/min |
-| Sparläge 720p | H.265 ca 2 Mbit/s, ca 15 MB/min | ca 2,5 Mbit/s, ca 19 MB/min |
-| 480p | ca 0,9 Mbit/s, ca 7 MB/min | ca 1 Mbit/s, ca 7,5 MB/min |
-| Bästa kvalitet | H.264 ca 14 Mbit/s, ca 105 MB/min | kamerans standard, ca 90–120 MB/min |
+| **Efficient 1080p**, default | H.265 about 5 Mbit/s, **about 38 MB/min** | about 6 Mbit/s, about 45 MB/min |
+| Saver 720p | H.265 about 2 Mbit/s, about 15 MB/min | about 2.5 Mbit/s, about 19 MB/min |
+| 480p | about 0.9 Mbit/s, about 7 MB/min | about 1 Mbit/s, about 7.5 MB/min |
+| Best quality | H.264 about 14 Mbit/s, about 105 MB/min | camera default, about 90–120 MB/min |
 
-Storleken räknas från bithastigheten: 5 Mbit/s blir 0,625 MB per sekund, alltså ca 38 MB per minut. 480p tar minst plats; ansikten och miljö syns, men text och detaljer blir suddiga.
+Size follows from the bit rate: 5 Mbit/s is 0.625 MB per second, about 38 MB per minute. 480p takes the least space; faces and surroundings show, but text and detail get blurry.
 
-H.265 spelas på Android, iPhone, Mac och i VLC. På Windows 10 och 11 kan Microsofts gratis HEVC-tillägg eller VLC behövas. Välj *Bästa kvalitet* (H.264) om filmen ska spelas överallt utan tillägg.
+H.265 plays on Android, iPhone, Mac and in VLC. On Windows 10 and 11, Microsoft's free HEVC extension or VLC may be needed. Choose *Best quality* (H.264) if the video must play everywhere without extensions.
 
-## Bygga
+## Building
 
-Kräver Android Studio (eller JDK 17 och Android SDK 36).
+Requires Android Studio (or JDK 17 and Android SDK 36).
 
 ```bash
 ./gradlew testDebugUnitTest assembleDebug
 ```
 
+## LineageOS 23 on the OnePlus 13R
 
-## LineageOS 23 på OnePlus 13R
+The app works as a normal app, but as a **system app** it can record more:
 
-Appen fungerar som vanlig app, men som **systemapp** kan den spela in mer:
-
-| Källa | Vanlig app | Systemapp (modulen) |
+| Source | Normal app | System app (root module) |
 |---|---|---|
-| Telefonsamtal | Mikrofon (slå på högtalaren) | Båda parter direkt från samtalet |
-| Media i mobilen | Mikrofon + internt ljud | Mikrofon + internt ljud |
-| Appsamtal (WhatsApp, Zoom, Teams) | Mikrofon + internt ljud; den andra partens röst via mikrofonen | Mikrofon + internt ljud, om LineageOS släpper röstljudet till systemappar |
-| Mikrofon | Mikrofon | Mikrofon |
+| Phone call | Microphone (turn on the speaker) | Both parties digitally from the call |
+| WhatsApp call | Usually silent: Android blocks other apps while WhatsApp uses the microphone | Other party digitally from WhatsApp's audio; your voice from the microphone |
+| Media on the phone | Microphone + internal audio | Microphone + internal audio |
+| Zoom, Teams | Record with Zoom's or Teams' own recording | Same |
+| Microphone | Microphone | Microphone |
 
-För internt ljud och skärmbild måste du godkänna skärminspelning. Android frågar varje gång.
+Android asks for permission to capture internal audio and screenshots each time.
 
-**Installera som systemapp:** kräver Magisk eller KernelSU på telefonen.
-1. Ladda ner `Uhmolah-magisk.zip` från [Releases](https://github.com/menola8803/Uhmolah/releases/latest) och installera den som modul i Magisk eller KernelSU och starta om telefonen.
-2. Under Inställningar › Systemläge ska det stå "Båda parter spelas in direkt".
-3. Uppdateringar: installera den nya modulen, eller den nya APK:n ovanpå. APK:n måste vara signerad med samma nyckel.
+**Install as a system app (no flashing):** requires a rooted phone with KernelSU-Next, KernelSU or Magisk.
+1. Install or update `Uhmolah.apk` as usual.
+2. Download `Uhmolah-magisk.zip` from [Releases](https://github.com/menola8803/Uhmolah/releases/latest).
+3. In KernelSU-Next: Modules › Install › choose the zip file. Reboot the phone.
+4. In Uhmolah, Settings › Permissions should show that call audio from both parties is allowed.
+5. Updates from inside the app keep the system permission, because they are signed with the same key.
 
-## Begränsningar
+## Limitations
 
-- **Skärmbild och internt ljud:** Android frågar om lov för varje session.
-- **Telefonnummer:** numret kräver behörigheten `READ_CALL_LOG`. Dolda nummer och appsamtal ger inget nummer.
-- **Två kameror samtidigt:** fungerar om telefonen stöder det. Annars spelas bakkameran in.
-- **IMEI:** den som ringer går inte att få fram.
+- **Screenshots and internal audio:** Android asks for permission for each session.
+- **Phone number:** requires the `READ_CALL_LOG` permission. Hidden numbers and app calls give no number.
+- **Two cameras at once:** works if the phone supports it. Otherwise the back camera is recorded.
+- **IMEI:** the caller's IMEI cannot be obtained.
 
-## Struktur
+## Structure
 
 ```
 app/src/main/java/se/snc/uhmolah/
-  domain/     Billing, SerialNumber, LicenseKey, CaseRecord (testade)
-  contract/   ContractText, DocxWriter, DocumentExporter, SignatureSeal
-  storage/    CaseStorage (MediaStore), SerialStore
+  domain/     Billing, SerialNumber, LicenseKey, CaseRecord (tested)
+  contract/   ContractText, ContractLayout, DocxWriter, DocumentExporter, Invoice, SignatureSeal
+  storage/    CaseStorage (MediaStore), SerialStore, CaseArchive
   service/    RecorderService, MixedAudioRecorder, VideoRecorder, FloatingWidgetService, CaptureActivity, CallAudio
+  service/dual/  dual video from CamOne (OpenGL renderer and encoder)
   call/       CallStateReceiver
   update/     UpdateChecker
-  ui/         tema, komponenter och skärmar (Compose)
-design/       appikon
-magisk/       modul som installerar Uhmolah som systemapp
+  ui/         theme, components and screens (Compose)
+design/       app icon
+magisk/       module that installs Uhmolah as a system app (Magisk, KernelSU, KernelSU-Next)
 ```
