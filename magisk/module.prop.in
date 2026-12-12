@@ -3,4 +3,4 @@ name=Uhmolah (system app)
 version=v@VERSION@
 versionCode=@CODE@
 author=Shakoor
-description=Makes Uhmolah a privileged system app (LineageOS, OnePlus 13R) so both parties are recorded digitally: phone calls and the other party in WhatsApp calls. Works with Magisk and KernelSU/KernelSU-Next.
+description=Enables call recording in Uhmolah.
