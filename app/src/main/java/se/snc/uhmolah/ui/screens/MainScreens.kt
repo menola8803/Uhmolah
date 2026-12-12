@@ -5,6 +5,9 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.runtime.DisposableEffect
+import androidx.compose.ui.draw.clip
+import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -130,7 +133,7 @@ fun HomeScreen(onStarted: () -> Unit, onSettings: () -> Unit, onArchive: () -> U
 
 
         GoldButton(stringResource(R.string.start_timer)) {
-            RecorderService.start(ctx, source); onStarted()
+            RecorderService.start(ctx, source, manual = true); onStarted()
         }
         Text(stringResource(R.string.or_double_tap), color = c.mute, fontSize = 12.sp, textAlign = TextAlign.Center, modifier = Modifier.fillMaxWidth())
     }
@@ -165,11 +168,12 @@ fun RecordingScreen(onFinished: () -> Unit) {
             Text(it.serial.toString(), color = c.accentInk, fontFamily = FontFamily.Monospace)
             Label(stringResource(R.string.started_at, it.start.format(CaseRecord.STAMP)))
         }
+        if (r?.source == Source.DUAL_VIDEO) DualViewfinder(Modifier.fillMaxWidth().weight(1f, fill = false))
         Text(
-            "%02d:%02d".format(seconds / 60, seconds % 60), color = c.ink, fontSize = 68.sp,
+            "%02d:%02d".format(seconds / 60, seconds % 60), color = c.ink, fontSize = if (r?.source == Source.DUAL_VIDEO) 40.sp else 68.sp,
             fontWeight = FontWeight.ExtraBold, textAlign = TextAlign.Center, modifier = Modifier.fillMaxWidth(),
         )
-        SineWaves(Modifier.fillMaxWidth().height(60.dp), c.gold)
+        if (r?.source != Source.DUAL_VIDEO) SineWaves(Modifier.fillMaxWidth().height(60.dp), c.gold)
         Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
             UhmCard(Modifier.weight(1f)) { Label(stringResource(R.string.to_invoice)); Text(Billing.formatSek(bill.amountSek), color = c.accentInk, fontSize = 22.sp, fontWeight = FontWeight.ExtraBold) }
             UhmCard(Modifier.weight(1f)) { Label(stringResource(R.string.rate_from_min2)); Text("200 kr/min", color = c.ink, fontSize = 22.sp, fontWeight = FontWeight.ExtraBold) }
@@ -299,3 +303,32 @@ fun sourceLabel(s: Source) = when (s) {
     Source.DUAL_VIDEO -> R.string.src_video
 }
 
+
+/**
+ * Båda kamerorna live, som sökarna i CamOne: bakkameran överst, framkameran under, med guldlinjen emellan
+ * och i samma format (stående 3:4) som filmen. Visas bara när dubbelvideo spelas in.
+ */
+@Composable
+fun DualViewfinder(modifier: Modifier = Modifier) {
+    val c = LocalUhm.current
+    val ctx = LocalContext.current
+    val rec by se.snc.uhmolah.service.LiveCamera.recorder.collectAsState()
+    val back = remember { androidx.camera.view.PreviewView(ctx).apply { scaleType = androidx.camera.view.PreviewView.ScaleType.FILL_CENTER } }
+    val front = remember { androidx.camera.view.PreviewView(ctx).apply { scaleType = androidx.camera.view.PreviewView.ScaleType.FILL_CENTER } }
+    var ready by remember { mutableStateOf(false) }
+    // Sökarna kopplas in när kamerorna är bundna, och bort när skärmen stängs (filmen fortsätter).
+    LaunchedEffect(rec) {
+        val r = rec ?: return@LaunchedEffect
+        repeat(30) { if (r.isDual) { r.attachViewfinders(back.surfaceProvider, front.surfaceProvider); ready = true; return@LaunchedEffect }; delay(100) }
+    }
+    DisposableEffect(rec) { onDispose { rec?.attachViewfinders(null, null) } }
+    Column(
+        modifier.aspectRatio(3f / 4f, matchHeightConstraintsFirst = true)
+            .clip(androidx.compose.foundation.shape.RoundedCornerShape(16.dp)).background(androidx.compose.ui.graphics.Color.Black),
+    ) {
+        androidx.compose.ui.viewinterop.AndroidView({ back }, Modifier.fillMaxWidth().weight(1f))
+        Box(Modifier.fillMaxWidth().height(2.dp).background(c.gold))
+        androidx.compose.ui.viewinterop.AndroidView({ front }, Modifier.fillMaxWidth().weight(1f))
+    }
+    if (!ready && rec != null) Label(stringResource(R.string.viewfinder_starting))
+}

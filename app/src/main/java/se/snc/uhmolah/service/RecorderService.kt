@@ -59,6 +59,7 @@ class RecorderService : LifecycleService() {
             ACTION_START -> start(
                 Source.valueOf(intent.getStringExtra(EXTRA_SOURCE) ?: Source.MICROPHONE.name),
                 intent.getStringExtra(EXTRA_PHONE),
+                manual = intent.getBooleanExtra(EXTRA_MANUAL, false),
             )
             ACTION_STOP -> stopAndFinish()
             ACTION_SCREENSHOT -> {
@@ -71,7 +72,7 @@ class RecorderService : LifecycleService() {
         return START_NOT_STICKY
     }
 
-    private fun start(source: Source, phone: String?) {
+    private fun start(source: Source, phone: String?, manual: Boolean = false) {
         if (RecordingSession.isRecording) return
         val serial = SerialStore(this).takeNext()
         val record = CaseRecord(serial = serial, source = source, start = LocalDateTime.now(), phoneNumber = phone)
@@ -86,7 +87,8 @@ class RecorderService : LifecycleService() {
         )
 
         when {
-            usesCamera -> video = VideoRecorder(this, this, storage, serial).also { it.start() }
+            // Manuell start i appen: alltid båda kamerorna (sökare på inspelningsskärmen). Widgeten följer Inställningar.
+            usesCamera -> video = VideoRecorder(this, this, storage, serial, forceDual = manual).also { LiveCamera.recorder.value = it; it.start() }
             // Media och appsamtal: mikrofon + internt ljud. Användaren godkänner ljudfångsten först.
             source == Source.MEDIA || source == Source.APP_CALL -> startActivity(
                 Intent(this, CaptureActivity::class.java)
@@ -157,7 +159,7 @@ class RecorderService : LifecycleService() {
         recorder?.release(); recorder = null
         recorderFd?.close(); recorderFd = null
         recorderUri?.let(storage::publish); recorderUri = null
-        val videoFiles = video?.stop().orEmpty(); video = null
+        val videoFiles = video?.stop().orEmpty(); video = null; LiveCamera.recorder.value = null
 
         val finished = current.copy(stop = LocalDateTime.now(), files = current.files + videoFiles)
         writeCaseDocuments(this, finished)
@@ -245,6 +247,7 @@ class RecorderService : LifecycleService() {
         const val EXTRA_PROJECTION_CODE = "code"
         const val EXTRA_PROJECTION_DATA = "data"
         const val EXTRA_MODE = "mode"
+        const val EXTRA_MANUAL = "manual"
         const val MODE_AUDIO = "audio"
         private const val CAPTURE_VOICE_OUTPUT = "android.permission.CAPTURE_VOICE_COMMUNICATION_OUTPUT"
 
@@ -254,8 +257,8 @@ class RecorderService : LifecycleService() {
 
         fun stopIntent(context: Context) = Intent(context, RecorderService::class.java).setAction(ACTION_STOP)
 
-        fun start(context: Context, source: Source, phone: String? = null) =
-            ContextCompat.startForegroundService(context, startIntent(context, source, phone))
+        fun start(context: Context, source: Source, phone: String? = null, manual: Boolean = false) =
+            ContextCompat.startForegroundService(context, startIntent(context, source, phone).putExtra(EXTRA_MANUAL, manual))
 
         fun stop(context: Context) = context.startService(stopIntent(context))
     }

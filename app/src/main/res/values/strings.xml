@@ -233,4 +233,5 @@
     <string name="camera_choice_sub">Standard: fram- och bakkameran samtidigt i en film, delad med en guldlinje, som i CamOne. Bak eller fram ger en film från den kameran.</string>
     <string name="video_low">480p</string>
     <string name="video_low_sub">Båda: ca 0,9 Mbit/s, ca 7 MB per minut. En kamera: ca 1 Mbit/s, ca 7,5 MB per minut. Minst plats; text och detaljer blir suddiga.</string>
+    <string name="viewfinder_starting">Kamerorna startar …</string>
 </resources>

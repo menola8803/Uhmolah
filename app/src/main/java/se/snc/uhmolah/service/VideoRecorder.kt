@@ -43,11 +43,29 @@ class VideoRecorder(
     private val owner: LifecycleOwner,
     private val storage: CaseStorage,
     private val serial: SerialNumber,
+    /** Manuell start i appen: båda kamerorna oavsett Inställningar › Media › Kamera. */
+    private val forceDual: Boolean = false,
 ) {
     private val recordings = mutableListOf<Pair<Recording, android.net.Uri>>()
     private val names = mutableListOf<String>()
 
     private var dualRenderer: DualVideoRenderer? = null
+    private var previewBack: Preview? = null
+    private var previewFront: Preview? = null
+
+    /** Dubbelvideo är igång (då kan inspelningsskärmen visa sökarna). */
+    val isDual: Boolean get() = dualRenderer != null
+
+    /**
+     * Visar kamerorna live på inspelningsskärmen (som sökarna i CamOne), eller kopplar bort dem (null) när
+     * skärmen stängs. Filmen påverkas inte: den ritas av samma OpenGL-tråd oavsett sökare.
+     */
+    fun attachViewfinders(back: Preview.SurfaceProvider?, front: Preview.SurfaceProvider?) {
+        ContextCompat.getMainExecutor(context).execute {
+            previewBack?.setSurfaceProvider(back ?: hiddenSurface)
+            previewFront?.setSurfaceProvider(front ?: hiddenSurface)
+        }
+    }
     private var dualRecorder: DualRecorder? = null
     private var dualUri: android.net.Uri? = null
 
@@ -57,7 +75,7 @@ class VideoRecorder(
         future.addListener({
             val provider = future.get()
             provider.unbindAll()
-            val camera = se.snc.uhmolah.AppSettings(context).cameraChoice
+            val camera = if (forceDual) se.snc.uhmolah.CameraChoice.BOTH else se.snc.uhmolah.AppSettings(context).cameraChoice
             val canDual = provider.availableConcurrentCameraInfos.isNotEmpty()
             when {
                 camera == se.snc.uhmolah.CameraChoice.FRONT -> {
@@ -95,8 +113,10 @@ class VideoRecorder(
                     .setResolutionStrategy(ResolutionStrategy(Size(1440, 1080), ResolutionStrategy.FALLBACK_RULE_CLOSEST_LOWER_THEN_HIGHER))
                     .build()
             ).build().also { it.setSurfaceProvider(hiddenSurface) }
-        val groupBack = UseCaseGroup.Builder().addUseCase(preview()).addEffect(r.backEffect).build()
-        val groupFront = UseCaseGroup.Builder().addUseCase(preview()).addEffect(r.frontEffect).build()
+        val pb = preview(); val pf = preview()
+        previewBack = pb; previewFront = pf
+        val groupBack = UseCaseGroup.Builder().addUseCase(pb).addEffect(r.backEffect).build()
+        val groupFront = UseCaseGroup.Builder().addUseCase(pf).addEffect(r.frontEffect).build()
         val cc = provider.bindToLifecycle(listOf(
             ConcurrentCamera.SingleCameraConfig(CameraSelector.DEFAULT_BACK_CAMERA, groupBack, owner),
             ConcurrentCamera.SingleCameraConfig(CameraSelector.DEFAULT_FRONT_CAMERA, groupFront, owner),
@@ -171,9 +191,14 @@ class VideoRecorder(
             runBlocking { rec.stop() }
             dualUri?.let(storage::publish)
         }
-        dualRecorder = null; dualUri = null
+        dualRecorder = null; dualUri = null; previewBack = null; previewFront = null
         dualRenderer?.release(); dualRenderer = null
         ProcessCameraProvider.getInstance(context).get().unbindAll()
         return names.toList()
     }
+}
+
+/** Pågående videoinspelning, så att inspelningsskärmen kan visa sökarna. */
+object LiveCamera {
+    val recorder = kotlinx.coroutines.flow.MutableStateFlow<VideoRecorder?>(null)
 }

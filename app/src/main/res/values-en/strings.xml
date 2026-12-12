@@ -232,4 +232,5 @@
     <string name="camera_choice_sub">Default: front and back camera at once in one video, split by a gold line, as in CamOne. Back or front gives one video from that camera.</string>
     <string name="video_low">480p</string>
     <string name="video_low_sub">Both: about 0.9 Mbit/s, about 7 MB per minute. One camera: about 1 Mbit/s, about 7.5 MB per minute. Smallest; text and detail get blurry.</string>
+    <string name="viewfinder_starting">Cameras starting …</string>
 </resources>
