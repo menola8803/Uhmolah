@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Gör att Uhmolah som systemapp får spela in samtalets ljud (båda parter). -->
+<permissions>
+    <privapp-permissions package="se.snc.uhmolah">
+        <permission name="android.permission.CAPTURE_AUDIO_OUTPUT" />
+        <permission name="android.permission.CAPTURE_VOICE_COMMUNICATION_OUTPUT" />
+    </privapp-permissions>
+</permissions>

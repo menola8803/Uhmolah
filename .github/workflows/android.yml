@@ -57,16 +57,30 @@ jobs:
           fi
           cp Uhmolah.apk "Uhmolah-v${{ steps.ver.outputs.name }}.apk"
 
+      - name: Bygg Magisk/KernelSU-modul (systemapp för LineageOS)
+        run: |
+          VER="${{ steps.ver.outputs.name }}"
+          CODE=$(grep -oP 'versionCode = \K[0-9]+' app/build.gradle.kts)
+          rm -rf build-magisk && cp -r magisk build-magisk
+          sed -e "s/@VERSION@/$VER/" -e "s/@CODE@/$CODE/" magisk/module.prop.in > build-magisk/module.prop
+          rm build-magisk/module.prop.in
+          mkdir -p build-magisk/system/priv-app/Uhmolah
+          cp Uhmolah.apk build-magisk/system/priv-app/Uhmolah/Uhmolah.apk
+          (cd build-magisk && zip -qr "../Uhmolah-magisk-v$VER.zip" .)
+          cp "Uhmolah-magisk-v$VER.zip" Uhmolah-magisk.zip
+
       - uses: actions/upload-artifact@v4
         with:
           name: Uhmolah-v${{ steps.ver.outputs.name }}
-          path: "Uhmolah*.apk"
+          path: |
+            Uhmolah*.apk
+            Uhmolah-magisk*.zip
 
       - name: Lägg APK:erna i repot (apk/)
         if: github.ref == 'refs/heads/main'
         run: |
           mkdir -p apk
-          cp Uhmolah.apk "Uhmolah-v${{ steps.ver.outputs.name }}.apk" apk/
+          cp Uhmolah.apk "Uhmolah-v${{ steps.ver.outputs.name }}.apk" Uhmolah-magisk.zip "Uhmolah-magisk-v${{ steps.ver.outputs.name }}.zip" apk/
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add apk/
@@ -80,3 +94,4 @@ jobs:
           files: |
             Uhmolah.apk
             Uhmolah-v${{ steps.ver.outputs.name }}.apk
+            Uhmolah-magisk.zip

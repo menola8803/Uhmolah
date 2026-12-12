@@ -43,6 +43,7 @@ class RecorderService : LifecycleService() {
     private var recorderFd: ParcelFileDescriptor? = null
     private var recorderUri: Uri? = null
     private var video: VideoRecorder? = null
+    private var mixed: MixedAudioRecorder? = null
     private var fgsTypes = 0
 
     override fun onCreate() {
@@ -60,10 +61,10 @@ class RecorderService : LifecycleService() {
             )
             ACTION_STOP -> stopAndFinish()
             ACTION_SCREENSHOT -> {
-                @Suppress("DEPRECATION")
-                val data: Intent? = intent.getParcelableExtra(EXTRA_PROJECTION_DATA)
+                val data: Intent? = intent.getParcelableExtra(EXTRA_PROJECTION_DATA, Intent::class.java)
                 val code = intent.getIntExtra(EXTRA_PROJECTION_CODE, 0)
-                if (data != null) takeScreenshot(code, data)
+                if (intent.getStringExtra(EXTRA_MODE) == MODE_AUDIO) startMixed(code, data)
+                else if (data != null) takeScreenshot(code, data)
             }
         }
         return START_NOT_STICKY
@@ -82,10 +83,15 @@ class RecorderService : LifecycleService() {
             getString(R.string.notif_recording, serial.toString()),
         )
 
-        if (usesCamera) {
-            video = VideoRecorder(this, this, storage, serial).also { it.start() }
-        } else {
-            startAudio(record)
+        when {
+            usesCamera -> video = VideoRecorder(this, this, storage, serial).also { it.start() }
+            // Media och appsamtal: mikrofon + internt ljud. Användaren godkänner ljudfångsten först.
+            source == Source.MEDIA || source == Source.APP_CALL -> startActivity(
+                Intent(this, CaptureActivity::class.java)
+                    .putExtra(EXTRA_MODE, MODE_AUDIO)
+                    .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+            )
+            else -> startAudio(record)
         }
     }
 
@@ -94,10 +100,13 @@ class RecorderService : LifecycleService() {
         val name = "${serial.fileId(FileKind.VOICE, 1)}.${FileKind.VOICE.extension}"
         val uri = storage.createFile(serial, name, CaseStorage.mimeFor("m4a"))
         val fd = storage.openForWrite(uri)
-        // Obs: Android släpper inte samtalsljud från telefon- eller VoIP-appar (WhatsApp, Zoom, Teams)
-        // till andra appar. Vi spelar därför in via mikrofonen; med högtalaren på hörs båda parter.
-        val rec = (if (Build.VERSION.SDK_INT >= 31) MediaRecorder(this) else @Suppress("DEPRECATION") MediaRecorder()).apply {
-            setAudioSource(MediaRecorder.AudioSource.MIC)
+        // Telefonsamtal: som systemapp på LineageOS (Magisk/KernelSU-modulen) får vi CAPTURE_AUDIO_OUTPUT
+        // och spelar in samtalets ljudström direkt, båda parter. Annars mikrofon (högtalaren på).
+        // VoIP-appar (WhatsApp, Zoom, Teams) går inte via samtalsströmmen och spelas in via mikrofonen.
+        val audioSource = if (record.source == Source.PHONE_CALL && CallAudio.canRecordBothSides(this))
+            MediaRecorder.AudioSource.VOICE_CALL else MediaRecorder.AudioSource.MIC
+        val rec = MediaRecorder(this).apply {
+            setAudioSource(audioSource)
             setOutputFormat(MediaRecorder.OutputFormat.MPEG_4)
             setAudioEncoder(MediaRecorder.AudioEncoder.AAC)
             setAudioEncodingBitRate(128_000)
@@ -110,8 +119,26 @@ class RecorderService : LifecycleService() {
         RecordingSession.update { it.copy(files = it.files + name) }
     }
 
+    /** Mikrofon + internt ljud mixat till …-R01.m4a. Utan godkännande (data = null) bara mikrofon. */
+    private fun startMixed(resultCode: Int, data: Intent?) {
+        val record = RecordingSession.current.value ?: return
+        if (mixed != null) return
+        val projection = data?.let {
+            goForeground(fgsTypes or ServiceInfo.FOREGROUND_SERVICE_TYPE_MEDIA_PROJECTION, getString(R.string.notif_recording, record.serial.toString()))
+            getSystemService(MediaProjectionManager::class.java).getMediaProjection(resultCode, it)
+        }
+        val name = "${record.serial.fileId(FileKind.VOICE, 1)}.${FileKind.VOICE.extension}"
+        val uri = storage.createFile(record.serial, name, CaseStorage.mimeFor("m4a"))
+        val fd = storage.openForWrite(uri)
+        val voice = checkSelfPermission(CAPTURE_VOICE_OUTPUT) == android.content.pm.PackageManager.PERMISSION_GRANTED
+        mixed = MixedAudioRecorder(projection, fd.fileDescriptor, voice).also { it.start() }
+        recorderFd = fd; recorderUri = uri
+        RecordingSession.update { it.copy(files = it.files + name) }
+    }
+
     private fun stopAndFinish() {
         val current = RecordingSession.current.value ?: run { stopSelf(); return }
+        mixed?.stop(); mixed = null
         runCatching { recorder?.stop() }
         recorder?.release(); recorder = null
         recorderFd?.close(); recorderFd = null
@@ -194,6 +221,9 @@ class RecorderService : LifecycleService() {
         const val EXTRA_PHONE = "phone"
         const val EXTRA_PROJECTION_CODE = "code"
         const val EXTRA_PROJECTION_DATA = "data"
+        const val EXTRA_MODE = "mode"
+        const val MODE_AUDIO = "audio"
+        private const val CAPTURE_VOICE_OUTPUT = "android.permission.CAPTURE_VOICE_COMMUNICATION_OUTPUT"
 
         fun startIntent(context: Context, source: Source, phone: String? = null) =
             Intent(context, RecorderService::class.java).setAction(ACTION_START)

@@ -102,4 +102,9 @@
     <string name="icon_color_sub">Hemskärmen kan behöva några sekunder för att visa den nya ikonen.</string>
     <string name="icon_dark">Mörk · Alif</string>
     <string name="icon_light">Ljus</string>
+    <string name="call_audio_both">Båda parter spelas in direkt (systemläge)</string>
+    <string name="call_audio_mic">Mikrofon: slå på högtalaren så hörs båda parter</string>
+    <string name="system_mode">Systemläge (LineageOS)</string>
+    <string name="system_mode_off">Av. Installera modulen Uhmolah-magisk.zip i Magisk eller KernelSU för att spela in båda parter i telefonsamtal.</string>
+    <string name="not_target_device">Appen är gjord för LineageOS 23/24 på OnePlus 13R.</string>
 </resources>

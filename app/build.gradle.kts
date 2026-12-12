@@ -14,12 +14,12 @@ val hasReleaseKey = keystorePath != null && file(keystorePath).exists()
 
 android {
     namespace = "se.snc.uhmolah"
-    compileSdk = 35
+    compileSdk = 36
 
     defaultConfig {
         applicationId = "se.snc.uhmolah"
-        minSdk = 29
-        targetSdk = 35
+        minSdk = 36 // LineageOS 23 (Android 16) och senare
+        targetSdk = 36
         versionCode = 1
         versionName = "1.0.0"
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"

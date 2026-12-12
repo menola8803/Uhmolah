@@ -1,5 +1,7 @@
 # Uhmolah · عموله
 
+Gjord för **LineageOS 23 (Android 16) och senare på OnePlus 13R** (kodnamn giulia).
+
 Android-app för Scandinavian Nexum Consulting AB: starta timer, ta foto först, spela in samtal, media eller video, och få ett ifyllt SNC-avtal med arvodesuträkning, signatur och sigill.
 
 Utvecklad av: Shakoor
@@ -23,19 +25,36 @@ Utvecklad av: Shakoor
 
 ## Bygga
 
-Kräver Android Studio (eller JDK 17 och Android SDK 35).
+Kräver Android Studio (eller JDK 17 och Android SDK 36).
 
 ```bash
 ./gradlew testDebugUnitTest assembleDebug
 ```
 
 
-## Begränsningar i Android
+## LineageOS 23 på OnePlus 13R
 
-- **Samtalsljud:** Android släpper inte ljudet inifrån telefonsamtal eller VoIP-samtal (WhatsApp, Zoom, Teams) till andra appar. Appen spelar därför in via mikrofonen. Med högtalaren på hörs båda parter.
-- **Skärmbild:** användaren måste godkänna skärminspelning. På nyare Android kommer frågan för varje session.
-- **Telefonnummer:** numret kräver behörigheten `READ_CALL_LOG`, som Google Play granskar särskilt. Dolda nummer och appsamtal ger inget nummer.
-- **Två kameror samtidigt:** fungerar bara på telefoner som stöder det. Annars spelas bakkameran in.
+Appen fungerar som vanlig app, men som **systemapp** kan den spela in mer:
+
+| Källa | Vanlig app | Systemapp (modulen) |
+|---|---|---|
+| Telefonsamtal | Mikrofon (slå på högtalaren) | Båda parter direkt från samtalet |
+| Media i mobilen | Mikrofon + internt ljud | Mikrofon + internt ljud |
+| Appsamtal (WhatsApp, Zoom, Teams) | Mikrofon + internt ljud; den andra partens röst via mikrofonen | Mikrofon + internt ljud, om LineageOS släpper röstljudet till systemappar |
+| Mikrofon | Mikrofon | Mikrofon |
+
+För internt ljud och skärmbild måste du godkänna skärminspelning. Android frågar varje gång.
+
+**Installera som systemapp:** kräver Magisk eller KernelSU på telefonen.
+1. Installera `apk/Uhmolah-magisk.zip` som modul i Magisk eller KernelSU och starta om telefonen.
+2. Under Inställningar › Systemläge ska det stå "Båda parter spelas in direkt".
+3. Uppdateringar: installera den nya modulen, eller den nya APK:n ovanpå. APK:n måste vara signerad med samma nyckel.
+
+## Begränsningar
+
+- **Skärmbild och internt ljud:** Android frågar om lov för varje session.
+- **Telefonnummer:** numret kräver behörigheten `READ_CALL_LOG`. Dolda nummer och appsamtal ger inget nummer.
+- **Två kameror samtidigt:** fungerar om telefonen stöder det. Annars spelas bakkameran in.
 - **IMEI:** den som ringer går inte att få fram.
 
 ## Struktur
@@ -45,9 +64,10 @@ app/src/main/java/se/snc/uhmolah/
   domain/     Billing, SerialNumber, LicenseKey, CaseRecord (testade)
   contract/   ContractText, DocxWriter, DocumentExporter, SignatureSeal
   storage/    CaseStorage (MediaStore), SerialStore
-  service/    RecorderService, VideoRecorder, FloatingWidgetService, CaptureActivity
+  service/    RecorderService, MixedAudioRecorder, VideoRecorder, FloatingWidgetService, CaptureActivity, CallAudio
   call/       CallStateReceiver
   update/     UpdateChecker
   ui/         tema, komponenter och skärmar (Compose)
 design/       appikon
+magisk/       modul som installerar Uhmolah som systemapp
 ```

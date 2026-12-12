@@ -101,4 +101,9 @@
     <string name="icon_color_sub">The home screen may take a few seconds to show the new icon.</string>
     <string name="icon_dark">Dark · Alif</string>
     <string name="icon_light">Light</string>
+    <string name="call_audio_both">Both parties recorded directly (system mode)</string>
+    <string name="call_audio_mic">Microphone: turn on the speaker so both parties are heard</string>
+    <string name="system_mode">System mode (LineageOS)</string>
+    <string name="system_mode_off">Off. Install the Uhmolah-magisk.zip module in Magisk or KernelSU to record both parties in phone calls.</string>
+    <string name="not_target_device">The app is made for LineageOS 23/24 on OnePlus 13R.</string>
 </resources>

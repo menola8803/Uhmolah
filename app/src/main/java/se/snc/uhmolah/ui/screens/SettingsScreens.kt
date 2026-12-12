@@ -58,6 +58,7 @@ import se.snc.uhmolah.contract.ExportFormat
 import se.snc.uhmolah.contract.Sharer
 import se.snc.uhmolah.contract.SignatureSealRepository
 import se.snc.uhmolah.domain.LicenseKey
+import se.snc.uhmolah.service.CallAudio
 import se.snc.uhmolah.service.RecordingSession
 import se.snc.uhmolah.storage.CaseStorage
 import se.snc.uhmolah.ui.Choice
@@ -113,6 +114,12 @@ fun SettingsScreen(
             RowKV(stringResource(R.string.demo_folder), "/Download/Demo")
             TextButton(onClick = onSignature) { Text(stringResource(R.string.signature_seal) + " ›", color = c.ink) }
             TextButton(onClick = onTemplates) { Text(stringResource(R.string.documents_templates) + " ›", color = c.ink) }
+        }
+
+        UhmCard(highlight = CallAudio.canRecordBothSides(ctx)) {
+            Text(stringResource(R.string.system_mode), fontWeight = FontWeight.ExtraBold, color = c.ink)
+            Label(stringResource(if (CallAudio.canRecordBothSides(ctx)) R.string.call_audio_both else R.string.system_mode_off))
+            if (!CallAudio.isTargetDevice()) Label(stringResource(R.string.not_target_device))
         }
 
         Label(stringResource(R.string.language))

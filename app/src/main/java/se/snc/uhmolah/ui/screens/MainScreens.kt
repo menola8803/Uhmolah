@@ -43,6 +43,7 @@ import se.snc.uhmolah.contract.ContractText
 import se.snc.uhmolah.domain.Billing
 import se.snc.uhmolah.domain.CaseRecord
 import se.snc.uhmolah.domain.Source
+import se.snc.uhmolah.service.CallAudio
 import se.snc.uhmolah.service.RecorderService
 import se.snc.uhmolah.service.RecordingSession
 import se.snc.uhmolah.storage.SerialStore
@@ -165,6 +166,9 @@ fun RecordingScreen(onFinished: () -> Unit) {
                 Text(it, fontFamily = FontFamily.Monospace, color = c.ink, fontSize = 15.sp)
                 Label(stringResource(R.string.phone_added))
             }
+        }
+        if (r?.source == Source.PHONE_CALL) {
+            Label(stringResource(if (CallAudio.canRecordBothSides(ctx)) R.string.call_audio_both else R.string.call_audio_mic))
         }
         r?.let {
             Text(it.serial.toString(), color = c.accentInk, fontFamily = FontFamily.Monospace)
