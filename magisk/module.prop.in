@@ -1,6 +1,6 @@
 id=uhmolah
-name=Uhmolah (systemapp)
+name=Uhmolah (system app)
 version=v@VERSION@
 versionCode=@CODE@
 author=Shakoor · Scandinavian Nexum Consulting AB
-description=Gör Uhmolah till systemapp (LineageOS, OnePlus 13R) så att båda parter spelas in digitalt: telefonsamtal och motparten i WhatsApp. Fungerar med Magisk och KernelSU/KernelSU-Next.
+description=Makes Uhmolah a privileged system app (LineageOS, OnePlus 13R) so both parties are recorded digitally: phone calls and the other party in WhatsApp calls. Works with Magisk and KernelSU/KernelSU-Next.

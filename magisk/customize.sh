@@ -1,6 +1,6 @@
 #!/system/bin/sh
-# Körs av Magisk och KernelSU/KernelSU-Next vid installation.
-ui_print "- Uhmolah blir systemapp (priv-app) med behörighet för samtalsljud"
+# Run by Magisk and KernelSU/KernelSU-Next during installation.
+ui_print "- Installing Uhmolah as a privileged system app (call audio permission)"
 set_perm_recursive "$MODPATH/system" 0 0 0755 0644
-ui_print "- Klart. Starta om telefonen."
-ui_print "- Kontrollera sedan i Uhmolah: Inställningar › Behörigheter › Samtalsljud från båda parter."
+ui_print "- Done. Reboot the phone."
+ui_print "- Then check in Uhmolah: Settings > Permissions > Call audio from both parties."
