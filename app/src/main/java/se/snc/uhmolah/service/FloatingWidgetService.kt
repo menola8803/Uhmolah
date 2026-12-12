@@ -7,13 +7,11 @@ import android.content.Intent
 import android.content.pm.ServiceInfo
 import android.graphics.Color
 import android.graphics.PixelFormat
-import android.graphics.drawable.GradientDrawable
 import android.os.IBinder
 import android.view.GestureDetector
 import android.view.Gravity
 import android.view.MotionEvent
 import android.view.WindowManager
-import android.widget.TextView
 import androidx.core.app.ServiceCompat
 import se.snc.uhmolah.R
 import se.snc.uhmolah.domain.Source
@@ -27,7 +25,11 @@ import se.snc.uhmolah.domain.Source
 class FloatingWidgetService : Service() {
 
     private lateinit var wm: WindowManager
-    private lateinit var bubble: TextView
+    private lateinit var bubble: WidgetBubbleView
+    private val ticker = android.os.Handler(android.os.Looper.getMainLooper())
+    private val tick = object : Runnable {
+        override fun run() { refresh(RecordingSession.isRecording); ticker.postDelayed(this, 1000) }
+    }
     private lateinit var params: WindowManager.LayoutParams
 
     override fun onBind(intent: Intent?): IBinder? = null
@@ -47,14 +49,7 @@ class FloatingWidgetService : Service() {
 
         wm = getSystemService(WindowManager::class.java)
         val size = (64 * resources.displayMetrics.density).toInt()
-        bubble = TextView(this).apply {
-            text = "2×"
-            setTextColor(Color.rgb(0x1A, 0x14, 0x08))
-            textSize = 14f
-            gravity = Gravity.CENTER
-            contentDescription = getString(R.string.widget_hint)
-            background = GradientDrawable().apply { shape = GradientDrawable.OVAL; setColor(GOLD) }
-        }
+        bubble = WidgetBubbleView(this)
         params = WindowManager.LayoutParams(
             size, size,
             WindowManager.LayoutParams.TYPE_APPLICATION_OVERLAY,
@@ -80,23 +75,25 @@ class FloatingWidgetService : Service() {
         bubble.setOnTouchListener { _, ev -> detector.onTouchEvent(ev) }
         wm.addView(bubble, params)
         refresh(RecordingSession.isRecording)
+        ticker.post(tick)
     }
 
+    /** Visar rätt ikon även när inspelningen startas eller stoppas inifrån appen. */
     private fun refresh(recording: Boolean) {
-        (bubble.background as GradientDrawable).setColor(if (recording) RED else GOLD)
-        bubble.setTextColor(if (recording) Color.WHITE else Color.rgb(0x1A, 0x14, 0x08))
-        bubble.text = if (recording) "■" else "2×"
+        bubble.recording = recording
+        bubble.elapsed = RecordingSession.current.value?.let {
+            val sec = java.time.Duration.between(it.start, java.time.LocalDateTime.now()).seconds.coerceAtLeast(0)
+            "%02d:%02d".format(sec / 60, sec % 60)
+        } ?: ""
     }
 
     override fun onDestroy() {
+        ticker.removeCallbacks(tick)
         runCatching { wm.removeView(bubble) }
         super.onDestroy()
     }
 
     companion object {
-        private val GOLD = Color.rgb(0xE8, 0xB0, 0x4A)
-        private val RED = Color.rgb(0xC8, 0x40, 0x1F)
-
         fun selectedSource(context: Context): Source =
             context.getSharedPreferences("settings", Context.MODE_PRIVATE)
                 .getString("source", Source.MICROPHONE.name)!!.let { Source.valueOf(it) }
