@@ -17,7 +17,7 @@ Developed by: Shakoor
 - **Information period:** the first 0–60 seconds (set in Settings, default 60) are free. During this time you tell the other party that the call is recorded. When the period ends, recording and billing start. When the other party hangs up, the timer stops automatically.
 - **Rate:** chosen after the call: **SEK 9 per minute** (standard) or **SEK 200 per minute** (critical situation), excluding 25 % VAT. Every commenced minute after the information period is charged. Example: 12 min 30 s with 60 s information period = 12 minutes, which is SEK 108 + SEK 27 VAT = SEK 135 at the standard rate.
 - **Channel:** phone call, WhatsApp, Zoom, Teams, or manual voice/video recording is set automatically and saved in the agreement.
-- **Agreement and invoice:** created as .docx and .pdf with the parties, phone number, start and stop with date, place, channel, the files used with their sizes, and the calculation. The layout follows SNC's Interaction and Advisory Fee Agreement. Language follows the app (Swedish or English).
+- **Agreement and invoice:** created as .docx and .pdf with the parties, phone number, start and stop with date, place, channel, the files used with their sizes, and the calculation. The layout follows SNC's Interaction and Advisory Fee Agreement. The agreement is always in English, like the original document; the app itself can be set to Swedish or English.
 - **Signature and seal:** set up in Settings on first use. A document has one signature and one seal, placed automatically. The seal is a transparent PNG with adjustable size, opacity and rotation.
 - **Review and adjust:** after OK, the whole agreement can be scrolled page by page and adjusted: edit fields, change rate or channel, move the signature and seal, with undo and redo.
 - **Export and sharing:** .docx, .odt, .pdf, .png, .jpg and .jpeg.
@@ -31,8 +31,8 @@ Every call or recording gets its own serial number, and all files are saved in a
 
 ```
 Download/Uhmolah/UHM-2026-000004/
-  Avtal_UHM-2026-000004.docx       agreement (Agreement_… when the app is in English)
-  Avtal_UHM-2026-000004.pdf
+  Agreement_UHM-2026-000004.docx   agreement (always in English)
+  Agreement_UHM-2026-000004.pdf
   Faktura_UHM-2026-000004.pdf      invoice
   UHM-2026-000004-R01.ogg          voice
   UHM-2026-000004-V01_dubbel.mp4   video, front and back camera in one video

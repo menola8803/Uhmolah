@@ -1,0 +1,60 @@
+package se.snc.uhmolah.contract
+
+import android.graphics.Bitmap
+import android.graphics.BitmapFactory
+import android.graphics.Canvas
+import androidx.compose.foundation.Image
+import androidx.compose.foundation.border
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.aspectRatio
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.asImageBitmap
+import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.unit.dp
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
+import se.snc.uhmolah.domain.CaseRecord
+import se.snc.uhmolah.storage.CaseStorage
+import se.snc.uhmolah.ui.theme.LocalUhm
+
+/**
+ * Avtalet som riktiga sidor (samma ritning som PDF:en), med signatur och sigill på plats.
+ * Sidorna läggs under varandra så att man scrollar genom hela avtalet i den omgivande vyn.
+ */
+@Composable
+fun ContractPreview(record: CaseRecord, company: Company, modifier: Modifier = Modifier) {
+    val ctx = LocalContext.current
+    val c = LocalUhm.current
+    var pages by remember { mutableStateOf<List<Bitmap>>(emptyList()) }
+    LaunchedEffect(record, company) {
+        pages = withContext(Dispatchers.Default) {
+            val repo = SignatureSealRepository(ctx)
+            val settings = repo.load()
+            fun bmp(i: DocxWriter.Image?) = i?.let { BitmapFactory.decodeByteArray(it.png, 0, it.png.size) }
+            val media = runCatching { CaseStorage(ctx).mediaInfo(record.serial) }.getOrDefault(emptyList())
+            val doc = ContractText.build(record, company, ContractText.LANGUAGE, media)
+            val layout = ContractLayout(doc, bmp(repo.signatureImage()), bmp(repo.sealImage(settings)), settings.sealOverSignature)
+            val scale = 2f
+            (0 until layout.pageCount).map { i ->
+                Bitmap.createBitmap((595 * scale).toInt(), (842 * scale).toInt(), Bitmap.Config.ARGB_8888).also { b ->
+                    val canvas = Canvas(b); canvas.scale(scale, scale); layout.draw(canvas, i)
+                }
+            }
+        }
+    }
+    Column(modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+        pages.forEach { page ->
+            Image(page.asImageBitmap(), contentDescription = null, contentScale = ContentScale.FillWidth,
+                modifier = Modifier.fillMaxWidth().aspectRatio(595f / 842f).border(1.dp, c.line))
+        }
+    }
+}

@@ -218,13 +218,13 @@ fun FinishedScreen(onOpenContract: () -> Unit, onShare: () -> Unit, onHome: () -
             RowKV(stringResource(R.string.to_invoice), Billing.formatSek(b.totalInclVatSek), bold = true)
         }
         Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-            GoldButton(stringResource(R.string.open_contract), Modifier.weight(1f)) { open("Avtal_${r.serial}.pdf") }
+            GoldButton(stringResource(R.string.open_contract), Modifier.weight(1f)) { open("${se.snc.uhmolah.contract.ContractText.fileBase(r)}.pdf") }
             GoldButton(stringResource(R.string.open_invoice), Modifier.weight(1f)) { open("Faktura_${r.serial}.pdf") }
         }
         UhmCard {
             Text("Download/Uhmolah/${r.serial.caseFolderName}/", fontFamily = FontFamily.Monospace, fontSize = 11.sp, color = c.mute)
             Label(stringResource(R.string.tap_to_open))
-            (listOf("Avtal_${r.serial}.pdf", "Avtal_${r.serial}.docx", "Faktura_${r.serial}.pdf") + r.files).forEach { name ->
+            (listOf("${se.snc.uhmolah.contract.ContractText.fileBase(r)}.pdf", "${se.snc.uhmolah.contract.ContractText.fileBase(r)}.docx", "Faktura_${r.serial}.pdf") + r.files).forEach { name ->
                 Text(
                     "• $name", fontFamily = FontFamily.Monospace, fontSize = 12.sp, color = c.accentInk,
                     modifier = Modifier.fillMaxWidth().clickable { open(name) }.padding(vertical = 6.dp),
@@ -276,21 +276,7 @@ fun ContractScreen(onBack: () -> Unit, onShare: () -> Unit) {
                 RecordingSession.show(updated); saved = true
             }
         }
-        Column(
-            Modifier.fillMaxWidth().background(c.paper).border(1.dp, c.line).padding(14.dp),
-            verticalArrangement = Arrangement.spacedBy(6.dp),
-        ) {
-            Text("SCANDINAVIAN NEXUM CONSULTING AB", color = c.accentInk, fontSize = 9.sp, fontWeight = FontWeight.ExtraBold)
-            Text(ContractText.title(r), color = c.paperInk, fontWeight = FontWeight.ExtraBold, fontSize = 15.sp)
-            ContractText.sections(r, company).forEach { s ->
-                Text(s.title, color = c.paperInk, fontWeight = FontWeight.ExtraBold, fontSize = 12.sp)
-                s.body.forEach { Text(it, color = c.paperInk, fontSize = 11.sp) }
-            }
-            se.snc.uhmolah.ui.SignatureBlock(
-                caption = "${company.name} · ${company.ceoName}",
-                counterpartCaption = stringResource(R.string.counterpart) + ": " + r.counterpartName.ifBlank { "[NAMN]" },
-            )
-        }
+        se.snc.uhmolah.contract.ContractPreview(r, company)
         GoldButton(stringResource(R.string.sign_and_share), onClick = onShare)
     }
 }

@@ -295,21 +295,7 @@ fun DefaultContractScreen(onBack: () -> Unit) {
     ) {
         Header(stringResource(R.string.default_contract), crumb = stringResource(R.string.documents_templates), onBack = onBack)
         Label(stringResource(R.string.default_contract_preview_note))
-        Column(
-            Modifier.fillMaxWidth().background(c.paper).border(1.dp, c.line).padding(14.dp),
-            verticalArrangement = Arrangement.spacedBy(6.dp),
-        ) {
-            Text("SCANDINAVIAN NEXUM CONSULTING AB", color = c.accentInk, fontSize = 9.sp, fontWeight = FontWeight.ExtraBold)
-            Text(ContractText.title(r), color = c.paperInk, fontWeight = FontWeight.ExtraBold, fontSize = 15.sp)
-            ContractText.sections(r, company).forEach { s ->
-                Text(s.title, color = c.paperInk, fontWeight = FontWeight.ExtraBold, fontSize = 12.sp)
-                s.body.forEach { Text(it, color = c.paperInk, fontSize = 11.sp) }
-            }
-            se.snc.uhmolah.ui.SignatureBlock(
-                caption = "${company.name} · ${company.ceoName}",
-                counterpartCaption = stringResource(R.string.counterpart) + ": " + r.counterpartName.ifBlank { "[NAMN]" },
-            )
-        }
+        se.snc.uhmolah.contract.ContractPreview(r, company)
         GoldButton(stringResource(R.string.create_demo)) {
             status = ctx.getString(if (createDemoFiles(ctx, force = true)) R.string.demo_created else R.string.export_failed, "")
         }

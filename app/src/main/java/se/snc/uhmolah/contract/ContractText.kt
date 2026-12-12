@@ -44,6 +44,12 @@ private fun t(text: String) = listOf(Span(text))
  */
 object ContractText {
 
+    /** Avtalet skrivs alltid på engelska (som SNC:s dokument "Interaction and Advisory Fee Agreement"). */
+    const val LANGUAGE = "en"
+
+    /** Filnamn utan ändelse: Agreement_UHM-2026-000004. */
+    fun fileBase(record: CaseRecord) = "Agreement_${record.serial}"
+
     class Doc(val blocks: List<Block>, val headerRight: String, val footer: String, val pageWord: String, val ofWord: String)
 
     fun title(record: CaseRecord, lang: String = "sv") =

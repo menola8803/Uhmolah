@@ -24,11 +24,11 @@ class DocumentExporter(private val context: Context) {
     private val signSeal = SignatureSealRepository(context)
 
     fun export(record: CaseRecord, format: ExportFormat, finished: Boolean, company: Company = se.snc.uhmolah.AppSettings(context).company(), demo: Boolean = false): Uri {
-        val lang = se.snc.uhmolah.AppSettings(context).language
+        // Avtalet är alltid på engelska, som SNC:s originaldokument, oavsett appens språk.
+        val lang = ContractText.LANGUAGE
         val doc = ContractText.build(record, company, lang, if (demo) emptyList() else storage.mediaInfo(record.serial))
-        val draft = if (finished) "" else if (lang == "en") "_draft" else "_utkast"
-        val base = if (lang == "en") "Agreement" else "Avtal"
-        val name = "${base}_${record.serial}$draft.${format.ext}"
+        val draft = if (finished) "" else "_draft"
+        val name = "${ContractText.fileBase(record)}$draft.${format.ext}"
         val uri = if (demo) storage.createDemoFile("Demo-$name", CaseStorage.mimeFor(format.ext))
             else storage.createFile(record.serial, name, CaseStorage.mimeFor(format.ext))
         val settings = signSeal.load()

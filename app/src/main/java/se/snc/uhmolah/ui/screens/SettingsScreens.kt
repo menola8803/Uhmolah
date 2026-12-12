@@ -407,7 +407,7 @@ fun ShareScreen(onBack: () -> Unit) {
             }
         }
         GoldButton(stringResource(R.string.share)) {
-            export()?.let { (u, m) -> Sharer.share(ctx, listOf(u), m, "Avtal_${record.serial}") }
+            export()?.let { (u, m) -> Sharer.share(ctx, listOf(u), m, se.snc.uhmolah.contract.ContractText.fileBase(record)) }
         }
         PlainButton(stringResource(R.string.case_folder_save)) {
             export()?.let { status = ctx.getString(R.string.saved_in, "Download/Uhmolah/${record.serial.caseFolderName}/") }
