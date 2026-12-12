@@ -233,4 +233,7 @@
     <string name="video_low">480p</string>
     <string name="video_low_sub">Both: about 0.9 Mbit/s, about 7 MB per minute. One camera: about 1 Mbit/s, about 7.5 MB per minute. Smallest; text and detail get blurry.</string>
     <string name="viewfinder_starting">Cameras starting …</string>
+    <string name="bank_name">Bank</string>
+    <string name="iban_ok">Valid IBAN</string>
+    <string name="iban_invalid">IBAN does not check out. Check the digits.</string>
 </resources>

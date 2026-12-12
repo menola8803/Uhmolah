@@ -234,4 +234,7 @@
     <string name="video_low">480p</string>
     <string name="video_low_sub">Båda: ca 0,9 Mbit/s, ca 7 MB per minut. En kamera: ca 1 Mbit/s, ca 7,5 MB per minut. Minst plats; text och detaljer blir suddiga.</string>
     <string name="viewfinder_starting">Kamerorna startar …</string>
+    <string name="bank_name">Bank</string>
+    <string name="iban_ok">Giltigt IBAN</string>
+    <string name="iban_invalid">IBAN stämmer inte. Kontrollera siffrorna.</string>
 </resources>

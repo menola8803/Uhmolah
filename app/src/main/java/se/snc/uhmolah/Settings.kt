@@ -70,10 +70,27 @@ class AppSettings(context: Context) {
         get() = prefs.getString("bankgiro", "") ?: ""
         set(v) = prefs.edit().putString("bankgiro", v.trim()).apply()
 
+    /** IBAN för betalning från utlandet (sparas utan mellanslag). */
+    var iban: String
+        get() = prefs.getString("iban", "") ?: ""
+        set(v) = prefs.edit().putString("iban", v.filterNot(Char::isWhitespace).uppercase()).apply()
+
+    /** BIC/SWIFT för banken. */
+    var bic: String
+        get() = prefs.getString("bic", "") ?: ""
+        set(v) = prefs.edit().putString("bic", v.trim().uppercase()).apply()
+
+    var bankName: String
+        get() = prefs.getString("bankName", "") ?: ""
+        set(v) = prefs.edit().putString("bankName", v.trim()).apply()
+
     fun company() = se.snc.uhmolah.contract.Company(
         orgNumber = companyOrgNumber.ifBlank { "[ORG.NR]" },
         ceoName = ceoName.ifBlank { "[CEO NAMN]" },
         bankgiro = bankgiro.ifBlank { "[BANKGIRO]" },
+        iban = iban,
+        bic = bic,
+        bankName = bankName,
     )
 
     /** "sv" eller "en". Sparas av Android per app (fungerar även i systemets språkinställningar). */

@@ -98,6 +98,9 @@ fun SettingsScreen(
     var ceo by remember { mutableStateOf(settings.ceoName) }
     var orgNo by remember { mutableStateOf(settings.companyOrgNumber) }
     var bankgiro by remember { mutableStateOf(settings.bankgiro) }
+    var bankName by remember { mutableStateOf(settings.bankName) }
+    var iban by remember { mutableStateOf(settings.iban) }
+    var bic by remember { mutableStateOf(settings.bic) }
     val savedInfo = LicenseKey.parse(savedKey)
     val active = LicenseKey.isValid(savedKey)
 
@@ -151,6 +154,15 @@ fun SettingsScreen(
             OutlinedTextField(ceo, { ceo = it; settings.ceoName = it }, label = { Text(stringResource(R.string.ceo_name)) }, singleLine = true, modifier = Modifier.fillMaxWidth())
             OutlinedTextField(orgNo, { orgNo = it; settings.companyOrgNumber = it }, label = { Text(stringResource(R.string.company_org_no)) }, singleLine = true, modifier = Modifier.fillMaxWidth())
             OutlinedTextField(bankgiro, { bankgiro = it; settings.bankgiro = it }, label = { Text(stringResource(R.string.bankgiro)) }, singleLine = true, modifier = Modifier.fillMaxWidth())
+            OutlinedTextField(bankName, { bankName = it; settings.bankName = it }, label = { Text(stringResource(R.string.bank_name)) }, singleLine = true, modifier = Modifier.fillMaxWidth())
+            OutlinedTextField(iban, { iban = it.uppercase(); settings.iban = it }, label = { Text("IBAN") }, singleLine = true,
+                placeholder = { Text("SE45 5000 0000 0583 9825 7466") },
+                keyboardOptions = KeyboardOptions(capitalization = KeyboardCapitalization.Characters), modifier = Modifier.fillMaxWidth())
+            if (iban.isNotBlank()) Text(
+                if (se.snc.uhmolah.domain.Iban.isValid(iban)) "✓ " + stringResource(R.string.iban_ok) else "✗ " + stringResource(R.string.iban_invalid),
+                color = if (se.snc.uhmolah.domain.Iban.isValid(iban)) c.ok else c.warn, fontSize = 13.sp, fontWeight = FontWeight.Bold)
+            OutlinedTextField(bic, { bic = it.uppercase(); settings.bic = it }, label = { Text("BIC/SWIFT") }, singleLine = true,
+                keyboardOptions = KeyboardOptions(capitalization = KeyboardCapitalization.Characters), modifier = Modifier.fillMaxWidth())
         }
 
         UhmCard {

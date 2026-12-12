@@ -13,7 +13,13 @@ data class Company(
     val bankgiro: String = "[BANKGIRO]",
     val paymentDays: Int = 30,
     val website: String = "snc.center",
+    val iban: String = "",
+    val bic: String = "",
+    val bankName: String = "",
 ) {
+    /** IBAN i grupper om fyra: SE45 5000 0000 0583 9825 7466. */
+    val ibanFormatted: String get() = iban.chunked(4).joinToString(" ")
+
     /** Momsregistreringsnummer: SE + org.nr (10 siffror) + 01. */
     val vatNumber: String
         get() = orgNumber.filter(Char::isDigit).takeIf { it.length == 10 }?.let { "SE${it}01" } ?: "[MOMSREG.NR]"
@@ -117,6 +123,20 @@ object ContractText {
         return rows.map { listOf(it.first, it.second) }
     }
 
+    /** Betalningsuppgifter: kontohavare, bank, IBAN, BIC/SWIFT, bankgiro och referens. */
+    private fun paymentTable(r: CaseRecord, co: Company, en: Boolean) = Block.Table(
+        if (en) listOf("Payment details", "") else listOf("Betalningsuppgifter", ""),
+        listOf(
+            (if (en) "Account holder" else "Kontohavare") to co.name,
+            "Bank" to or(co.bankName, "[BANK]"),
+            "IBAN" to or(co.ibanFormatted, "[IBAN]"),
+            "BIC/SWIFT" to or(co.bic, "[BIC]"),
+            "Bankgiro" to co.bankgiro,
+            (if (en) "Payment reference" else "Betalningsreferens") to r.serial.toString(),
+        ).map { listOf(it.first, it.second) },
+        listOf(0.34f, 0.66f),
+    )
+
     private fun counterpartName(r: CaseRecord) =
         or(listOf(r.counterpartName, r.organisation).filter { it.isNotBlank() }.joinToString(", "), "______________________")
 
@@ -168,6 +188,8 @@ object ContractText {
             Block.Clause("7.1", t("SNC invoices chargeable time monthly in arrears, or after each interaction, at SNC's discretion. Each invoice shall state the date, channel, type of interaction and time charged.")),
             Block.Clause("7.2", t("Payment terms are thirty (30) days net from the invoice date.")),
             Block.Clause("7.3", t("Any objection to an invoice must be submitted in writing within five (5) days of the invoice date. Otherwise, the invoice is deemed accepted.")),
+            Block.Clause("7.4", t("Payment shall be made to the account below, stating the serial number ${r.serial} as reference. Payments from abroad are made by IBAN and BIC/SWIFT.")),
+            paymentTable(r, co, en = true),
             Block.Heading("8.", "CONFIDENTIALITY AND DATA PROTECTION"),
             Block.Clause("8.1", t("Both parties shall keep confidential any information received from the other party in connection with this Agreement, unless the information is already public or disclosure is required by law.")),
             Block.Clause("8.2", t("Personal data shall be processed in accordance with the General Data Protection Regulation (GDPR) and other applicable data protection laws.")),
@@ -238,6 +260,8 @@ object ContractText {
             Block.Clause("7.1", t("SNC fakturerar debiterbar tid månadsvis i efterskott, eller efter varje interaktion, enligt SNC:s bedömning. Varje faktura ska ange datum, kanal, typ av interaktion och debiterad tid.")),
             Block.Clause("7.2", t("Betalningsvillkor är trettio (30) dagar netto från fakturadatum.")),
             Block.Clause("7.3", t("Invändningar mot en faktura ska lämnas skriftligen inom fem (5) dagar från fakturadatum. Annars anses fakturan godkänd.")),
+            Block.Clause("7.4", t("Betalning görs till kontot nedan med serienumret ${r.serial} som referens. Betalning från utlandet görs med IBAN och BIC/SWIFT.")),
+            paymentTable(r, co, en = false),
             Block.Heading("8.", "SEKRETESS OCH DATASKYDD"),
             Block.Clause("8.1", t("Båda parter ska hålla information som mottagits från den andra parten i samband med detta Avtal konfidentiell, om inte informationen redan är offentlig eller ska lämnas ut enligt lag.")),
             Block.Clause("8.2", t("Personuppgifter ska behandlas enligt dataskyddsförordningen (GDPR) och annan tillämplig dataskyddslagstiftning.")),
