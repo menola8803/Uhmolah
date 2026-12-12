@@ -84,6 +84,7 @@ enum class MediaKind(val sv: String, val en: String, val timed: Boolean) {
     VOICE("Röst", "Voice", true),
     VIDEO_BACK("Video, bakkamera", "Video, back camera", true),
     VIDEO_FRONT("Video, framkamera", "Video, front camera", true),
+    VIDEO_DUAL("Video, båda kamerorna", "Video, both cameras", true),
     VIDEO("Video", "Video", true),
     SCREENSHOT("Skärmbild", "Screenshot", false),
     PHOTO("Foto", "Photo", false);
@@ -96,7 +97,7 @@ enum class MediaKind(val sv: String, val en: String, val timed: Boolean) {
             val m = ID.find(fileName) ?: return null
             return when (m.groupValues[1]) {
                 "R" -> VOICE
-                "V" -> when (m.groupValues[2]) { "_bak" -> VIDEO_BACK; "_fram" -> VIDEO_FRONT; else -> VIDEO }
+                "V" -> when (m.groupValues[2]) { "_bak" -> VIDEO_BACK; "_fram" -> VIDEO_FRONT; "_dubbel" -> VIDEO_DUAL; else -> VIDEO }
                 "S" -> SCREENSHOT
                 else -> PHOTO
             }

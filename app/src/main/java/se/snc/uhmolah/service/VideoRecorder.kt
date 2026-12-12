@@ -2,7 +2,20 @@ package se.snc.uhmolah.service
 
 import android.annotation.SuppressLint
 import android.content.Context
+import android.graphics.SurfaceTexture
+import android.util.Size
+import android.view.Surface
 import androidx.camera.core.CameraSelector
+import androidx.camera.core.Preview
+import androidx.camera.core.resolutionselector.AspectRatioStrategy
+import androidx.camera.core.resolutionselector.ResolutionSelector
+import androidx.camera.core.resolutionselector.ResolutionStrategy
+import androidx.lifecycle.lifecycleScope
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.runBlocking
+import se.snc.uhmolah.service.dual.DualRecorder
+import se.snc.uhmolah.service.dual.DualVideoRenderer
+import se.snc.uhmolah.service.dual.DualVideoSpec
 import androidx.camera.core.ConcurrentCamera
 import androidx.camera.core.UseCaseGroup
 import androidx.camera.lifecycle.ProcessCameraProvider
@@ -19,8 +32,11 @@ import se.snc.uhmolah.domain.SerialNumber
 import se.snc.uhmolah.storage.CaseStorage
 
 /**
- * Videoinspelning. Enligt Inställningar › Media: båda kamerorna samtidigt (standard; …-V01_bak.mp4
- * och …-V01_fram.mp4, samma nummer = samma tagning), bara bakkameran (…-V01_bak.mp4) eller bara framkameran (…-V01_fram.mp4).
+ * Videoinspelning enligt Inställningar › Media:
+ *  - Båda (standard): fram- och bakkameran samtidigt i EN film, …-V01_dubbel.mp4, med samma metod som
+ *    CamOne (OpenGL-rendering av båda kamerorna, halvorna med guldlinje emellan, bilden skalas lika i båda
+ *    led). H.265 om telefonen har en sådan kodare. Klarar telefonen inte två kameror: bakkameran.
+ *  - Bak: …-V01_bak.mp4. Fram: …-V01_fram.mp4.
  */
 class VideoRecorder(
     private val context: Context,
@@ -31,32 +47,90 @@ class VideoRecorder(
     private val recordings = mutableListOf<Pair<Recording, android.net.Uri>>()
     private val names = mutableListOf<String>()
 
+    private var dualRenderer: DualVideoRenderer? = null
+    private var dualRecorder: DualRecorder? = null
+    private var dualUri: android.net.Uri? = null
+
     @SuppressLint("MissingPermission")
     fun start() {
         val future = ProcessCameraProvider.getInstance(context)
         future.addListener({
             val provider = future.get()
             provider.unbindAll()
-            val back = videoCapture()
-            val front = videoCapture()
             val camera = se.snc.uhmolah.AppSettings(context).cameraChoice
-            val dual = camera == se.snc.uhmolah.CameraChoice.BOTH && provider.availableConcurrentCameraInfos.isNotEmpty()
-            if (camera == se.snc.uhmolah.CameraChoice.FRONT) {
-                provider.bindToLifecycle(owner, CameraSelector.DEFAULT_FRONT_CAMERA, front)
-                record(front, 1, "fram", withAudio = true)
-            } else if (dual) {
-                val configs = listOf(
-                    ConcurrentCamera.SingleCameraConfig(CameraSelector.DEFAULT_BACK_CAMERA, UseCaseGroup.Builder().addUseCase(back).build(), owner),
-                    ConcurrentCamera.SingleCameraConfig(CameraSelector.DEFAULT_FRONT_CAMERA, UseCaseGroup.Builder().addUseCase(front).build(), owner),
-                )
-                provider.bindToLifecycle(configs)
-                record(back, 1, "bak", withAudio = true)
-                record(front, 1, "fram", withAudio = false)
-            } else {
-                provider.bindToLifecycle(owner, CameraSelector.DEFAULT_BACK_CAMERA, back)
-                record(back, 1, "bak", withAudio = true)
+            val canDual = provider.availableConcurrentCameraInfos.isNotEmpty()
+            when {
+                camera == se.snc.uhmolah.CameraChoice.FRONT -> {
+                    val front = videoCapture()
+                    provider.bindToLifecycle(owner, CameraSelector.DEFAULT_FRONT_CAMERA, front)
+                    record(front, 1, "fram", withAudio = true)
+                }
+                camera == se.snc.uhmolah.CameraChoice.BOTH && canDual && startDual(provider) -> Unit
+                else -> {
+                    val back = videoCapture()
+                    provider.bindToLifecycle(owner, CameraSelector.DEFAULT_BACK_CAMERA, back)
+                    record(back, 1, "bak", withAudio = true)
+                }
             }
         }, ContextCompat.getMainExecutor(context))
+    }
+
+    /** Sökaryta som ingen ser: inspelningen sker från widgeten, men CameraX behöver en yta för förhandsvisningen. */
+    private val hiddenSurface = Preview.SurfaceProvider { request ->
+        val st = SurfaceTexture(0).apply { setDefaultBufferSize(request.resolution.width, request.resolution.height) }
+        val surface = Surface(st)
+        request.provideSurface(surface, ContextCompat.getMainExecutor(context)) { surface.release(); st.release() }
+    }
+
+    /**
+     * Båda kamerorna i en film, som CamOne (CameraViewModel.bindVideo + DualRecorder): bara sökarna (4:3, helst
+     * 1440 × 1080), var och en genom den gemensamma OpenGL-tråden som också ritar filmen.
+     */
+    @SuppressLint("MissingPermission")
+    private fun startDual(provider: ProcessCameraProvider): Boolean = try {
+        val r = DualVideoRenderer()
+        fun preview() = Preview.Builder()
+            .setResolutionSelector(
+                ResolutionSelector.Builder().setAspectRatioStrategy(AspectRatioStrategy.RATIO_4_3_FALLBACK_AUTO_STRATEGY)
+                    .setResolutionStrategy(ResolutionStrategy(Size(1440, 1080), ResolutionStrategy.FALLBACK_RULE_CLOSEST_LOWER_THEN_HIGHER))
+                    .build()
+            ).build().also { it.setSurfaceProvider(hiddenSurface) }
+        val groupBack = UseCaseGroup.Builder().addUseCase(preview()).addEffect(r.backEffect).build()
+        val groupFront = UseCaseGroup.Builder().addUseCase(preview()).addEffect(r.frontEffect).build()
+        val cc = provider.bindToLifecycle(listOf(
+            ConcurrentCamera.SingleCameraConfig(CameraSelector.DEFAULT_BACK_CAMERA, groupBack, owner),
+            ConcurrentCamera.SingleCameraConfig(CameraSelector.DEFAULT_FRONT_CAMERA, groupFront, owner),
+        ))
+        val back = cc.cameras.getOrNull(0)?.cameraInfo?.sensorRotationDegrees ?: 90
+        val front = cc.cameras.getOrNull(1)?.cameraInfo?.sensorRotationDegrees ?: 270
+        r.configure(back, front, mirrorFront = true)
+        dualRenderer = r
+
+        val name = "${serial.fileId(FileKind.VIDEO, 1)}_dubbel.mp4"
+        val uri = storage.createFile(serial, name, "video/mp4")
+        val fd = storage.openForWrite(uri)
+        val rec = DualRecorder(context, r, fd, dualSpec())
+        dualRecorder = rec; dualUri = uri
+        names += name
+        owner.lifecycleScope.launch {
+            if (!rec.start(withAudio = true, orientationHint = 0)) {
+                android.util.Log.w("Uhmolah", "Dubbelvideo kunde inte starta")
+            }
+        }
+        true
+    } catch (e: Exception) {
+        android.util.Log.w("Uhmolah", "Dubbelvideo: bindningen misslyckades, spelar in bakkameran", e)
+        runCatching { provider.unbindAll() }
+        dualRenderer?.release(); dualRenderer = null
+        false
+    }
+
+    /** Inställningar › Media → dubbelvideons kodare, storlek och bithastighet (en film med båda kamerorna). */
+    private fun dualSpec(): DualVideoSpec = when (se.snc.uhmolah.AppSettings(context).videoQuality) {
+        se.snc.uhmolah.VideoQualityChoice.EFFICIENT_1080 -> DualVideoSpec(1440, hevc = true, hevcBitRate = 5_000_000, avcBitRate = 8_000_000)
+        se.snc.uhmolah.VideoQualityChoice.SAVE_720 -> DualVideoSpec(960, hevc = true, hevcBitRate = 2_000_000, avcBitRate = 3_500_000)
+        se.snc.uhmolah.VideoQualityChoice.LOW_480 -> DualVideoSpec(640, hevc = true, hevcBitRate = 900_000, avcBitRate = 1_500_000)
+        se.snc.uhmolah.VideoQualityChoice.BEST_1080 -> DualVideoSpec(1440, hevc = false, hevcBitRate = 14_000_000, avcBitRate = 14_000_000)
     }
 
     /**
@@ -92,6 +166,13 @@ class VideoRecorder(
     fun stop(): List<String> {
         recordings.forEach { (rec, uri) -> rec.stop(); storage.publish(uri) }
         recordings.clear()
+        dualRecorder?.let { rec ->
+            // Väntar tills filmen är färdigskriven (högst några sekunder), så att storleken i avtalet blir rätt.
+            runBlocking { rec.stop() }
+            dualUri?.let(storage::publish)
+        }
+        dualRecorder = null; dualUri = null
+        dualRenderer?.release(); dualRenderer = null
         ProcessCameraProvider.getInstance(context).get().unbindAll()
         return names.toList()
     }

@@ -217,9 +217,9 @@
     <string name="video_efficient">Effektiv 1080p (standard)</string>
     <string name="video_save">Sparläge 720p</string>
     <string name="video_best">Bästa kvalitet 1080p</string>
-    <string name="video_efficient_sub">Ca 6 Mbit/s, ca 45 MB per minut och kamera. Skarp bild till ungefär hälften av storleken.</string>
-    <string name="video_save_sub">Ca 2,5 Mbit/s, ca 19 MB per minut och kamera. För långa samtal eller lite lagring.</string>
-    <string name="video_best_sub">Kamerans standard, ca 90–120 MB per minut och kamera.</string>
+    <string name="video_efficient_sub">Båda kamerorna i en film: H.265 ca 5 Mbit/s, ca 38 MB per minut. En kamera: ca 6 Mbit/s, ca 45 MB per minut.</string>
+    <string name="video_save_sub">Båda: H.265 ca 2 Mbit/s, ca 15 MB per minut. En kamera: ca 2,5 Mbit/s, ca 19 MB per minut.</string>
+    <string name="video_best_sub">Båda: H.264 ca 14 Mbit/s, ca 105 MB per minut. En kamera: kamerans standard, ca 90–120 MB per minut.</string>
     <string name="share_whole_case">Dela hela ärendet</string>
     <string name="copy_to_folder">Kopiera till annan mapp</string>
     <string name="share_whole_case_sub">Alla filer i mappen delas på en gång: WhatsApp, e-post (Thunderbird, K-9, Gmail), Snabbdelning eller Filer.</string>
@@ -230,7 +230,7 @@
     <string name="camera_both">Båda</string>
     <string name="camera_back">Bak</string>
     <string name="camera_front">Fram</string>
-    <string name="camera_choice_sub">Standard: fram- och bakkameran samtidigt, två videofiler. Bak eller fram ger en fil och halva lagringen.</string>
+    <string name="camera_choice_sub">Standard: fram- och bakkameran samtidigt i en film, delad med en guldlinje, som i CamOne. Bak eller fram ger en film från den kameran.</string>
     <string name="video_low">480p</string>
-    <string name="video_low_sub">Ca 1 Mbit/s, ca 7,5 MB per minut och kamera. Minst plats; ansikten och miljö syns, men text och detaljer blir suddiga.</string>
+    <string name="video_low_sub">Båda: ca 0,9 Mbit/s, ca 7 MB per minut. En kamera: ca 1 Mbit/s, ca 7,5 MB per minut. Minst plats; text och detaljer blir suddiga.</string>
 </resources>

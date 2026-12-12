@@ -33,8 +33,7 @@ Download/Uhmolah/UHM-2026-000004/
   Avtal_UHM-2026-000004.pdf
   Faktura_UHM-2026-000004.pdf
   UHM-2026-000004-R01.ogg          röst
-  UHM-2026-000004-V01_bak.mp4      video, bakkamera
-  UHM-2026-000004-V01_fram.mp4     video, framkamera (samma tagning)
+  UHM-2026-000004-V01_dubbel.mp4   video, fram- och bakkamera i samma film
   UHM-2026-000004-S01.png          skärmbild
 ```
 
@@ -51,26 +50,26 @@ Download/Uhmolah/UHM-2026-000004/
 
 | Val | Resultat |
 |---|---|
-| **Båda**, standard | Fram- och bakkameran samtidigt, två videofiler från samma tagning (`-V01_bak.mp4` och `-V01_fram.mp4`). Ljudet ligger i bakkamerans fil. |
-| Bak | Bara bakkameran, en fil. Halva lagringen. |
-| Fram | Bara framkameran, en fil. Halva lagringen. |
+| **Båda**, standard | Fram- och bakkameran samtidigt i **en** film, `-V01_dubbel.mp4`, som i CamOne: bilden delas i två halvor med en guldlinje emellan. |
+| Bak | Bara bakkameran: `-V01_bak.mp4`. |
+| Fram | Bara framkameran: `-V01_fram.mp4`. |
 
-Klarar telefonen inte två kameror samtidigt används bakkameran.
+Dubbelvideon använder samma beprövade metod som CamOne. Båda kamerorna körs i 4:3, och varje bild skalas lika mycket på bredd och höjd och beskärs på mitten, så att huvuden och ansikten får rätt proportioner. Filmen är stående 3:4 (1080 × 1440). Klarar telefonen inte två kameror samtidigt spelas bakkameran in.
 
 ### Videokvalitet (Inställningar › Media)
 
-Video sparas som .mp4 med H.264-bild och AAC-ljud, som spelas på alla telefoner, datorer och i WhatsApp.
+Video sparas som .mp4 med AAC-ljud. Dubbelvideon kodas med H.265 (HEVC) när telefonen har en sådan kodare, vilket OnePlus 13R har, och annars med H.264. En kamera spelas in med H.264.
 
-| Val | Bithastighet | Per minut och kamera | Båda kamerorna |
-|---|---|---|---|
-| **Effektiv 1080p**, standard | ca 6 Mbit/s | ca 45 MB | ca 90 MB |
-| Sparläge 720p | ca 2,5 Mbit/s | ca 19 MB | ca 38 MB |
-| 480p | ca 1 Mbit/s | ca 7,5 MB | ca 15 MB |
-| Bästa kvalitet 1080p | kamerans standard | ca 90–120 MB | ca 180–240 MB |
+| Val | Båda kamerorna (en film) | En kamera |
+|---|---|---|
+| **Effektiv 1080p**, standard | H.265 ca 5 Mbit/s, **ca 38 MB/min** | ca 6 Mbit/s, ca 45 MB/min |
+| Sparläge 720p | H.265 ca 2 Mbit/s, ca 15 MB/min | ca 2,5 Mbit/s, ca 19 MB/min |
+| 480p | ca 0,9 Mbit/s, ca 7 MB/min | ca 1 Mbit/s, ca 7,5 MB/min |
+| Bästa kvalitet | H.264 ca 14 Mbit/s, ca 105 MB/min | kamerans standard, ca 90–120 MB/min |
 
-Storleken räknas från bithastigheten: 6 Mbit/s blir 0,75 MB per sekund, alltså ca 45 MB per minut. Effektiv 1080p ger skarp bild till ungefär halva storleken av kamerans standard. 480p tar minst plats; ansikten och miljö syns, men text och detaljer blir suddiga.
+Storleken räknas från bithastigheten: 5 Mbit/s blir 0,625 MB per sekund, alltså ca 38 MB per minut. 480p tar minst plats; ansikten och miljö syns, men text och detaljer blir suddiga.
 
-H.265 (HEVC) skulle ge ungefär samma bild på ännu mindre plats, men kamerabiblioteket som spelar in med båda kamerorna samtidigt kan i dag inte tvingas till H.265. Därför används H.264 med sänkt bithastighet.
+H.265 spelas på Android, iPhone, Mac och i VLC. På Windows 10 och 11 kan Microsofts gratis HEVC-tillägg eller VLC behövas. Välj *Bästa kvalitet* (H.264) om filmen ska spelas överallt utan tillägg.
 
 ## Bygga
 

@@ -6,8 +6,9 @@ Varje avsnitt visas i appen under Uppdateringar. Skriv bara vad som är nytt ell
 - Ärendemappen heter som serienumret, t.ex. Download/Uhmolah/UHM-2026-000004.
 - Dela hela ärendet: alla filer i mappen till WhatsApp, e-post eller Snabbdelning, eller kopiera mappen till en annan mapp.
 - Röst sparas som .ogg (Opus) som standard: ungefär en fjärdedel av storleken med lika bra tal. .m4a kan väljas.
-- Video: effektiv 1080p som standard (ungefär halva storleken), samt 720p, 480p och bästa kvalitet.
-- Kamera väljs under Inställningar › Media: båda samtidigt (standard), bak eller fram.
+- Dubbelvideo som i CamOne: fram- och bakkameran samtidigt i en film, med rätt proportioner
+- Video: effektiv 1080p med H.265 som standard (ca 38 MB per minut med båda kamerorna), samt 720p, 480p och bästa kvalitet
+- Kamera väljs under Inställningar › Media: båda samtidigt (standard), bak eller fram
 - Kanalen (telefon, WhatsApp, Zoom, Teams, röst eller video) sparas automatiskt i avtalet.
 - Licensnyckeln visas inte i Inställningar när den är giltig.
 - Informationstid (0–60 s, inställbar) innan inspelning och debitering startar; därefter debiteras varje påbörjad minut

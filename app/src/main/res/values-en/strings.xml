@@ -216,9 +216,9 @@
     <string name="video_efficient">Efficient 1080p (default)</string>
     <string name="video_save">Saver 720p</string>
     <string name="video_best">Best quality 1080p</string>
-    <string name="video_efficient_sub">About 6 Mbit/s, about 45 MB per minute per camera. Sharp picture at about half the size.</string>
-    <string name="video_save_sub">About 2.5 Mbit/s, about 19 MB per minute per camera. For long calls or little storage.</string>
-    <string name="video_best_sub">Camera default, about 90–120 MB per minute per camera.</string>
+    <string name="video_efficient_sub">Both cameras in one video: H.265 about 5 Mbit/s, about 38 MB per minute. One camera: about 6 Mbit/s, about 45 MB per minute.</string>
+    <string name="video_save_sub">Both: H.265 about 2 Mbit/s, about 15 MB per minute. One camera: about 2.5 Mbit/s, about 19 MB per minute.</string>
+    <string name="video_best_sub">Both: H.264 about 14 Mbit/s, about 105 MB per minute. One camera: camera default, about 90–120 MB per minute.</string>
     <string name="share_whole_case">Share whole case</string>
     <string name="copy_to_folder">Copy to another folder</string>
     <string name="share_whole_case_sub">All files in the folder are shared at once: WhatsApp, e-mail (Thunderbird, K-9, Gmail), Quick Share or Files.</string>
@@ -229,7 +229,7 @@
     <string name="camera_both">Both</string>
     <string name="camera_back">Back</string>
     <string name="camera_front">Front</string>
-    <string name="camera_choice_sub">Default: front and back camera at once, two video files. Back or front gives one file and half the storage.</string>
+    <string name="camera_choice_sub">Default: front and back camera at once in one video, split by a gold line, as in CamOne. Back or front gives one video from that camera.</string>
     <string name="video_low">480p</string>
-    <string name="video_low_sub">About 1 Mbit/s, about 7.5 MB per minute per camera. Smallest files; faces and surroundings show, but text and detail get blurry.</string>
+    <string name="video_low_sub">Both: about 0.9 Mbit/s, about 7 MB per minute. One camera: about 1 Mbit/s, about 7.5 MB per minute. Smallest; text and detail get blurry.</string>
 </resources>
