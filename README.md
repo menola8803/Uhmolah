@@ -34,7 +34,7 @@ Download/Uhmolah/UHM-2026-000004/
   Faktura_UHM-2026-000004.pdf
   UHM-2026-000004-R01.ogg          röst
   UHM-2026-000004-V01_bak.mp4      video, bakkamera
-  UHM-2026-000004-V02_fram.mp4     video, framkamera
+  UHM-2026-000004-V01_fram.mp4     video, framkamera (samma tagning)
   UHM-2026-000004-S01.png          skärmbild
 ```
 
@@ -51,7 +51,7 @@ Download/Uhmolah/UHM-2026-000004/
 
 | Val | Resultat |
 |---|---|
-| **Båda**, standard | Fram- och bakkameran samtidigt, två videofiler (`-V01_bak.mp4` och `-V02_fram.mp4`). Ljudet ligger i bakkamerans fil. |
+| **Båda**, standard | Fram- och bakkameran samtidigt, två videofiler från samma tagning (`-V01_bak.mp4` och `-V01_fram.mp4`). Ljudet ligger i bakkamerans fil. |
 | Bak | Bara bakkameran, en fil. Halva lagringen. |
 | Fram | Bara framkameran, en fil. Halva lagringen. |
 

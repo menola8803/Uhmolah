@@ -62,21 +62,15 @@ object ContractText {
         return Doc(blocks.take(at) + table + blocks.drop(at), headerRight, footer, pageWord, ofWord)
     }
 
-    /** Filerna i ärendemappen: vilka filer, om det var röst eller video, storlek och längd. */
+    /** Filerna som användes i ärendet och deras storlek. Filnamnet visar om det är röst (R), video (V) eller bild (S/B). */
     private fun mediaTable(r: CaseRecord, media: List<se.snc.uhmolah.domain.MediaFileInfo>, en: Boolean): Block.Table {
         val lang = if (en) "en" else "sv"
-        val rows = if (media.isNotEmpty()) media.map { m ->
-            listOf(m.name, m.kind.label(lang), listOfNotNull(m.sizeText(lang), m.durationText()).joinToString(" · "))
-        } else r.files.map { name ->
-            listOf(name, se.snc.uhmolah.domain.MediaKind.of(name)?.label(lang) ?: "–", "–")
-        }
-        val total = media.sumOf { it.sizeBytes }
-        val sum = if (media.isNotEmpty()) listOf(listOf(if (en) "Total" else "Totalt", "${media.size} " + if (en) "files" else "filer",
-            se.snc.uhmolah.domain.MediaFileInfo("", se.snc.uhmolah.domain.MediaKind.VOICE, total).sizeText(lang))) else emptyList()
+        val rows = if (media.isNotEmpty()) media.map { listOf(it.name, it.sizeText(lang)) }
+            else r.files.map { listOf(it, "–") }
         return Block.Table(
-            if (en) listOf("Recorded file", "Type", "Size · length") else listOf("Inspelad fil", "Typ", "Storlek · längd"),
-            rows.ifEmpty { listOf(listOf("–", "–", "–")) } + sum,
-            listOf(0.50f, 0.24f, 0.26f),
+            if (en) listOf("File used", "Size") else listOf("Använd fil", "Storlek"),
+            rows.ifEmpty { listOf(listOf("–", "–")) },
+            listOf(0.72f, 0.28f),
         )
     }
 

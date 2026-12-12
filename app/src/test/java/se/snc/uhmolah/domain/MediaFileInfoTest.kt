@@ -8,7 +8,7 @@ class MediaFileInfoTest {
     @Test fun kindFromFileName() {
         assertEquals(MediaKind.VOICE, MediaKind.of("UHM-2026-000004-R01.ogg"))
         assertEquals(MediaKind.VIDEO_BACK, MediaKind.of("UHM-2026-000004-V01_bak.mp4"))
-        assertEquals(MediaKind.VIDEO_FRONT, MediaKind.of("UHM-2026-000004-V02_fram.mp4"))
+        assertEquals(MediaKind.VIDEO_FRONT, MediaKind.of("UHM-2026-000004-V01_fram.mp4"))
         assertEquals(MediaKind.SCREENSHOT, MediaKind.of("UHM-2026-000004-S01.png"))
         assertEquals(MediaKind.PHOTO, MediaKind.of("UHM-2026-000004-B01.jpg"))
         assertNull(MediaKind.of("Avtal_UHM-2026-000004.pdf"))

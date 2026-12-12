@@ -20,7 +20,7 @@ import se.snc.uhmolah.storage.CaseStorage
 
 /**
  * Videoinspelning. Enligt Inställningar › Media: båda kamerorna samtidigt (standard; …-V01_bak.mp4
- * och …-V02_fram.mp4), bara bakkameran (…-V01_bak.mp4) eller bara framkameran (…-V01_fram.mp4).
+ * och …-V01_fram.mp4, samma nummer = samma tagning), bara bakkameran (…-V01_bak.mp4) eller bara framkameran (…-V01_fram.mp4).
  */
 class VideoRecorder(
     private val context: Context,
@@ -51,7 +51,7 @@ class VideoRecorder(
                 )
                 provider.bindToLifecycle(configs)
                 record(back, 1, "bak", withAudio = true)
-                record(front, 2, "fram", withAudio = false)
+                record(front, 1, "fram", withAudio = false)
             } else {
                 provider.bindToLifecycle(owner, CameraSelector.DEFAULT_BACK_CAMERA, back)
                 record(back, 1, "bak", withAudio = true)
