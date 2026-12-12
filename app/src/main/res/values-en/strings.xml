@@ -236,4 +236,11 @@
     <string name="bank_name">Bank</string>
     <string name="iban_ok">Valid IBAN</string>
     <string name="iban_invalid">IBAN does not check out. Check the digits.</string>
+    <string name="bank_details">Bank details</string>
+    <string name="bank_details_sub">Written into the agreement (.docx and .pdf, section 7.4) and the invoice. Changing them here or in a document updates both.</string>
+    <string name="account_holder">Account holder</string>
+    <string name="clearing">Clearing no.</string>
+    <string name="account_number">Account number</string>
+    <string name="bank_save">Save and update documents</string>
+    <string name="bank_saved">Saved. Documents in %1$d cases are updated.</string>
 </resources>

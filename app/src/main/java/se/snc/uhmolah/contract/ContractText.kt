@@ -13,16 +13,34 @@ data class Company(
     val bankgiro: String = "[BANKGIRO]",
     val paymentDays: Int = 30,
     val website: String = "snc.center",
-    val iban: String = "",
-    val bic: String = "",
-    val bankName: String = "",
+    val bank: BankDetails = BankDetails(),
 ) {
+    val iban: String get() = bank.iban
+    val bic: String get() = bank.bic
+    val bankName: String get() = bank.bankName
     /** IBAN i grupper om fyra: SE45 5000 0000 0583 9825 7466. */
-    val ibanFormatted: String get() = iban.chunked(4).joinToString(" ")
+    val ibanFormatted: String get() = bank.ibanFormatted
 
     /** Momsregistreringsnummer: SE + org.nr (10 siffror) + 01. */
     val vatNumber: String
         get() = orgNumber.filter(Char::isDigit).takeIf { it.length == 10 }?.let { "SE${it}01" } ?: "[MOMSREG.NR]"
+}
+
+/**
+ * Bankuppgifter för betalning. Sparas under Inställningar › Bankuppgifter och skrivs in i avtalet
+ * (punkt 7.4) och fakturan. Ändras de, i Inställningar eller via Justera i ett dokument, sparas de på
+ * båda ställena och dokumenten skrivs om.
+ */
+data class BankDetails(
+    val accountHolder: String = "Scandinavian Nexum Consulting AB",
+    val bankName: String = "",
+    val clearing: String = "",
+    val accountNumber: String = "",
+    val iban: String = "",
+    val bic: String = "",
+    val bankgiro: String = "",
+) {
+    val ibanFormatted: String get() = iban.filterNot(Char::isWhitespace).uppercase().chunked(4).joinToString(" ")
 }
 
 /** Byggstenar i avtalet. Samma struktur ritas som PDF, Word, ODT och bild. */
@@ -126,12 +144,15 @@ object ContractText {
     /** Betalningsuppgifter: kontohavare, bank, IBAN, BIC/SWIFT, bankgiro och referens. */
     private fun paymentTable(r: CaseRecord, co: Company, en: Boolean) = Block.Table(
         if (en) listOf("Payment details", "") else listOf("Betalningsuppgifter", ""),
-        listOf(
-            (if (en) "Account holder" else "Kontohavare") to co.name,
-            "Bank" to or(co.bankName, "[BANK]"),
+        listOfNotNull(
+            (if (en) "Account holder" else "Kontohavare") to or(co.bank.accountHolder, co.name),
+            "Bank" to or(co.bank.bankName, "[BANK]"),
+            if (co.bank.clearing.isNotBlank() || co.bank.accountNumber.isNotBlank())
+                (if (en) "Clearing / account no." else "Clearing / kontonummer") to listOf(co.bank.clearing, co.bank.accountNumber).filter { it.isNotBlank() }.joinToString(" / ")
+            else null,
             "IBAN" to or(co.ibanFormatted, "[IBAN]"),
             "BIC/SWIFT" to or(co.bic, "[BIC]"),
-            "Bankgiro" to co.bankgiro,
+            "Bankgiro" to or(co.bank.bankgiro.takeUnless { it.startsWith("[") }, "[BANKGIRO]"),
             (if (en) "Payment reference" else "Betalningsreferens") to r.serial.toString(),
         ).map { listOf(it.first, it.second) },
         listOf(0.34f, 0.66f),

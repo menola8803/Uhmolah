@@ -84,13 +84,30 @@ class AppSettings(context: Context) {
         get() = prefs.getString("bankName", "") ?: ""
         set(v) = prefs.edit().putString("bankName", v.trim()).apply()
 
+    /** Kontohavare (standard: företagsnamnet). */
+    var accountHolder: String
+        get() = prefs.getString("accountHolder", "Scandinavian Nexum Consulting AB") ?: ""
+        set(v) = prefs.edit().putString("accountHolder", v.trim()).apply()
+
+    var clearingNumber: String
+        get() = prefs.getString("clearing", "") ?: ""
+        set(v) = prefs.edit().putString("clearing", v.trim()).apply()
+
+    var accountNumber: String
+        get() = prefs.getString("accountNumber", "") ?: ""
+        set(v) = prefs.edit().putString("accountNumber", v.trim()).apply()
+
+    /** Alla bankuppgifter på en gång (Inställningar › Bankuppgifter och Justera i dokumentet). */
+    var bank: se.snc.uhmolah.contract.BankDetails
+        get() = se.snc.uhmolah.contract.BankDetails(accountHolder, bankName, clearingNumber, accountNumber, iban, bic, bankgiro)
+        set(b) { accountHolder = b.accountHolder; bankName = b.bankName; clearingNumber = b.clearing; accountNumber = b.accountNumber
+                 iban = b.iban; bic = b.bic; bankgiro = b.bankgiro }
+
     fun company() = se.snc.uhmolah.contract.Company(
         orgNumber = companyOrgNumber.ifBlank { "[ORG.NR]" },
         ceoName = ceoName.ifBlank { "[CEO NAMN]" },
         bankgiro = bankgiro.ifBlank { "[BANKGIRO]" },
-        iban = iban,
-        bic = bic,
-        bankName = bankName,
+        bank = bank,
     )
 
     /** "sv" eller "en". Sparas av Android per app (fungerar även i systemets språkinställningar). */

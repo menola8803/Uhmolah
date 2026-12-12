@@ -97,8 +97,12 @@ class InvoiceWriter(private val context: Context) {
         // Betalning
         y += 24f
         c.drawText("BETALNING", 40f, y, p(9f, gold, true)); y += 15f
+        c.drawText("Kontohavare: ${co.bank.accountHolder.ifBlank { co.name }}", 40f, y, p(9.5f)); y += 14f
         c.drawText("Bankgiro: ${co.bankgiro}", 40f, y, p(9.5f)); y += 14f
         if (co.bankName.isNotBlank()) { c.drawText("Bank: ${co.bankName}", 40f, y, p(9.5f)); y += 14f }
+        if (co.bank.clearing.isNotBlank() || co.bank.accountNumber.isNotBlank()) {
+            c.drawText("Clearing / konto: ${listOf(co.bank.clearing, co.bank.accountNumber).filter { it.isNotBlank() }.joinToString(" / ")}", 40f, y, p(9.5f)); y += 14f
+        }
         c.drawText("IBAN: ${co.ibanFormatted.ifBlank { "[IBAN]" }}", 40f, y, p(9.5f)); y += 14f
         c.drawText("BIC/SWIFT: ${co.bic.ifBlank { "[BIC]" }}", 40f, y, p(9.5f)); y += 14f
         c.drawText("Ange fakturanummer ${r.serial} som referens.", 40f, y, p(9.5f)); y += 14f

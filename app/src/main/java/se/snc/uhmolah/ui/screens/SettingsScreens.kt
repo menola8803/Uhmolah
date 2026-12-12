@@ -97,10 +97,8 @@ fun SettingsScreen(
     var camera by remember { mutableStateOf(settings.cameraChoice) }
     var ceo by remember { mutableStateOf(settings.ceoName) }
     var orgNo by remember { mutableStateOf(settings.companyOrgNumber) }
-    var bankgiro by remember { mutableStateOf(settings.bankgiro) }
-    var bankName by remember { mutableStateOf(settings.bankName) }
-    var iban by remember { mutableStateOf(settings.iban) }
-    var bic by remember { mutableStateOf(settings.bic) }
+    var bank by remember { mutableStateOf(settings.bank) }
+    var bankMsg by remember { mutableStateOf("") }
     val savedInfo = LicenseKey.parse(savedKey)
     val active = LicenseKey.isValid(savedKey)
 
@@ -153,16 +151,34 @@ fun SettingsScreen(
             Text(stringResource(R.string.company_details), fontWeight = FontWeight.ExtraBold, color = c.ink)
             OutlinedTextField(ceo, { ceo = it; settings.ceoName = it }, label = { Text(stringResource(R.string.ceo_name)) }, singleLine = true, modifier = Modifier.fillMaxWidth())
             OutlinedTextField(orgNo, { orgNo = it; settings.companyOrgNumber = it }, label = { Text(stringResource(R.string.company_org_no)) }, singleLine = true, modifier = Modifier.fillMaxWidth())
-            OutlinedTextField(bankgiro, { bankgiro = it; settings.bankgiro = it }, label = { Text(stringResource(R.string.bankgiro)) }, singleLine = true, modifier = Modifier.fillMaxWidth())
-            OutlinedTextField(bankName, { bankName = it; settings.bankName = it }, label = { Text(stringResource(R.string.bank_name)) }, singleLine = true, modifier = Modifier.fillMaxWidth())
-            OutlinedTextField(iban, { iban = it.uppercase(); settings.iban = it }, label = { Text("IBAN") }, singleLine = true,
+        }
+
+        // Bankuppgifter: lagras här och skrivs in i avtalet (.docx/.pdf, punkt 7.4) och fakturan.
+        UhmCard {
+            Text(stringResource(R.string.bank_details), fontWeight = FontWeight.ExtraBold, color = c.ink)
+            Label(stringResource(R.string.bank_details_sub))
+            OutlinedTextField(bank.accountHolder, { bank = bank.copy(accountHolder = it); bankMsg = "" }, label = { Text(stringResource(R.string.account_holder)) }, singleLine = true, modifier = Modifier.fillMaxWidth())
+            OutlinedTextField(bank.bankName, { bank = bank.copy(bankName = it); bankMsg = "" }, label = { Text(stringResource(R.string.bank_name)) }, singleLine = true, modifier = Modifier.fillMaxWidth())
+            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                OutlinedTextField(bank.clearing, { bank = bank.copy(clearing = it); bankMsg = "" }, label = { Text(stringResource(R.string.clearing)) }, singleLine = true,
+                    keyboardOptions = KeyboardOptions(keyboardType = androidx.compose.ui.text.input.KeyboardType.Number), modifier = Modifier.weight(0.4f))
+                OutlinedTextField(bank.accountNumber, { bank = bank.copy(accountNumber = it); bankMsg = "" }, label = { Text(stringResource(R.string.account_number)) }, singleLine = true,
+                    keyboardOptions = KeyboardOptions(keyboardType = androidx.compose.ui.text.input.KeyboardType.Number), modifier = Modifier.weight(0.6f))
+            }
+            OutlinedTextField(bank.iban, { bank = bank.copy(iban = it.uppercase()); bankMsg = "" }, label = { Text("IBAN") }, singleLine = true,
                 placeholder = { Text("SE45 5000 0000 0583 9825 7466") },
                 keyboardOptions = KeyboardOptions(capitalization = KeyboardCapitalization.Characters), modifier = Modifier.fillMaxWidth())
-            if (iban.isNotBlank()) Text(
-                if (se.snc.uhmolah.domain.Iban.isValid(iban)) "✓ " + stringResource(R.string.iban_ok) else "✗ " + stringResource(R.string.iban_invalid),
-                color = if (se.snc.uhmolah.domain.Iban.isValid(iban)) c.ok else c.warn, fontSize = 13.sp, fontWeight = FontWeight.Bold)
-            OutlinedTextField(bic, { bic = it.uppercase(); settings.bic = it }, label = { Text("BIC/SWIFT") }, singleLine = true,
+            if (bank.iban.isNotBlank()) Text(
+                if (se.snc.uhmolah.domain.Iban.isValid(bank.iban)) "✓ " + stringResource(R.string.iban_ok) else "✗ " + stringResource(R.string.iban_invalid),
+                color = if (se.snc.uhmolah.domain.Iban.isValid(bank.iban)) c.ok else c.warn, fontSize = 13.sp, fontWeight = FontWeight.Bold)
+            OutlinedTextField(bank.bic, { bank = bank.copy(bic = it.uppercase()); bankMsg = "" }, label = { Text("BIC/SWIFT") }, singleLine = true,
                 keyboardOptions = KeyboardOptions(capitalization = KeyboardCapitalization.Characters), modifier = Modifier.fillMaxWidth())
+            OutlinedTextField(bank.bankgiro, { bank = bank.copy(bankgiro = it); bankMsg = "" }, label = { Text(stringResource(R.string.bankgiro)) }, singleLine = true, modifier = Modifier.fillMaxWidth())
+            GoldButton(stringResource(R.string.bank_save)) {
+                val n = se.snc.uhmolah.service.BankUpdate.apply(ctx, bank)
+                bankMsg = ctx.getString(R.string.bank_saved, n)
+            }
+            if (bankMsg.isNotEmpty()) Text("✓ $bankMsg", color = c.ok, fontWeight = FontWeight.Bold, fontSize = 13.sp)
         }
 
         UhmCard {
