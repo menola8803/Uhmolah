@@ -39,6 +39,7 @@ class CaseArchive(context: Context) {
         .put("place", r.place).put("phone", r.phoneNumber)
         .put("name", r.counterpartName).put("org", r.organisation).put("orgNo", r.orgNumber)
         .put("finished", r.finished)
+        .put("info", r.infoSeconds).put("rate", r.rate.name).put("rateChosen", r.rateChosen)
         .put("files", JSONArray(r.files))
 
     private fun fromJson(o: JSONObject): CaseRecord? {
@@ -55,6 +56,9 @@ class CaseArchive(context: Context) {
             organisation = o.optString("org"),
             orgNumber = o.optString("orgNo"),
             finished = o.optBoolean("finished", true),
+            infoSeconds = o.optInt("info", 60),
+            rate = runCatching { se.snc.uhmolah.domain.Rate.valueOf(o.getString("rate")) }.getOrDefault(se.snc.uhmolah.domain.Rate.STANDARD),
+            rateChosen = o.optBoolean("rateChosen", false),
             files = files,
         )
     }

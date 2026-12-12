@@ -40,12 +40,17 @@ class AppSettings(context: Context) {
 
     /** Företagsuppgifter som står i avtalet (SNC CEO-uppgifter). */
     var ceoName: String
-        get() = prefs.getString("ceoName", "") ?: ""
+        get() = prefs.getString("ceoName", "Claes Shakoor Sundman") ?: ""
         set(v) = prefs.edit().putString("ceoName", v.trim()).apply()
 
     var companyOrgNumber: String
-        get() = prefs.getString("companyOrgNo", "") ?: ""
+        get() = prefs.getString("companyOrgNo", "559581-2412") ?: ""
         set(v) = prefs.edit().putString("companyOrgNo", v.trim()).apply()
+
+    /** Informationstid före inspelning och debitering, 0–60 sekunder. */
+    var infoSeconds: Int
+        get() = prefs.getInt("infoSeconds", 60)
+        set(v) = prefs.edit().putInt("infoSeconds", v.coerceIn(0, 60)).apply()
 
     var bankgiro: String
         get() = prefs.getString("bankgiro", "") ?: ""

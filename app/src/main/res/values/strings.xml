@@ -116,6 +116,8 @@
     <string name="overlay_open_permission">Öppna behörigheten</string>
     <string name="confirm_key">Bekräfta nyckel</string>
     <string name="key_invalid">Nyckeln är ogiltig. Kontrollera att hela nyckeln är inklistrad.</string>
+    <string name="key_old_format">Detta är en gammal nyckel (UHM-…) som inte längre gäller. Använd en signerad nyckel som börjar med UHM2-.</string>
+    <string name="change_key">Byt nyckel</string>
     <string name="key_expired">Nyckeln gick ut %1$s.</string>
     <string name="key_ok">Licensen är aktiv. Giltig t.o.m. %1$s.</string>
     <string name="license_active_badge">AKTIV</string>

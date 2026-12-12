@@ -86,7 +86,8 @@ fun SettingsScreen(
     val settings = remember { AppSettings(ctx) }
     var theme by remember { mutableStateOf(settings.theme) }
     var lang by remember { mutableStateOf(settings.language) }
-    var key by remember { mutableStateOf(settings.licenseKey) }
+    var key by remember { mutableStateOf("") }
+    var changeKey by remember { mutableStateOf(false) }
     var savedKey by remember { mutableStateOf(settings.licenseKey) }
     var keyMessage by remember { mutableStateOf<Pair<Boolean, String>?>(null) }
     var icon by remember { mutableStateOf(AppIcon.current(ctx)) }
@@ -110,25 +111,33 @@ fun SettingsScreen(
             if (active && savedInfo != null) {
                 Label(stringResource(R.string.valid_until, savedInfo.validUntil.toString()))
             }
-            OutlinedTextField(
-                value = key, onValueChange = { key = it.uppercase(); keyMessage = null },
-                placeholder = { Text("UHM2-…") }, singleLine = false, minLines = 2, maxLines = 5,
-                keyboardOptions = KeyboardOptions(capitalization = KeyboardCapitalization.Characters),
-                modifier = Modifier.fillMaxWidth(),
-            )
-            GoldButton(stringResource(R.string.confirm_key), enabled = key.isNotBlank()) {
-                val parsed = LicenseKey.parse(key)
-                keyMessage = when {
-                    parsed == null -> false to ctx.getString(R.string.key_invalid)
-                    !LicenseKey.isValid(key) -> false to ctx.getString(R.string.key_expired, parsed.validUntil.toString())
-                    else -> {
-                        settings.licenseKey = key; savedKey = key
-                        true to ctx.getString(R.string.key_ok, parsed.validUntil.toString())
+            // Med en giltig nyckel visas inte nyckeln eller fältet; bara status och "Byt nyckel".
+            if (active && !changeKey) {
+                TextButton(onClick = { changeKey = true; key = ""; keyMessage = null }) { Text(stringResource(R.string.change_key) + " ›", color = c.ink) }
+                keyMessage?.let { (ok, text) -> Text((if (ok) "✓ " else "✗ ") + text, color = if (ok) c.ok else c.warn, fontWeight = FontWeight.Bold, fontSize = 13.sp) }
+            } else {
+                OutlinedTextField(
+                    value = key, onValueChange = { key = it.uppercase(); keyMessage = null },
+                    placeholder = { Text("UHM2-…") }, singleLine = false, minLines = 2, maxLines = 5,
+                    keyboardOptions = KeyboardOptions(capitalization = KeyboardCapitalization.Characters),
+                    modifier = Modifier.fillMaxWidth(),
+                )
+                GoldButton(stringResource(R.string.confirm_key), enabled = key.isNotBlank()) {
+                    val parsed = LicenseKey.parse(key)
+                    keyMessage = when {
+                        parsed == null && LicenseKey.isOldFormat(key) -> false to ctx.getString(R.string.key_old_format)
+                        parsed == null -> false to ctx.getString(R.string.key_invalid)
+                        !LicenseKey.isValid(key) -> false to ctx.getString(R.string.key_expired, parsed.validUntil.toString())
+                        else -> {
+                            settings.licenseKey = key; savedKey = key; changeKey = false; key = ""
+                            true to ctx.getString(R.string.key_ok, parsed.validUntil.toString())
+                        }
                     }
                 }
-            }
-            keyMessage?.let { (ok, text) ->
-                Text((if (ok) "✓ " else "✗ ") + text, color = if (ok) c.ok else c.warn, fontWeight = FontWeight.Bold, fontSize = 13.sp)
+                keyMessage?.let { (ok, text) ->
+                    Text((if (ok) "✓ " else "✗ ") + text, color = if (ok) c.ok else c.warn, fontWeight = FontWeight.Bold, fontSize = 13.sp)
+                }
+                if (active) TextButton(onClick = { changeKey = false; key = ""; keyMessage = null }) { Text(stringResource(R.string.cancel), color = c.ink) }
             }
             if (!active && keyMessage == null) Label(stringResource(R.string.license_missing))
         }
@@ -145,7 +154,7 @@ fun SettingsScreen(
         }
 
         UhmCard {
-            RowKV(stringResource(R.string.rate_per_minute), "200 kr")
+            RowKV(stringResource(R.string.rate_per_minute), "9 kr / 200 kr")
             RowKV(stringResource(R.string.serial_prefix), "UHM-${LocalDate.now().year}-")
             RowKV(stringResource(R.string.case_folder), "Download/Uhmolah/Case-<snr>")
             RowKV(stringResource(R.string.demo_folder), "/Download/Demo")

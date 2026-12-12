@@ -203,6 +203,7 @@ fun SetupScreen(onDone: () -> Unit, onSignature: () -> Unit, onSeal: () -> Unit)
                 OutlinedTextField(key, { key = it.uppercase() }, label = { Text(stringResource(R.string.license_key)) }, minLines = 2, modifier = Modifier.fillMaxWidth())
                 if (key.isNotBlank()) Label(
                     if (LicenseKey.isValid(key)) stringResource(R.string.key_ok, LicenseKey.parse(key)!!.validUntil.toString())
+                    else if (LicenseKey.isOldFormat(key)) stringResource(R.string.key_old_format)
                     else stringResource(R.string.key_invalid)
                 )
             }

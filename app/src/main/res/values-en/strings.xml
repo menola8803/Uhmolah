@@ -115,6 +115,8 @@
     <string name="overlay_open_permission">Open permission</string>
     <string name="confirm_key">Confirm key</string>
     <string name="key_invalid">The key is invalid. Check that the whole key is pasted.</string>
+    <string name="key_old_format">This is an old key (UHM-…) that is no longer valid. Use a signed key starting with UHM2-.</string>
+    <string name="change_key">Change key</string>
     <string name="key_expired">The key expired %1$s.</string>
     <string name="key_ok">The licence is active. Valid until %1$s.</string>
     <string name="license_active_badge">ACTIVE</string>

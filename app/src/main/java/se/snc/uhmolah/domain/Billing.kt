@@ -1,18 +1,27 @@
 package se.snc.uhmolah.domain
 
+/** Taxa som väljs efter samtalet. Priser exklusive moms. */
+enum class Rate(val pricePerMinute: Long) {
+    /** Standardinteraktion och rådgivning: 9 kr per minut. */
+    STANDARD(9),
+    /** Kritiskt läge: 200 kr per minut. */
+    CRITICAL(200),
+}
+
 /**
- * Prisregler enligt direktiv från SNC:s CEO:
- *  - Första minuten är informativ: motparten får veta att samtalet är konsulttid.
- *  - Debitering sker från första sekunden: 200 kr per minut.
- *  - Varje påbörjad minut faktureras som en hel minut (6 s = 1 minut = 200 kr).
+ * Prisregler:
+ *  - Timern startar när samtalet börjar. De första sekunderna (0–60, inställbart) är informationstid:
+ *    motparten informeras om att interaktionen spelas in och debiteras. Ingen debitering då.
+ *  - När informationstiden har passerat startar inspelning och debitering.
+ *  - Varje påbörjad minut efter informationstiden debiteras som en hel minut.
+ *  - Taxan (9 kr eller 200 kr per minut) väljs efter samtalet. Moms 25 % tillkommer.
  */
 object Billing {
-    const val PRICE_PER_MINUTE_SEK = 200L
-    /** Priset är exklusive moms; 25 % moms läggs på fakturan. */
     const val VAT_PERCENT = 25L
 
     data class Result(
         val totalSeconds: Long,
+        val infoSeconds: Long,
         val billableSeconds: Long,
         val startedMinutes: Long,
         val pricePerMinute: Long,
@@ -23,11 +32,12 @@ object Billing {
         val totalInclVatSek: Long get() = amountSek + vatSek
     }
 
-    fun calculate(totalSeconds: Long, pricePerMinute: Long = PRICE_PER_MINUTE_SEK): Result {
+    fun calculate(totalSeconds: Long, infoSeconds: Long = 0, pricePerMinute: Long = Rate.CRITICAL.pricePerMinute): Result {
         require(totalSeconds >= 0) { "Tiden kan inte vara negativ" }
-        val billable = totalSeconds
-        val minutes = (billable + 59) / 60 // varje påbörjad minut, från första sekunden
-        return Result(totalSeconds, billable, minutes, pricePerMinute, minutes * pricePerMinute)
+        val info = infoSeconds.coerceIn(0, 60)
+        val billable = (totalSeconds - info).coerceAtLeast(0)
+        val minutes = (billable + 59) / 60 // varje påbörjad minut efter informationstiden
+        return Result(totalSeconds, info, billable, minutes, pricePerMinute, minutes * pricePerMinute)
     }
 
     /** "12 min 30 s" */

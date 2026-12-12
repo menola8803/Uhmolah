@@ -18,6 +18,9 @@ object LicenseKey {
     const val PUBLIC_KEY = "MFkwEwYHKoZIzj0CAQYIKoZIzj0DAQcDQgAERUfWNkprAFya9exs98y1KYaNEYxzEGNB8fr+HogC6VjviL8C7AOsyDU4Xd5mPkaHyDJ1Kh/NBsqmCzdKXI7ugA=="
 
     private const val PREFIX = "UHM2-"
+
+    /** Gamla osignerade nycklar (UHM-XXXX-XXXX-XXXX-2050) gäller inte längre. */
+    fun isOldFormat(key: String) = Regex("""^UHM-[0-9A-Z]{4}-[0-9A-Z]{4}-[0-9A-Z]{4}-\d{4}$""").matches(key.trim().uppercase())
     private const val B32 = "0123456789ABCDEFGHJKMNPQRSTVWXYZ" // Crockford Base32
     private const val PAYLOAD = 6
     private const val SIG = 64
