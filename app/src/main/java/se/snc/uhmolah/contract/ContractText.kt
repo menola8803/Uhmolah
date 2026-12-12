@@ -8,7 +8,13 @@ data class Company(
     val name: String = "Scandinavian Nexum Consulting AB",
     val orgNumber: String = "[ORG.NR]",
     val ceoName: String = "[CEO NAMN]",
-)
+    val bankgiro: String = "[BANKGIRO]",
+    val paymentDays: Int = 30,
+) {
+    /** Momsregistreringsnummer: SE + org.nr (10 siffror) + 01. */
+    val vatNumber: String
+        get() = orgNumber.filter(Char::isDigit).takeIf { it.length == 10 }?.let { "SE${it}01" } ?: "[MOMSREG.NR]"
+}
 
 object ContractText {
 
@@ -34,7 +40,7 @@ object ContractText {
                 listOf(
                     "Enligt direktiv från SNC:s CEO är den första minuten informativ: motparten informeras om att " +
                         "samtalet är konsulttid. Debitering sker från första sekunden med ${Billing.PRICE_PER_MINUTE_SEK} kr per minut, " +
-                        "och varje påbörjad minut faktureras som en hel minut. Beräkning, se punkt 4.",
+                        "och varje påbörjad minut faktureras som en hel minut. Priset är exklusive moms; ${Billing.VAT_PERCENT} % moms tillkommer. Beräkning, se punkt 4.",
                 ),
             ),
             Section(
@@ -57,7 +63,9 @@ object ContractText {
                     "Total samtalstid: ${Billing.formatDuration(b.totalSeconds)}",
                     "Påbörjade minuter: ${b.startedMinutes} min",
                     "Pris per minut: ${Billing.formatSek(b.pricePerMinute)}",
-                    "Att fakturera: ${b.startedMinutes} × ${Billing.formatSek(b.pricePerMinute)} = ${Billing.formatSek(b.amountSek)}",
+                    "Summa exkl. moms: ${b.startedMinutes} × ${Billing.formatSek(b.pricePerMinute)} = ${Billing.formatSek(b.amountSek)}",
+                    "Moms ${Billing.VAT_PERCENT} %: ${Billing.formatSek(b.vatSek)}",
+                    "Att fakturera inkl. moms: ${Billing.formatSek(b.totalInclVatSek)}",
                 ),
             ),
         )

@@ -1,6 +1,7 @@
 package se.snc.uhmolah.ui.screens
 
 import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -189,9 +190,11 @@ fun RecordingScreen(onFinished: () -> Unit) {
 }
 
 @Composable
-fun FinishedScreen(onOpenContract: () -> Unit, onShare: () -> Unit, onHome: () -> Unit) {
+fun FinishedScreen(onOpenContract: () -> Unit, onShare: () -> Unit, onHome: () -> Unit, onViewInApp: (String) -> Unit) {
     val c = LocalUhm.current
+    val ctx = LocalContext.current
     val record by RecordingSession.lastFinished.collectAsState()
+    var msg by remember { mutableStateOf("") }
     Column(
         Modifier.fillMaxSize().background(c.ground).verticalScroll(rememberScrollState()).padding(20.dp),
         verticalArrangement = Arrangement.spacedBy(12.dp),
@@ -199,19 +202,44 @@ fun FinishedScreen(onOpenContract: () -> Unit, onShare: () -> Unit, onHome: () -
         Header(stringResource(R.string.finished_title), onBack = onHome)
         val r = record ?: run { Label(stringResource(R.string.nothing_yet)); return@Column }
         val b = r.billing
+        val storage = remember { se.snc.uhmolah.storage.CaseStorage(ctx) }
+        fun open(name: String) {
+            val uri = storage.find(r.serial, name)
+            if (uri == null) { msg = ctx.getString(R.string.file_missing, name); return }
+            val mime = se.snc.uhmolah.storage.CaseStorage.mimeFor(name.substringAfterLast('.'))
+            val view = android.content.Intent(android.content.Intent.ACTION_VIEW).setDataAndType(uri, mime)
+                .addFlags(android.content.Intent.FLAG_GRANT_READ_URI_PERMISSION or android.content.Intent.FLAG_ACTIVITY_NEW_TASK)
+            // Finns ingen app som kan visa filen öppnas PDF/Word i appens egen visare.
+            if (view.resolveActivity(ctx.packageManager) != null) ctx.startActivity(view)
+            else if (mime == "application/pdf" || name.endsWith(".docx")) onViewInApp(uri.toString())
+            else msg = ctx.getString(R.string.no_app_for_file)
+        }
         UhmCard {
             Text("${r.serial} · ${stringResource(sourceLabel(r.source))}", color = c.accentInk, fontFamily = FontFamily.Monospace)
             RowKV(stringResource(R.string.start), r.start.format(CaseRecord.STAMP))
             RowKV(stringResource(R.string.stop), r.stop?.format(CaseRecord.STAMP) ?: "–")
             RowKV(stringResource(R.string.time_minus_info), "${Billing.formatDuration(b.totalSeconds)} → ${b.startedMinutes} min")
-            RowKV(stringResource(R.string.to_invoice), Billing.formatSek(b.amountSek), bold = true)
+            RowKV(stringResource(R.string.amount_excl_vat), Billing.formatSek(b.amountSek))
+            RowKV(stringResource(R.string.vat_25), Billing.formatSek(b.vatSek))
+            RowKV(stringResource(R.string.to_invoice), Billing.formatSek(b.totalInclVatSek), bold = true)
+        }
+        Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+            GoldButton(stringResource(R.string.open_contract), Modifier.weight(1f)) { open("Avtal_${r.serial}.pdf") }
+            GoldButton(stringResource(R.string.open_invoice), Modifier.weight(1f)) { open("Faktura_${r.serial}.pdf") }
         }
         UhmCard {
             Text("Download/Uhmolah/${r.serial.caseFolderName}/", fontFamily = FontFamily.Monospace, fontSize = 11.sp, color = c.mute)
-            (listOf("Avtal_${r.serial}.docx") + r.files).forEach { Text("• $it", fontFamily = FontFamily.Monospace, fontSize = 11.sp, color = c.ink) }
+            Label(stringResource(R.string.tap_to_open))
+            (listOf("Avtal_${r.serial}.pdf", "Avtal_${r.serial}.docx", "Faktura_${r.serial}.pdf") + r.files).forEach { name ->
+                Text(
+                    "• $name", fontFamily = FontFamily.Monospace, fontSize = 12.sp, color = c.accentInk,
+                    modifier = Modifier.fillMaxWidth().clickable { open(name) }.padding(vertical = 6.dp),
+                )
+            }
         }
+        if (msg.isNotEmpty()) Label(msg)
         Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-            PlainButton(stringResource(R.string.open_contract), Modifier.weight(1f), onOpenContract)
+            PlainButton(stringResource(R.string.edit_details), Modifier.weight(1f), onOpenContract)
             GoldButton(stringResource(R.string.share), Modifier.weight(1f), onClick = onShare)
         }
     }
@@ -247,7 +275,10 @@ fun ContractScreen(onBack: () -> Unit, onShare: () -> Unit) {
             GoldButton(stringResource(if (saved) R.string.saved else R.string.save_details)) {
                 val updated = r.copy(counterpartName = name.trim(), organisation = org.trim(), orgNumber = orgNo.trim(),
                     phoneNumber = phone.trim().ifBlank { null }, place = place.trim())
-                if (updated.stop != null) se.snc.uhmolah.storage.CaseArchive(ctx).save(updated)
+                if (updated.stop != null) {
+                    se.snc.uhmolah.storage.CaseArchive(ctx).save(updated)
+                    RecorderService.writeCaseDocuments(ctx, updated)
+                }
                 RecordingSession.show(updated); saved = true
             }
         }

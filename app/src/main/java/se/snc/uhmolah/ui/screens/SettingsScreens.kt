@@ -92,6 +92,7 @@ fun SettingsScreen(
     var icon by remember { mutableStateOf(AppIcon.current(ctx)) }
     var ceo by remember { mutableStateOf(settings.ceoName) }
     var orgNo by remember { mutableStateOf(settings.companyOrgNumber) }
+    var bankgiro by remember { mutableStateOf(settings.bankgiro) }
     val savedInfo = LicenseKey.parse(savedKey)
     val active = LicenseKey.isValid(savedKey)
 
@@ -136,6 +137,7 @@ fun SettingsScreen(
             Text(stringResource(R.string.company_details), fontWeight = FontWeight.ExtraBold, color = c.ink)
             OutlinedTextField(ceo, { ceo = it; settings.ceoName = it }, label = { Text(stringResource(R.string.ceo_name)) }, singleLine = true, modifier = Modifier.fillMaxWidth())
             OutlinedTextField(orgNo, { orgNo = it; settings.companyOrgNumber = it }, label = { Text(stringResource(R.string.company_org_no)) }, singleLine = true, modifier = Modifier.fillMaxWidth())
+            OutlinedTextField(bankgiro, { bankgiro = it; settings.bankgiro = it }, label = { Text(stringResource(R.string.bankgiro)) }, singleLine = true, modifier = Modifier.fillMaxWidth())
         }
 
         UhmCard {

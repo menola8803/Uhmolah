@@ -86,7 +86,7 @@
     <string name="theme_light">Light · default</string>
     <string name="theme_system">System</string>
     <string name="time_minus_info">Time → started minutes</string>
-    <string name="to_invoice">To invoice</string>
+    <string name="to_invoice">To pay incl. VAT</string>
     <string name="unfinished">Unfinished (draft)</string>
     <string name="up_to_date">You have the latest version.</string>
     <string name="update_failed">Could not reach the update server.</string>
@@ -196,4 +196,12 @@
     <string name="skip_setup">Skip – do it later in Settings</string>
     <string name="values_from">Details from %1$s</string>
     <string name="working">Working …</string>
+    <string name="open_invoice">Open invoice</string>
+    <string name="amount_excl_vat">Amount excl. VAT</string>
+    <string name="vat_25" formatted="false">VAT 25 %</string>
+    <string name="tap_to_open">Tap a file to open it</string>
+    <string name="file_missing">Cannot find %1$s</string>
+    <string name="no_app_for_file">No app can open the file</string>
+    <string name="edit_details">Edit details</string>
+    <string name="bankgiro">Bank giro</string>
 </resources>

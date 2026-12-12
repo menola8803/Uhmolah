@@ -3,7 +3,10 @@
 Varje avsnitt visas i appen under Uppdateringar. Skriv bara vad som är nytt eller förbättrat för användaren.
 
 ## 1.1.0
-- Debitering från första sekunden: varje påbörjad minut kostar 200 kr, även den informativa första minuten
+- Debitering från första sekunden: varje påbörjad minut kostar 200 kr exkl. moms, även den informativa första minuten
+- Faktura skapas automatiskt för varje ärende, med 25 % moms
+- Avtal och faktura öppnas direkt från Stoppad och slutförd
+- Widgeten visar en inspelningsknapp, och under inspelning en stoppknapp med tiden
 - Installationsguide vid första start: behörigheter, företagsuppgifter, licensnyckel, signatur och sigill
 - Inställningar › Behörigheter visar status för varje behörighet
 - Avtalet visar signaturen och sigillet på plats

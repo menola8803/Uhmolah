@@ -8,6 +8,8 @@ package se.snc.uhmolah.domain
  */
 object Billing {
     const val PRICE_PER_MINUTE_SEK = 200L
+    /** Priset är exklusive moms; 25 % moms läggs på fakturan. */
+    const val VAT_PERCENT = 25L
 
     data class Result(
         val totalSeconds: Long,
@@ -15,7 +17,11 @@ object Billing {
         val startedMinutes: Long,
         val pricePerMinute: Long,
         val amountSek: Long,
-    )
+    ) {
+        /** Moms i hela kronor (avrundat). */
+        val vatSek: Long get() = (amountSek * VAT_PERCENT + 50) / 100
+        val totalInclVatSek: Long get() = amountSek + vatSek
+    }
 
     fun calculate(totalSeconds: Long, pricePerMinute: Long = PRICE_PER_MINUTE_SEK): Result {
         require(totalSeconds >= 0) { "Tiden kan inte vara negativ" }

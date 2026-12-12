@@ -148,7 +148,7 @@ class RecorderService : LifecycleService() {
         val videoFiles = video?.stop().orEmpty(); video = null
 
         val finished = current.copy(stop = LocalDateTime.now(), files = current.files + videoFiles)
-        runCatching { DocumentExporter(this).export(finished, ExportFormat.DOCX, finished = true) }
+        writeCaseDocuments(this, finished)
         CaseArchive(this).save(finished)
         RecordingSession.finish(finished)
 
@@ -217,6 +217,14 @@ class RecorderService : LifecycleService() {
     }
 
     companion object {
+        /** Avtal (.docx och .pdf) och faktura (.pdf) i ärendemappen. Skrivs över när uppgifterna ändras. */
+        fun writeCaseDocuments(context: Context, record: CaseRecord) {
+            val e = DocumentExporter(context)
+            runCatching { e.export(record, ExportFormat.DOCX, finished = true) }
+            runCatching { e.export(record, ExportFormat.PDF, finished = true) }
+            runCatching { se.snc.uhmolah.contract.InvoiceWriter(context).write(record) }
+        }
+
         const val ACTION_START = "se.snc.uhmolah.START"
         const val ACTION_STOP = "se.snc.uhmolah.STOP"
         const val ACTION_SCREENSHOT = "se.snc.uhmolah.SCREENSHOT"

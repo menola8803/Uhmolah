@@ -47,9 +47,14 @@ class AppSettings(context: Context) {
         get() = prefs.getString("companyOrgNo", "") ?: ""
         set(v) = prefs.edit().putString("companyOrgNo", v.trim()).apply()
 
+    var bankgiro: String
+        get() = prefs.getString("bankgiro", "") ?: ""
+        set(v) = prefs.edit().putString("bankgiro", v.trim()).apply()
+
     fun company() = se.snc.uhmolah.contract.Company(
         orgNumber = companyOrgNumber.ifBlank { "[ORG.NR]" },
         ceoName = ceoName.ifBlank { "[CEO NAMN]" },
+        bankgiro = bankgiro.ifBlank { "[BANKGIRO]" },
     )
 
     /** "sv" eller "en". Sparas av Android per app (fungerar även i systemets språkinställningar). */

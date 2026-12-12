@@ -94,6 +94,7 @@ class MainActivity : AppCompatActivity() {
                                 onOpenContract = { nav.navigate("contract") },
                                 onShare = { nav.navigate("share") },
                                 onHome = { if (!nav.popBackStack()) nav.navigate("home") },
+                                onViewInApp = { u -> nav.navigate("editor/" + Uri.encode(u)) },
                             )
                         }
                         composable("contract") { ContractScreen(onBack = { nav.popBackStack() }, onShare = { nav.navigate("share") }) }

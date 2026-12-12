@@ -22,6 +22,8 @@ class BillingTest {
         val r = Billing.calculate(12 * 60 + 30)
         assertEquals(13, r.startedMinutes)
         assertEquals(2600, r.amountSek)
+        assertEquals(650, r.vatSek)
+        assertEquals(3250, r.totalInclVatSek)
     }
 
     @Test fun formatting() {

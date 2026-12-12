@@ -169,6 +169,7 @@ fun SetupScreen(onDone: () -> Unit, onSignature: () -> Unit, onSeal: () -> Unit)
     var ceo by remember { mutableStateOf(settings.ceoName) }
     var orgNo by remember { mutableStateOf(settings.companyOrgNumber) }
     var key by remember { mutableStateOf(settings.licenseKey) }
+    var bankgiro by remember { mutableStateOf(settings.bankgiro) }
     val total = 4
 
     Column(
@@ -198,6 +199,7 @@ fun SetupScreen(onDone: () -> Unit, onSignature: () -> Unit, onSeal: () -> Unit)
                 OutlinedTextField(ceo, { ceo = it }, label = { Text(stringResource(R.string.ceo_name)) }, singleLine = true, modifier = Modifier.fillMaxWidth())
                 OutlinedTextField(orgNo, { orgNo = it }, label = { Text(stringResource(R.string.company_org_no)) }, singleLine = true,
                     keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number), modifier = Modifier.fillMaxWidth())
+                OutlinedTextField(bankgiro, { bankgiro = it }, label = { Text(stringResource(R.string.bankgiro)) }, singleLine = true, modifier = Modifier.fillMaxWidth())
                 OutlinedTextField(key, { key = it.uppercase() }, label = { Text(stringResource(R.string.license_key)) }, minLines = 2, modifier = Modifier.fillMaxWidth())
                 if (key.isNotBlank()) Label(
                     if (LicenseKey.isValid(key)) stringResource(R.string.key_ok, LicenseKey.parse(key)!!.validUntil.toString())
@@ -219,7 +221,7 @@ fun SetupScreen(onDone: () -> Unit, onSignature: () -> Unit, onSeal: () -> Unit)
             if (step > 0) PlainButton(stringResource(R.string.back), Modifier.weight(1f)) { step-- }
             GoldButton(stringResource(if (step < total - 1) R.string.next else R.string.finish_setup), Modifier.weight(1f)) {
                 if (step == 2) {
-                    settings.ceoName = ceo; settings.companyOrgNumber = orgNo
+                    settings.ceoName = ceo; settings.companyOrgNumber = orgNo; settings.bankgiro = bankgiro
                     if (LicenseKey.isValid(key)) settings.licenseKey = key
                 }
                 if (step < total - 1) step++ else {
