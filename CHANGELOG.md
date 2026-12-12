@@ -2,6 +2,11 @@
 
 Varje avsnitt visas i appen under Uppdateringar. Skriv bara vad som är nytt eller förbättrat för användaren.
 
+## 1.0.1
+- Säkrare licensnycklar som inte går att förfalska (UHM2-…)
+- Licensnyckeln kan klistras in direkt
+- Hem visar steg för steg hur den flytande widgeten slås på
+
 ## 1.0.0
 - Första versionen för LineageOS 23 på OnePlus 13R
 - Timer med serienummer för varje ärende

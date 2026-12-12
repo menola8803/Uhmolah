@@ -28,11 +28,17 @@ class SerialNumberTest {
         assertNull(SerialNumber.parse("MSF-2026-000124"))
     }
 
-    @Test fun licenseKeyUntil2050() {
-        val key = LicenseKey.create("SNC2026UHMA", 2050)
+    @Test fun signedLicenseKeyUntil2050() {
+        val key = "UHM2-08SD-S880-8ZCQ-38YK-HYAY-V34B-HCNE-T511-XB5W-GCXX-JPXV-4GV9-YZPQ-RVEH-69JT-GMKC-9ZC6-TQTA-5Z2V-2E20-NT00-4FNW-XJ72-5HF5-1GQB-FB77-XFA0-R174"
+        val info = LicenseKey.parse(key)
+        assertEquals(LocalDate.of(2050, 12, 31), info?.validUntil)
         assertTrue(LicenseKey.isValid(key, LocalDate.of(2050, 12, 31)))
         assertFalse(LicenseKey.isValid(key, LocalDate.of(2051, 1, 1)))
-        val broken = key.replaceRange(4, 5, if (key[4] == 'A') "B" else "A")
-        assertFalse(LicenseKey.isValid(broken, LocalDate.of(2030, 1, 1)))
+        assertTrue(LicenseKey.isValid(key.lowercase(), LocalDate.of(2030, 1, 1)))
+        // Ett ändrat tecken gör signaturen ogiltig.
+        val last = key.last()
+        assertFalse(LicenseKey.isValid(key.dropLast(1) + (if (last == 'Z') 'Y' else 'Z'), LocalDate.of(2030, 1, 1)))
+        // Gamla nycklar utan signatur godtas inte längre.
+        assertFalse(LicenseKey.isValid("UHM-S9Q8-9HKT-07FB-2050", LocalDate.of(2030, 1, 1)))
     }
 }

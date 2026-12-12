@@ -20,7 +20,7 @@ Utvecklad av: Shakoor
 - **Export och delning:** formaten är .docx, .odt, .pdf, .png, .jpg och .jpeg. Dokument kan markeras som färdiga eller ofärdiga (utkast) och delas via e-post, WhatsApp eller till en annan app eller mapp.
 - **Lagring:** `Download/Uhmolah/Case-<serienummer>/`. Demo ligger i `Download/Demo/`.
 - **Tema och språk:** ljust tema är standard. Mörkt tema följer Alif-stilen. Appen finns på svenska och engelska.
-- **Licensnyckel:** formatet är `UHM-XXXX-XXXX-XXXX-2050`, och nyckeln gäller till och med 2050-12-31.
+- **Licensnyckel:** signerade nycklar (`UHM2-…`) som bara kan skapas med den privata nyckeln på laptopen: `java tools/UhmolahLicens.java skapa 30 2050`. Den privata nyckeln ligger aldrig i repot.
 - **Manuell uppdatering (som i Alif):** appen söker bara när du trycker på knappen. Den laddar ner `Uhmolah.apk` från den senaste GitHub-releasen.
 
 ## Bygga

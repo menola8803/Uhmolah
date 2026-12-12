@@ -1,43 +1,68 @@
 package se.snc.uhmolah.domain
 
+import java.security.KeyFactory
+import java.security.Signature
+import java.security.spec.X509EncodedKeySpec
 import java.time.LocalDate
+import java.util.Base64
 
 /**
- * Licensnyckel i formatet UHM-XXXX-XXXX-XXXX-2050, giltig t.o.m. 31 december det angivna året.
- * Kontrollsiffran (sista tecknet i tredje gruppen) skyddar mot skrivfel, inte mot förfalskning.
+ * Signerade licensnycklar: UHM2-XXXX-XXXX-…
+ *
+ * Nyckeln innehåller formatversion, slutår och ett slumpat id, signerat med ECDSA P-256.
+ * Bara den som har den privata nyckeln (på laptopen, tools/UhmolahLicens.java) kan skapa
+ * giltiga nycklar. Appen innehåller bara den publika nyckeln och kan därför bara kontrollera.
  */
 object LicenseKey {
-    private val PATTERN = Regex("""^UHM-([A-Z0-9]{4})-([A-Z0-9]{4})-([A-Z0-9]{4})-(\d{4})$""")
-    private const val ALPHABET = "0123456789ABCDEFGHJKLMNPQRSTUVWXYZ"
+    /** Publik nyckel från "java UhmolahLicens.java init". */
+    const val PUBLIC_KEY = "MFkwEwYHKoZIzj0CAQYIKoZIzj0DAQcDQgAERUfWNkprAFya9exs98y1KYaNEYxzEGNB8fr+HogC6VjviL8C7AOsyDU4Xd5mPkaHyDJ1Kh/NBsqmCzdKXI7ugA=="
 
-    data class Info(val validUntil: LocalDate)
+    private const val PREFIX = "UHM2-"
+    private const val B32 = "0123456789ABCDEFGHJKMNPQRSTVWXYZ" // Crockford Base32
+    private const val PAYLOAD = 6
+    private const val SIG = 64
+
+    data class Info(val validUntil: LocalDate, val id: String)
 
     fun parse(key: String): Info? {
-        val m = PATTERN.matchEntire(key.trim().uppercase()) ?: return null
-        val body = m.groupValues[1] + m.groupValues[2] + m.groupValues[3].dropLast(1)
-        if (checkChar(body) != m.groupValues[3].last()) return null
-        val year = m.groupValues[4].toInt()
-        if (year !in 2026..2050) return null
-        return Info(LocalDate.of(year, 12, 31))
+        val k = key.trim().uppercase()
+        if (!k.startsWith(PREFIX)) return null
+        val all = unbase32(k.removePrefix(PREFIX)) ?: return null
+        if (all.size != PAYLOAD + SIG || all[0].toInt() != 2) return null
+        val ok = runCatching {
+            val pub = KeyFactory.getInstance("EC").generatePublic(X509EncodedKeySpec(Base64.getDecoder().decode(PUBLIC_KEY)))
+            Signature.getInstance("SHA256withECDSA").run {
+                initVerify(pub); update(all, 0, PAYLOAD); verify(rawToDer(all.copyOfRange(PAYLOAD, PAYLOAD + SIG)))
+            }
+        }.getOrDefault(false)
+        if (!ok) return null
+        val year = 2000 + (all[1].toInt() and 0xFF)
+        val id = all.copyOfRange(2, 6).joinToString("") { "%02X".format(it) }
+        return Info(LocalDate.of(year, 12, 31), id)
     }
 
     fun isValid(key: String, today: LocalDate = LocalDate.now()): Boolean =
         parse(key)?.let { !today.isAfter(it.validUntil) } ?: false
 
-    /** Skapar en nyckel av 11 tecken (A–Z, 0–9) plus slutår. */
-    fun create(body11: String, year: Int = 2050): String {
-        val b = body11.uppercase()
-        require(b.length == 11 && b.all { it in ALPHABET })
-        val c = checkChar(b)
-        return "UHM-${b.substring(0, 4)}-${b.substring(4, 8)}-${b.substring(8, 11)}$c-$year"
+    private fun unbase32(text: String): ByteArray? {
+        val t = text.replace("-", "").replace(" ", "").replace('O', '0').replace('I', '1').replace('L', '1')
+        val out = java.io.ByteArrayOutputStream(); var buf = 0; var bits = 0
+        for (c in t) {
+            val v = B32.indexOf(c); if (v < 0) return null
+            buf = (buf shl 5) or v; bits += 5
+            if (bits >= 8) { out.write((buf shr (bits - 8)) and 0xFF); bits -= 8 }
+        }
+        return out.toByteArray()
     }
 
-    private fun checkChar(body: String): Char {
-        var sum = 0
-        body.forEachIndexed { i, ch ->
-            val v = ALPHABET.indexOf(ch).coerceAtLeast(0)
-            sum += v * (i + 3)
+    private fun rawToDer(raw: ByteArray): ByteArray {
+        fun intBytes(v: ByteArray): ByteArray {
+            var i = 0; while (i < v.size - 1 && v[i].toInt() == 0) i++
+            val t = v.copyOfRange(i, v.size)
+            return if (t[0].toInt() and 0x80 != 0) byteArrayOf(0) + t else t
         }
-        return ALPHABET[sum % ALPHABET.length]
+        val r = intBytes(raw.copyOfRange(0, 32)); val s = intBytes(raw.copyOfRange(32, 64))
+        return byteArrayOf(0x30, (4 + r.size + s.size).toByte(), 0x02, r.size.toByte()) + r +
+            byteArrayOf(0x02, s.size.toByte()) + s
     }
 }

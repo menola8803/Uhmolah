@@ -97,7 +97,7 @@ fun SettingsScreen(
             Text(stringResource(R.string.license_key), fontWeight = FontWeight.ExtraBold, color = c.ink)
             OutlinedTextField(
                 value = key, onValueChange = { key = it.uppercase(); settings.licenseKey = key },
-                placeholder = { Text("UHM-XXXX-XXXX-XXXX-2050") }, singleLine = true,
+                placeholder = { Text("UHM2-…") }, singleLine = false, minLines = 2, maxLines = 5,
                 keyboardOptions = KeyboardOptions(capitalization = KeyboardCapitalization.Characters),
                 modifier = Modifier.fillMaxWidth(),
             )

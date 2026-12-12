@@ -31,7 +31,7 @@
     <string name="how_it_works">SÅ GÅR DET TILL</string>
     <string name="language">Språk / Language</string>
     <string name="license_key">Licensnyckel</string>
-    <string name="license_missing">Ange en giltig nyckel (UHM-…-2050)</string>
+    <string name="license_missing">Klistra in din licensnyckel (UHM2-…)</string>
     <string name="line_width">Linjetjocklek · %1$d px</string>
     <string name="manual_update">Manuell uppdatering</string>
     <string name="manual_update_sub">Appen söker bara när du trycker på knappen. Dina ärenden, avtal och inspelningar finns kvar.</string>
@@ -110,4 +110,8 @@
     <string name="whats_new">Nytt i den här versionen</string>
     <string name="version_history">Versionshistorik</string>
     <string name="version_label">Version %1$s</string>
+    <string name="overlay_title">Slå på den flytande widgeten</string>
+    <string name="overlay_steps">1. Tryck Öppna appinfo › de tre prickarna uppe till höger › Tillåt begränsade inställningar och bekräfta.\n2. Tryck Öppna behörigheten och slå på Tillåt visning ovanpå andra appar.</string>
+    <string name="overlay_open_app">Öppna appinfo</string>
+    <string name="overlay_open_permission">Öppna behörigheten</string>
 </resources>

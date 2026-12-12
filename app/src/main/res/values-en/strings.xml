@@ -30,7 +30,7 @@
     <string name="how_it_works">HOW IT WORKS</string>
     <string name="language">Språk / Language</string>
     <string name="license_key">Licence key</string>
-    <string name="license_missing">Enter a valid key (UHM-…-2050)</string>
+    <string name="license_missing">Paste your licence key (UHM2-…)</string>
     <string name="line_width">Line width · %1$d px</string>
     <string name="manual_update">Manual update</string>
     <string name="manual_update_sub">The app only checks when you press the button. Your cases, contracts and recordings are kept.</string>
@@ -109,4 +109,8 @@
     <string name="whats_new">New in this version</string>
     <string name="version_history">Version history</string>
     <string name="version_label">Version %1$s</string>
+    <string name="overlay_title">Turn on the floating widget</string>
+    <string name="overlay_steps">1. Tap Open app info › the three dots top right › Allow restricted settings and confirm.\n2. Tap Open permission and turn on Allow display over other apps.</string>
+    <string name="overlay_open_app">Open app info</string>
+    <string name="overlay_open_permission">Open permission</string>
 </resources>

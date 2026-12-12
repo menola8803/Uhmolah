@@ -20,3 +20,6 @@ signing.properties
 
 # Färdiga APK:er och moduler hamnar under GitHub Releases, inte i repot
 apk/
+
+# Hemlig licensnyckel – ska aldrig in i git
+uhmolah-licens-privat.key

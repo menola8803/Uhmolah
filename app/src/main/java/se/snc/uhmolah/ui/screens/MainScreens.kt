@@ -36,6 +36,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.lifecycle.compose.LifecycleResumeEffect
 import kotlinx.coroutines.delay
 import se.snc.uhmolah.AppSettings
 import se.snc.uhmolah.R
@@ -96,6 +97,30 @@ fun HomeScreen(onStarted: () -> Unit, onSettings: () -> Unit, onArchive: () -> U
             Spacer(Modifier.weight(1f))
             TextButton(onClick = onArchive) { Text(stringResource(R.string.archive), color = c.ink) }
             TextButton(onClick = onSettings) { Text("⚙", fontSize = 22.sp, color = c.ink) }
+        }
+
+        var overlayAllowed by remember { mutableStateOf(android.provider.Settings.canDrawOverlays(ctx)) }
+        LifecycleResumeEffect(Unit) {
+            overlayAllowed = android.provider.Settings.canDrawOverlays(ctx)
+            onPauseOrDispose { }
+        }
+        if (!overlayAllowed) {
+            UhmCard(highlight = true) {
+                Text(stringResource(R.string.overlay_title), color = c.ink, fontWeight = FontWeight.ExtraBold)
+                Text(stringResource(R.string.overlay_steps), color = c.ink, fontSize = 13.sp)
+                PlainButton(stringResource(R.string.overlay_open_app)) {
+                    ctx.startActivity(
+                        android.content.Intent(android.provider.Settings.ACTION_APPLICATION_DETAILS_SETTINGS, android.net.Uri.parse("package:${ctx.packageName}"))
+                            .addFlags(android.content.Intent.FLAG_ACTIVITY_NEW_TASK)
+                    )
+                }
+                GoldButton(stringResource(R.string.overlay_open_permission)) {
+                    ctx.startActivity(
+                        android.content.Intent(android.provider.Settings.ACTION_MANAGE_OVERLAY_PERMISSION, android.net.Uri.parse("package:${ctx.packageName}"))
+                            .addFlags(android.content.Intent.FLAG_ACTIVITY_NEW_TASK)
+                    )
+                }
+            }
         }
 
         UhmCard {

@@ -39,7 +39,6 @@ import se.snc.uhmolah.ui.theme.UhmolahTheme
 class MainActivity : AppCompatActivity() {
 
     private var startRoute = "splash"
-    private var askedOverlay = false
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -114,12 +113,8 @@ class MainActivity : AppCompatActivity() {
     private fun startWidgetIfAllowed() {
         if (AndroidSettings.canDrawOverlays(this)) {
             startForegroundService(Intent(this, FloatingWidgetService::class.java))
-        } else if (!askedOverlay) {
-            askedOverlay = true
-            startActivity(
-                Intent(AndroidSettings.ACTION_MANAGE_OVERLAY_PERMISSION, Uri.parse("package:$packageName"))
-            )
         }
+        // Saknas behörigheten visar Hem en förklaring och en knapp till inställningen.
     }
 
     companion object {
