@@ -25,7 +25,7 @@ class DocumentExporter(private val context: Context) {
 
     fun export(record: CaseRecord, format: ExportFormat, finished: Boolean, company: Company = se.snc.uhmolah.AppSettings(context).company(), demo: Boolean = false): Uri {
         val lang = se.snc.uhmolah.AppSettings(context).language
-        val doc = ContractText.build(record, company, lang)
+        val doc = ContractText.build(record, company, lang, if (demo) emptyList() else storage.mediaInfo(record.serial))
         val draft = if (finished) "" else if (lang == "en") "_draft" else "_utkast"
         val base = if (lang == "en") "Agreement" else "Avtal"
         val name = "${base}_${record.serial}$draft.${format.ext}"

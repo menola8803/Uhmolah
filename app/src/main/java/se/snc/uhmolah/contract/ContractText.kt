@@ -49,7 +49,36 @@ object ContractText {
     fun title(record: CaseRecord, lang: String = "sv") =
         if (lang == "en") "Interaction and Advisory Fee Agreement – ${record.serial}" else "Avtal om arvode för interaktion och rådgivning – ${record.serial}"
 
-    fun build(r: CaseRecord, co: Company, lang: String = "sv"): Doc = if (lang == "en") english(r, co) else swedish(r, co)
+    fun build(r: CaseRecord, co: Company, lang: String = "sv", media: List<se.snc.uhmolah.domain.MediaFileInfo> = emptyList()): Doc {
+        val d = if (lang == "en") english(r, co) else swedish(r, co)
+        return d.withMedia(mediaTable(r, media, lang == "en"))
+    }
+
+    /** Lägger tabellen över inspelade filer direkt efter tabellen i punkt 11. */
+    private fun Doc.withMedia(table: Block.Table): Doc {
+        val i = blocks.indexOfFirst { it is Block.Heading && it.num == "11." }
+        if (i < 0) return this
+        val at = blocks.drop(i).indexOfFirst { it is Block.Table }.let { if (it < 0) i + 1 else i + it + 1 }
+        return Doc(blocks.take(at) + table + blocks.drop(at), headerRight, footer, pageWord, ofWord)
+    }
+
+    /** Filerna i ärendemappen: vilka filer, om det var röst eller video, storlek och längd. */
+    private fun mediaTable(r: CaseRecord, media: List<se.snc.uhmolah.domain.MediaFileInfo>, en: Boolean): Block.Table {
+        val lang = if (en) "en" else "sv"
+        val rows = if (media.isNotEmpty()) media.map { m ->
+            listOf(m.name, m.kind.label(lang), listOfNotNull(m.sizeText(lang), m.durationText()).joinToString(" · "))
+        } else r.files.map { name ->
+            listOf(name, se.snc.uhmolah.domain.MediaKind.of(name)?.label(lang) ?: "–", "–")
+        }
+        val total = media.sumOf { it.sizeBytes }
+        val sum = if (media.isNotEmpty()) listOf(listOf(if (en) "Total" else "Totalt", "${media.size} " + if (en) "files" else "filer",
+            se.snc.uhmolah.domain.MediaFileInfo("", se.snc.uhmolah.domain.MediaKind.VOICE, total).sizeText(lang))) else emptyList()
+        return Block.Table(
+            if (en) listOf("Recorded file", "Type", "Size · length") else listOf("Inspelad fil", "Typ", "Storlek · längd"),
+            rows.ifEmpty { listOf(listOf("–", "–", "–")) } + sum,
+            listOf(0.50f, 0.24f, 0.26f),
+        )
+    }
 
     private fun or(v: String?, ph: String) = v?.takeIf { it.isNotBlank() } ?: ph
 
@@ -70,7 +99,6 @@ object ContractText {
     private fun interactionRows(r: CaseRecord, en: Boolean): List<List<String>> {
         val b = r.billing
         val stamp = CaseRecord.STAMP
-        val files = r.files.joinToString("\n").ifBlank { "–" }
         val rows = listOf(
             (if (en) "Serial number" else "Serienummer") to r.serial.toString(),
             (if (en) "Channel" else "Kanal") to r.channel.label(if (en) "en" else "sv"),
@@ -78,7 +106,6 @@ object ContractText {
             "Start" to r.start.format(stamp).let { if (en) it.replace("kl.", "at") else it },
             (if (en) "Stop" else "Stopp") to (r.stop?.format(stamp)?.let { if (en) it.replace("kl.", "at") else it } ?: "–"),
             (if (en) "Place" else "Plats") to or(r.place, "–"),
-            (if (en) "Recordings" else "Inspelningar") to files,
             (if (en) "Total time" else "Total tid") to Billing.formatDuration(b.totalSeconds),
             (if (en) "Information period" else "Informationstid") to "${b.infoSeconds} s " + if (en) "(free of charge)" else "(ingen avgift)",
             (if (en) "Time charged" else "Debiterad tid") to "${b.startedMinutes} " + if (en) "commenced minutes" else "påbörjade minuter",

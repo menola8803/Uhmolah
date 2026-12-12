@@ -78,3 +78,43 @@ fun demoRecord(): CaseRecord {
         infoSeconds = 60, rate = Rate.CRITICAL, rateChosen = true,
     )
 }
+
+/** Typ av inspelad fil, avgjord av filnamnet (…-R01.ogg, …-V01_bak.mp4, …-S01.png, …-B01.jpg). */
+enum class MediaKind(val sv: String, val en: String, val timed: Boolean) {
+    VOICE("Röst", "Voice", true),
+    VIDEO_BACK("Video, bakkamera", "Video, back camera", true),
+    VIDEO_FRONT("Video, framkamera", "Video, front camera", true),
+    VIDEO("Video", "Video", true),
+    SCREENSHOT("Skärmbild", "Screenshot", false),
+    PHOTO("Foto", "Photo", false);
+
+    fun label(lang: String) = if (lang == "en") en else sv
+
+    companion object {
+        private val ID = Regex("""-([RVSB])\d{2}(_[a-z]+)?\.[a-z0-9]+$""")
+        fun of(fileName: String): MediaKind? {
+            val m = ID.find(fileName) ?: return null
+            return when (m.groupValues[1]) {
+                "R" -> VOICE
+                "V" -> when (m.groupValues[2]) { "_bak" -> VIDEO_BACK; "_fram" -> VIDEO_FRONT; else -> VIDEO }
+                "S" -> SCREENSHOT
+                else -> PHOTO
+            }
+        }
+    }
+}
+
+/** En inspelad fil som listas i avtalet: namn, typ, storlek och (för ljud och video) längd. */
+data class MediaFileInfo(val name: String, val kind: MediaKind, val sizeBytes: Long, val durationSeconds: Long? = null) {
+    /** "3,2 MB" / "850 kB". */
+    fun sizeText(lang: String): String {
+        val dec = if (lang == "en") "." else ","
+        return when {
+            sizeBytes >= 1_000_000 -> String.format(java.util.Locale.ROOT, "%.1f", sizeBytes / 1_000_000.0).replace(".", dec) + " MB"
+            sizeBytes >= 1_000 -> "${(sizeBytes + 500) / 1_000} kB"
+            else -> "$sizeBytes B"
+        }
+    }
+
+    fun durationText(): String? = durationSeconds?.let { Billing.formatDuration(it) }
+}
