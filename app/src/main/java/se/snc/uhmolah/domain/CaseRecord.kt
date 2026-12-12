@@ -5,6 +5,34 @@ import java.time.format.DateTimeFormatter
 
 enum class Source { MICROPHONE, MEDIA, PHONE_CALL, APP_CALL, DUAL_VIDEO }
 
+/**
+ * Vilken kanal interaktionen skedde i. Sätts automatiskt (telefonsamtal från samtalsläget,
+ * WhatsApp från samtalsnotisen, röst/video när man spelar in manuellt) och skrivs in i avtalet
+ * och fakturan. Zoom och Teams spelas in manuellt och väljs efter samtalet.
+ */
+enum class Channel(val sv: String, val en: String) {
+    PHONE("Telefonsamtal", "Telephone call"),
+    WHATSAPP("WhatsApp-samtal", "WhatsApp call"),
+    ZOOM("Zoom", "Zoom"),
+    TEAMS("Teams", "Teams"),
+    VOICE_MANUAL("Röstinspelning (manuell)", "Voice recording (manual)"),
+    VIDEO_MANUAL("Videoinspelning (manuell)", "Video recording (manual)"),
+    MEDIA("Media i mobilen", "Media on the phone");
+
+    fun label(lang: String) = if (lang == "en") en else sv
+
+    companion object {
+        /** Automatiskt val utifrån källan. Appsamtal antas vara WhatsApp tills man väljer Zoom/Teams. */
+        fun fromSource(s: Source) = when (s) {
+            Source.PHONE_CALL -> PHONE
+            Source.APP_CALL -> WHATSAPP
+            Source.MICROPHONE -> VOICE_MANUAL
+            Source.DUAL_VIDEO -> VIDEO_MANUAL
+            Source.MEDIA -> MEDIA
+        }
+    }
+}
+
 /** Allt som hör till ett ärende och som skrivs in i avtalet. */
 data class CaseRecord(
     val serial: SerialNumber,
@@ -24,6 +52,8 @@ data class CaseRecord(
     /** Taxa, vald efter samtalet. */
     val rate: Rate = Rate.STANDARD,
     val rateChosen: Boolean = false,
+    /** Kanal som skrivs i dokumentet; sätts automatiskt från källan. */
+    val channel: Channel = Channel.fromSource(source),
 ) {
     val totalSeconds: Long
         get() = stop?.let { java.time.Duration.between(start, it).seconds.coerceAtLeast(0) } ?: 0

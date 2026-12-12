@@ -33,7 +33,7 @@ import java.time.LocalDateTime
 
 /**
  * Förgrundstjänst som spelar in och slutför ärendet.
- *  - START: tar nästa serienummer, skapar Download/Uhmolah/Case-<snr>/ och startar inspelningen.
+ *  - START: tar nästa serienummer, skapar Download/Uhmolah/<serienummer>/ och startar inspelningen.
  *  - STOP: stoppar, räknar ut tid och pris och skriver avtalet (.docx) i mappen.
  *  - SCREENSHOT: tar en skärmbild (…-S01.png) efter att användaren godkänt skärminspelning.
  */
@@ -99,8 +99,10 @@ class RecorderService : LifecycleService() {
 
     private fun startAudio(record: CaseRecord) {
         val serial = record.serial
-        val name = "${serial.fileId(FileKind.VOICE, 1)}.${FileKind.VOICE.extension}"
-        val uri = storage.createFile(serial, name, CaseStorage.mimeFor("m4a"))
+        val fmt = se.snc.uhmolah.AppSettings(this).audioFormat
+        val ogg = fmt == se.snc.uhmolah.AudioFormatChoice.OGG_OPUS
+        val name = "${serial.fileId(FileKind.VOICE, 1)}.${fmt.extension}"
+        val uri = storage.createFile(serial, name, fmt.mime)
         val fd = storage.openForWrite(uri)
         // Telefonsamtal: som systemapp på LineageOS (Magisk/KernelSU-modulen) får vi CAPTURE_AUDIO_OUTPUT
         // och spelar in samtalets ljudström direkt, båda parter. Annars mikrofon (högtalaren på).
@@ -109,10 +111,19 @@ class RecorderService : LifecycleService() {
             MediaRecorder.AudioSource.VOICE_CALL else MediaRecorder.AudioSource.MIC
         val rec = MediaRecorder(this).apply {
             setAudioSource(audioSource)
-            setOutputFormat(MediaRecorder.OutputFormat.MPEG_4)
-            setAudioEncoder(MediaRecorder.AudioEncoder.AAC)
-            setAudioEncodingBitRate(128_000)
-            setAudioSamplingRate(44_100)
+            // .ogg: Opus 32 kbit/s mono 48 kHz. .m4a: AAC 64 kbit/s mono 44,1 kHz.
+            if (ogg) {
+                setOutputFormat(MediaRecorder.OutputFormat.OGG)
+                setAudioEncoder(MediaRecorder.AudioEncoder.OPUS)
+                setAudioEncodingBitRate(32_000)
+                setAudioSamplingRate(48_000)
+            } else {
+                setOutputFormat(MediaRecorder.OutputFormat.MPEG_4)
+                setAudioEncoder(MediaRecorder.AudioEncoder.AAC)
+                setAudioEncodingBitRate(64_000)
+                setAudioSamplingRate(44_100)
+            }
+            setAudioChannels(1)
             setOutputFile(fd.fileDescriptor)
             prepare()
             start()
@@ -121,7 +132,7 @@ class RecorderService : LifecycleService() {
         RecordingSession.update { it.copy(files = it.files + name) }
     }
 
-    /** Mikrofon + internt ljud mixat till …-R01.m4a. Utan godkännande (data = null) bara mikrofon. */
+    /** Mikrofon + internt ljud mixat till …-R01.ogg (eller .m4a). Utan godkännande (data = null) bara mikrofon. */
     private fun startMixed(resultCode: Int, data: Intent?) {
         val record = RecordingSession.current.value ?: return
         if (mixed != null) return
@@ -129,11 +140,12 @@ class RecorderService : LifecycleService() {
             goForeground(fgsTypes or ServiceInfo.FOREGROUND_SERVICE_TYPE_MEDIA_PROJECTION, getString(R.string.notif_recording, record.serial.toString()))
             getSystemService(MediaProjectionManager::class.java).getMediaProjection(resultCode, it)
         }
-        val name = "${record.serial.fileId(FileKind.VOICE, 1)}.${FileKind.VOICE.extension}"
-        val uri = storage.createFile(record.serial, name, CaseStorage.mimeFor("m4a"))
+        val fmt = se.snc.uhmolah.AppSettings(this).audioFormat
+        val name = "${record.serial.fileId(FileKind.VOICE, 1)}.${fmt.extension}"
+        val uri = storage.createFile(record.serial, name, fmt.mime)
         val fd = storage.openForWrite(uri)
         val voice = checkSelfPermission(CAPTURE_VOICE_OUTPUT) == android.content.pm.PackageManager.PERMISSION_GRANTED
-        mixed = MixedAudioRecorder(projection, fd.fileDescriptor, voice).also { it.start() }
+        mixed = MixedAudioRecorder(projection, fd.fileDescriptor, voice, ogg = fmt == se.snc.uhmolah.AudioFormatChoice.OGG_OPUS).also { it.start() }
         recorderFd = fd; recorderUri = uri
         RecordingSession.update { it.copy(files = it.files + name) }
     }

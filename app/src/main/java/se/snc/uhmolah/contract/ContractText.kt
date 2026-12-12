@@ -73,7 +73,7 @@ object ContractText {
         val files = r.files.joinToString("\n").ifBlank { "–" }
         val rows = listOf(
             (if (en) "Serial number" else "Serienummer") to r.serial.toString(),
-            (if (en) "Channel" else "Kanal") to channel(r.source, en),
+            (if (en) "Channel" else "Kanal") to r.channel.label(if (en) "en" else "sv"),
             (if (en) "Telephone" else "Telefon") to or(r.phoneNumber, "–"),
             "Start" to r.start.format(stamp).let { if (en) it.replace("kl.", "at") else it },
             (if (en) "Stop" else "Stopp") to (r.stop?.format(stamp)?.let { if (en) it.replace("kl.", "at") else it } ?: "–"),

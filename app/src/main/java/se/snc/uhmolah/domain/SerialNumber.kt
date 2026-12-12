@@ -13,7 +13,11 @@ data class SerialNumber(val year: Int, val sequence: Int) {
 
     override fun toString(): String = "$PREFIX-$year-${sequence.toString().padStart(6, '0')}"
 
-    val caseFolderName: String get() = "Case-$this"
+    /** Ärendemappen heter som serienumret, t.ex. UHM-2026-000004. */
+    val caseFolderName: String get() = toString()
+
+    /** Mappnamn i version 1.0.x (Case-UHM-…), läses fortfarande. */
+    val legacyFolderName: String get() = "Case-$this"
 
     fun fileId(kind: FileKind, index: Int): String {
         require(index in 1..99)
@@ -38,5 +42,6 @@ enum class FileKind(val letter: Char, val extension: String) {
     SCREENSHOT('S', "png"),
     PHOTO('B', "jpg"),
     VIDEO('V', "mp4"),
-    VOICE('R', "m4a"),
+    /** Filändelsen för röst följer inställningen (ogg eller m4a). */
+    VOICE('R', "ogg"),
 }

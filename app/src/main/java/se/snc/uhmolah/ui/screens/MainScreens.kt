@@ -81,7 +81,6 @@ fun HomeScreen(onStarted: () -> Unit, onSettings: () -> Unit, onArchive: () -> U
     val ctx = LocalContext.current
     val settings = remember { AppSettings(ctx) }
     var source by remember { mutableStateOf(settings.source) }
-    var dual by remember { mutableStateOf(settings.dualCamera) }
     val next = remember { SerialStore(ctx).peekNext() }
 
     Column(
@@ -129,15 +128,6 @@ fun HomeScreen(onStarted: () -> Unit, onSettings: () -> Unit, onArchive: () -> U
             }
         }
 
-        UhmCard {
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                Column(Modifier.weight(1f)) {
-                    Text(stringResource(R.string.dual_camera), color = c.ink, fontWeight = FontWeight.Bold)
-                    Text(stringResource(R.string.dual_camera_sub), color = c.mute, fontSize = 12.sp)
-                }
-                Switch(checked = dual, onCheckedChange = { dual = it; settings.dualCamera = it })
-            }
-        }
 
         GoldButton(stringResource(R.string.start_timer)) {
             RecorderService.start(ctx, source); onStarted()

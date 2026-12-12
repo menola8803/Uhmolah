@@ -21,9 +21,13 @@ class AppSettings(context: Context) {
         get() = Source.valueOf(prefs.getString("source", Source.MICROPHONE.name)!!)
         set(v) = prefs.edit().putString("source", v.name).apply()
 
-    var dualCamera: Boolean
-        get() = prefs.getBoolean("dualCamera", true)
-        set(v) = prefs.edit().putBoolean("dualCamera", v).apply()
+    /** Kamera för video och foto. Standard: båda samtidigt (fram + bak). */
+    var cameraChoice: CameraChoice
+        get() = runCatching { CameraChoice.valueOf(prefs.getString("cameraChoice", null)!!) }
+            .getOrDefault(if (prefs.getBoolean("dualCamera", true)) CameraChoice.BOTH else CameraChoice.BACK)
+        set(v) = prefs.edit().putString("cameraChoice", v.name).apply()
+
+    val dualCamera: Boolean get() = cameraChoice == CameraChoice.BOTH
 
     var licenseKey: String
         get() = prefs.getString("license", "") ?: ""
@@ -48,6 +52,16 @@ class AppSettings(context: Context) {
         set(v) = prefs.edit().putString("companyOrgNo", v.trim()).apply()
 
     /** Informationstid före inspelning och debitering, 0–60 sekunder. */
+    /** Ljudformat för röstinspelningar. Standard: Opus i .ogg (minst plats, bra ljud). */
+    var audioFormat: AudioFormatChoice
+        get() = runCatching { AudioFormatChoice.valueOf(prefs.getString("audioFormat", null)!!) }.getOrDefault(AudioFormatChoice.OGG_OPUS)
+        set(v) = prefs.edit().putString("audioFormat", v.name).apply()
+
+    /** Videokvalitet. Standard: effektiv 1080p. */
+    var videoQuality: VideoQualityChoice
+        get() = runCatching { VideoQualityChoice.valueOf(prefs.getString("videoQuality", null)!!) }.getOrDefault(VideoQualityChoice.EFFICIENT_1080)
+        set(v) = prefs.edit().putString("videoQuality", v.name).apply()
+
     var infoSeconds: Int
         get() = prefs.getInt("infoSeconds", 60)
         set(v) = prefs.edit().putInt("infoSeconds", v.coerceIn(0, 60)).apply()
@@ -86,3 +100,24 @@ object AppIcon {
         pm.setComponentEnabledSetting(alias(off), PackageManager.COMPONENT_ENABLED_STATE_DISABLED, PackageManager.DONT_KILL_APP)
     }
 }
+
+/** Ljud: .ogg (Opus 32 kbit/s mono, ca 0,24 MB/min) eller .m4a (AAC 64 kbit/s mono, ca 0,48 MB/min). */
+enum class AudioFormatChoice(val extension: String, val mime: String) {
+    OGG_OPUS("ogg", "audio/ogg"),
+    M4A_AAC("m4a", "audio/mp4"),
+}
+
+/**
+ * Video sparas som .mp4 med AAC-ljud. Bithastigheten styr storleken per kamera:
+ * effektiv 1080p ca 6 Mbit/s (ca 45 MB/min), sparläge 720p ca 2,5 Mbit/s (ca 19 MB/min),
+ * 480p ca 1 Mbit/s (ca 7,5 MB/min), bästa kvalitet = kamerans standard (ca 90–120 MB/min).
+ */
+enum class VideoQualityChoice(val bitRate: Int?) {
+    EFFICIENT_1080(6_000_000),
+    SAVE_720(2_500_000),
+    LOW_480(1_000_000),
+    BEST_1080(null),
+}
+
+/** Båda kamerorna samtidigt (standard), bara bakkameran eller bara framkameran. */
+enum class CameraChoice { BOTH, BACK, FRONT }

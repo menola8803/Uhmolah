@@ -164,6 +164,23 @@ class DocumentExporter(private val context: Context) {
     }
 }
 
+/** Hela ärendemappen: alla filer delas på en gång (WhatsApp, Thunderbird/K-9, Gmail, Snabbdelning, Filer …). */
+object CaseSharer {
+    fun shareCase(context: Context, serial: se.snc.uhmolah.domain.SerialNumber): Int {
+        val files = CaseStorage(context).listCaseFiles(serial)
+        if (files.isEmpty()) return 0
+        val mimes = files.map { it.mime }.distinct()
+        val mime = when {
+            mimes.size == 1 -> mimes[0]
+            mimes.all { it.startsWith("audio/") } -> "audio/*"
+            mimes.all { it.startsWith("image/") } -> "image/*"
+            else -> "*/*"
+        }
+        Sharer.share(context, files.map { it.uri }, mime, serial.toString())
+        return files.size
+    }
+}
+
 /** Delning via Androids egen delningsmeny (kontakter, WhatsApp, e-post, Snabbdelning m.fl.) med förhandsvisning. */
 object Sharer {
     fun share(context: Context, uris: List<Uri>, mime: String, title: String) {

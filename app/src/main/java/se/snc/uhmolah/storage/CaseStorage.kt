@@ -9,7 +9,8 @@ import se.snc.uhmolah.domain.SerialNumber
 import java.io.OutputStream
 
 /**
- * Sparar ärendets filer i Download/Uhmolah/Case-<serienummer>/ och demo i Download/Demo/.
+ * Sparar ärendets filer i Download/Uhmolah/<serienummer>/ (t.ex. UHM-2026-000004) och demo i Download/Demo/.
+ * Mappar från version 1.0.x (Case-<serienummer>) läses fortfarande.
  * Använder MediaStore (Android 10+), så ingen lagringsbehörighet behövs.
  */
 class CaseStorage(private val context: Context) {
@@ -27,7 +28,50 @@ class CaseStorage(private val context: Context) {
         find(serial, fileName) ?: createIn(casePath(serial), fileName, mimeType)
 
     /** Hittar en fil i ärendemappen. */
-    fun find(serial: SerialNumber, fileName: String): Uri? = findIn(casePath(serial), fileName)
+    fun find(serial: SerialNumber, fileName: String): Uri? =
+        findIn(casePath(serial), fileName) ?: findIn(legacyPath(serial), fileName)
+
+    private fun legacyPath(serial: SerialNumber) =
+        "${Environment.DIRECTORY_DOWNLOADS}/$APP_FOLDER/${serial.legacyFolderName}/"
+
+    data class CaseFile(val uri: Uri, val name: String, val mime: String)
+
+    /** Alla filer i ärendemappen (avtal, faktura, ljud, video, bilder). */
+    fun listCaseFiles(serial: SerialNumber): List<CaseFile> {
+        val proj = arrayOf(MediaStore.MediaColumns._ID, MediaStore.MediaColumns.DISPLAY_NAME, MediaStore.MediaColumns.MIME_TYPE)
+        val sel = "${MediaStore.MediaColumns.RELATIVE_PATH} IN (?, ?)"
+        val out = mutableListOf<CaseFile>()
+        context.contentResolver.query(MediaStore.Downloads.EXTERNAL_CONTENT_URI, proj, sel,
+            arrayOf(casePath(serial), legacyPath(serial)), MediaStore.MediaColumns.DISPLAY_NAME)?.use { c ->
+            while (c.moveToNext()) {
+                val name = c.getString(1)
+                out += CaseFile(
+                    android.content.ContentUris.withAppendedId(MediaStore.Downloads.EXTERNAL_CONTENT_URI, c.getLong(0)),
+                    name, c.getString(2) ?: mimeFor(name.substringAfterLast('.')),
+                )
+            }
+        }
+        return out.distinctBy { it.name }
+    }
+
+    /**
+     * Kopierar hela ärendemappen till en mapp som användaren valt (t.ex. på SD-kort, i Nextcloud
+     * eller en annan katalog). En undermapp med serienumrets namn skapas där. Returnerar antal filer.
+     */
+    fun copyCaseTo(serial: SerialNumber, tree: Uri): Int {
+        val root = androidx.documentfile.provider.DocumentFile.fromTreeUri(context, tree) ?: return 0
+        val dir = root.findFile(serial.caseFolderName) ?: root.createDirectory(serial.caseFolderName) ?: return 0
+        var n = 0
+        for (f in listCaseFiles(serial)) {
+            dir.findFile(f.name)?.delete()
+            val target = dir.createFile(f.mime, f.name) ?: continue
+            context.contentResolver.openInputStream(f.uri)?.use { input ->
+                context.contentResolver.openOutputStream(target.uri, "wt")?.use { input.copyTo(it) }
+            }
+            n++
+        }
+        return n
+    }
 
     fun findDemo(fileName: String): Uri? = findIn(demoPath, fileName)
 
@@ -78,6 +122,7 @@ class CaseStorage(private val context: Context) {
             "jpg", "jpeg" -> "image/jpeg"
             "mp4" -> "video/mp4"
             "m4a" -> "audio/mp4"
+            "ogg" -> "audio/ogg"
             else -> "application/octet-stream"
         }
     }

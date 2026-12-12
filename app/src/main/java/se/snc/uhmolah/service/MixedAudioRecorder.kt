@@ -15,7 +15,8 @@ import java.io.FileDescriptor
 import kotlin.concurrent.thread
 
 /**
- * Spelar in mikrofonen OCH telefonens interna ljud samtidigt och mixar dem till en .m4a-fil.
+ * Spelar in mikrofonen OCH telefonens interna ljud samtidigt och mixar dem till en .ogg-fil
+ * (Opus 32 kbit/s, 48 kHz) eller .m4a-fil (AAC 64 kbit/s, 44,1 kHz).
  *  - Mikrofon: din röst och det som hörs i rummet.
  *  - Internt ljud: det som spelas upp i telefonen (video, media, appsamtal), via skärminspelningens
  *    ljudfångst. Utan internt ljud (projection = null) spelas bara mikrofonen in.
@@ -26,9 +27,10 @@ class MixedAudioRecorder(
     private val projection: MediaProjection?,
     private val output: FileDescriptor,
     private val captureVoiceCalls: Boolean,
+    private val ogg: Boolean = true,
 ) {
-    private val rate = 44_100
-    private val frame = 2048 // samplingar per läsning (mono, 16 bit)
+    private val rate = if (ogg) 48_000 else 44_100
+    private val frame = if (ogg) 960 else 2048 // samplingar per läsning (mono, 16 bit); 960 = 20 ms Opus
     @Volatile private var running = false
     private var worker: Thread? = null
 
@@ -64,16 +66,17 @@ class MixedAudioRecorder(
             }.getOrNull()
         }
 
-        val codec = MediaCodec.createEncoderByType(MediaFormat.MIMETYPE_AUDIO_AAC).apply {
-            val f = MediaFormat.createAudioFormat(MediaFormat.MIMETYPE_AUDIO_AAC, rate, 1).apply {
-                setInteger(MediaFormat.KEY_AAC_PROFILE, MediaCodecInfo.CodecProfileLevel.AACObjectLC)
-                setInteger(MediaFormat.KEY_BIT_RATE, 128_000)
+        val mime = if (ogg) MediaFormat.MIMETYPE_AUDIO_OPUS else MediaFormat.MIMETYPE_AUDIO_AAC
+        val codec = MediaCodec.createEncoderByType(mime).apply {
+            val f = MediaFormat.createAudioFormat(mime, rate, 1).apply {
+                if (!ogg) setInteger(MediaFormat.KEY_AAC_PROFILE, MediaCodecInfo.CodecProfileLevel.AACObjectLC)
+                setInteger(MediaFormat.KEY_BIT_RATE, if (ogg) 32_000 else 64_000)
                 setInteger(MediaFormat.KEY_MAX_INPUT_SIZE, frame * 2 * 2)
             }
             configure(f, null, null, MediaCodec.CONFIGURE_FLAG_ENCODE)
             start()
         }
-        val muxer = MediaMuxer(output, MediaMuxer.OutputFormat.MUXER_OUTPUT_MPEG_4)
+        val muxer = MediaMuxer(output, if (ogg) MediaMuxer.OutputFormat.MUXER_OUTPUT_OGG else MediaMuxer.OutputFormat.MUXER_OUTPUT_MPEG_4)
 
         mic.startRecording()
         internal?.startRecording()

@@ -22,7 +22,7 @@ import java.util.zip.ZipOutputStream
 
 /**
  * Bränner in de placerade fälten, signaturen och sigillet i dokumentets sidor och sparar i
- * ärendemappen (Download/Uhmolah/Case-<snr>/) i valt format.
+ * ärendemappen (Download/Uhmolah/<serienummer>/) i valt format.
  */
 class DocExporter(private val context: Context) {
 

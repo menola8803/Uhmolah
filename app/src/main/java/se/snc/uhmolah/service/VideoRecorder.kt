@@ -19,8 +19,8 @@ import se.snc.uhmolah.domain.SerialNumber
 import se.snc.uhmolah.storage.CaseStorage
 
 /**
- * Videoinspelning från widgeten. Spelar in bakkameran (…-V01_bak.mp4) och, om telefonen klarar
- * två kameror samtidigt, även framkameran (…-V02_fram.mp4).
+ * Videoinspelning. Enligt Inställningar › Media: båda kamerorna samtidigt (standard; …-V01_bak.mp4
+ * och …-V02_fram.mp4), bara bakkameran (…-V01_bak.mp4) eller bara framkameran (…-V01_fram.mp4).
  */
 class VideoRecorder(
     private val context: Context,
@@ -39,8 +39,12 @@ class VideoRecorder(
             provider.unbindAll()
             val back = videoCapture()
             val front = videoCapture()
-            val dual = provider.availableConcurrentCameraInfos.isNotEmpty()
-            if (dual) {
+            val camera = se.snc.uhmolah.AppSettings(context).cameraChoice
+            val dual = camera == se.snc.uhmolah.CameraChoice.BOTH && provider.availableConcurrentCameraInfos.isNotEmpty()
+            if (camera == se.snc.uhmolah.CameraChoice.FRONT) {
+                provider.bindToLifecycle(owner, CameraSelector.DEFAULT_FRONT_CAMERA, front)
+                record(front, 1, "fram", withAudio = true)
+            } else if (dual) {
                 val configs = listOf(
                     ConcurrentCamera.SingleCameraConfig(CameraSelector.DEFAULT_BACK_CAMERA, UseCaseGroup.Builder().addUseCase(back).build(), owner),
                     ConcurrentCamera.SingleCameraConfig(CameraSelector.DEFAULT_FRONT_CAMERA, UseCaseGroup.Builder().addUseCase(front).build(), owner),
@@ -55,9 +59,22 @@ class VideoRecorder(
         }, ContextCompat.getMainExecutor(context))
     }
 
-    private fun videoCapture() = VideoCapture.withOutput(
-        Recorder.Builder().setQualitySelector(QualitySelector.from(Quality.HD)).build()
-    )
+    /**
+     * Kvalitet enligt Inställningar › Media. Video sparas som .mp4 (H.264 + AAC), som spelas överallt.
+     * Bithastigheten styr storleken: effektiv 1080p 6 Mbit/s, sparläge 720p 2,5 Mbit/s.
+     */
+    private fun videoCapture(): VideoCapture<Recorder> {
+        val choice = se.snc.uhmolah.AppSettings(context).videoQuality
+        val quality = when (choice) {
+            se.snc.uhmolah.VideoQualityChoice.SAVE_720 -> Quality.HD
+            se.snc.uhmolah.VideoQualityChoice.LOW_480 -> Quality.SD
+            else -> Quality.FHD
+        }
+        val builder = Recorder.Builder()
+            .setQualitySelector(QualitySelector.from(quality, androidx.camera.video.FallbackStrategy.lowerQualityOrHigherThan(Quality.SD)))
+        choice.bitRate?.let { builder.setTargetVideoEncodingBitRate(it) }
+        return VideoCapture.withOutput(builder.build())
+    }
 
     @SuppressLint("MissingPermission")
     private fun record(capture: VideoCapture<Recorder>, index: Int, label: String, withAudio: Boolean) {

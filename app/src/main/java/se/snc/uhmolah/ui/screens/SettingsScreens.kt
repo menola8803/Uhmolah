@@ -2,6 +2,7 @@ package se.snc.uhmolah.ui.screens
 
 import android.graphics.Bitmap
 import android.net.Uri
+import se.snc.uhmolah.contract.CaseSharer
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.Canvas
@@ -91,6 +92,9 @@ fun SettingsScreen(
     var savedKey by remember { mutableStateOf(settings.licenseKey) }
     var keyMessage by remember { mutableStateOf<Pair<Boolean, String>?>(null) }
     var icon by remember { mutableStateOf(AppIcon.current(ctx)) }
+    var audioFmt by remember { mutableStateOf(settings.audioFormat) }
+    var videoQ by remember { mutableStateOf(settings.videoQuality) }
+    var camera by remember { mutableStateOf(settings.cameraChoice) }
     var ceo by remember { mutableStateOf(settings.ceoName) }
     var orgNo by remember { mutableStateOf(settings.companyOrgNumber) }
     var bankgiro by remember { mutableStateOf(settings.bankgiro) }
@@ -156,7 +160,7 @@ fun SettingsScreen(
         UhmCard {
             RowKV(stringResource(R.string.rate_per_minute), "9 kr / 200 kr")
             RowKV(stringResource(R.string.serial_prefix), "UHM-${LocalDate.now().year}-")
-            RowKV(stringResource(R.string.case_folder), "Download/Uhmolah/Case-<snr>")
+            RowKV(stringResource(R.string.case_folder), "Download/Uhmolah/UHM-${LocalDate.now().year}-000001")
             RowKV(stringResource(R.string.demo_folder), "/Download/Demo")
             TextButton(onClick = onSignature) { Text(stringResource(R.string.signature_seal) + " ›", color = c.ink) }
             TextButton(onClick = onTemplates) { Text(stringResource(R.string.documents_templates) + " ›", color = c.ink) }
@@ -172,6 +176,42 @@ fun SettingsScreen(
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             Choice("Svenska", lang == "sv", Modifier.weight(1f)) { lang = "sv"; settings.language = "sv" }
             Choice("English", lang == "en", Modifier.weight(1f)) { lang = "en"; settings.language = "en" }
+        }
+
+        // Media: ljudformat och videokvalitet (förklaras i manualen)
+        UhmCard {
+            Text(stringResource(R.string.media), fontWeight = FontWeight.ExtraBold, color = c.ink)
+            Label(stringResource(R.string.audio_format))
+            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                Choice(stringResource(R.string.audio_ogg), audioFmt == se.snc.uhmolah.AudioFormatChoice.OGG_OPUS, Modifier.weight(1f)) {
+                    audioFmt = se.snc.uhmolah.AudioFormatChoice.OGG_OPUS; settings.audioFormat = audioFmt }
+                Choice(stringResource(R.string.audio_m4a), audioFmt == se.snc.uhmolah.AudioFormatChoice.M4A_AAC, Modifier.weight(1f)) {
+                    audioFmt = se.snc.uhmolah.AudioFormatChoice.M4A_AAC; settings.audioFormat = audioFmt }
+            }
+            Label(stringResource(if (audioFmt == se.snc.uhmolah.AudioFormatChoice.OGG_OPUS) R.string.audio_ogg_sub else R.string.audio_m4a_sub))
+            Label(stringResource(R.string.camera_choice))
+            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                listOf(se.snc.uhmolah.CameraChoice.BOTH to R.string.camera_both, se.snc.uhmolah.CameraChoice.BACK to R.string.camera_back,
+                    se.snc.uhmolah.CameraChoice.FRONT to R.string.camera_front).forEach { (k, label) ->
+                    Choice(stringResource(label), camera == k, Modifier.weight(1f)) { camera = k; settings.cameraChoice = k }
+                }
+            }
+            Label(stringResource(R.string.camera_choice_sub))
+            Label(stringResource(R.string.video_quality))
+            listOf(
+                se.snc.uhmolah.VideoQualityChoice.EFFICIENT_1080 to R.string.video_efficient,
+                se.snc.uhmolah.VideoQualityChoice.SAVE_720 to R.string.video_save,
+                se.snc.uhmolah.VideoQualityChoice.LOW_480 to R.string.video_low,
+                se.snc.uhmolah.VideoQualityChoice.BEST_1080 to R.string.video_best,
+            ).forEach { (q, label) ->
+                Choice(stringResource(label), videoQ == q, Modifier.fillMaxWidth()) { videoQ = q; settings.videoQuality = q }
+            }
+            Label(stringResource(when (videoQ) {
+                se.snc.uhmolah.VideoQualityChoice.EFFICIENT_1080 -> R.string.video_efficient_sub
+                se.snc.uhmolah.VideoQualityChoice.SAVE_720 -> R.string.video_save_sub
+                se.snc.uhmolah.VideoQualityChoice.LOW_480 -> R.string.video_low_sub
+                se.snc.uhmolah.VideoQualityChoice.BEST_1080 -> R.string.video_best_sub
+            }))
         }
 
         Label(stringResource(R.string.theme))
@@ -333,7 +373,28 @@ fun ShareScreen(onBack: () -> Unit) {
     ) {
         Header(stringResource(R.string.share_document), onBack = onBack)
         if (record == null) { Label(stringResource(R.string.nothing_yet)); return@Column }
-        Text("Avtal_${record.serial}", color = c.ink, fontWeight = FontWeight.ExtraBold)
+        // Hela ärendemappen UHM-…: alla filer (avtal, faktura, ljud, video, bilder)
+        val files = remember(record.serial) { CaseStorage(ctx).listCaseFiles(record.serial) }
+        val pickFolder = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocumentTree()) { tree ->
+            if (tree != null) {
+                runCatching { ctx.contentResolver.takePersistableUriPermission(tree, android.content.Intent.FLAG_GRANT_READ_URI_PERMISSION or android.content.Intent.FLAG_GRANT_WRITE_URI_PERMISSION) }
+                val n = CaseStorage(ctx).copyCaseTo(record.serial, tree)
+                status = ctx.getString(R.string.copied_files, n, record.serial.toString())
+            }
+        }
+        UhmCard(highlight = true) {
+            Text(record.serial.toString(), color = c.ink, fontWeight = FontWeight.ExtraBold, fontSize = 18.sp)
+            Label(stringResource(R.string.case_files_count, files.size))
+            files.forEach { Text(it.name, color = c.ink, fontSize = 13.sp) }
+            GoldButton(stringResource(R.string.share_whole_case)) {
+                if (CaseSharer.shareCase(ctx, record.serial) == 0) status = ctx.getString(R.string.nothing_yet)
+            }
+            PlainButton(stringResource(R.string.copy_to_folder)) { pickFolder.launch(null) }
+            Label(stringResource(R.string.share_whole_case_sub))
+        }
+        if (status.isNotEmpty()) Label(status)
+
+        Text(stringResource(R.string.share_single_document), color = c.ink, fontWeight = FontWeight.ExtraBold)
         Label(stringResource(R.string.status))
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             Choice(stringResource(R.string.finished), finished, Modifier.weight(1f)) { finished = true }
@@ -351,7 +412,6 @@ fun ShareScreen(onBack: () -> Unit) {
         PlainButton(stringResource(R.string.case_folder_save)) {
             export()?.let { status = ctx.getString(R.string.saved_in, "Download/Uhmolah/${record.serial.caseFolderName}/") }
         }
-        if (status.isNotEmpty()) Label(status)
     }
 }
 
