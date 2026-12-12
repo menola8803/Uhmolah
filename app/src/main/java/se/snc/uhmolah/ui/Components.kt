@@ -1,0 +1,135 @@
+package se.snc.uhmolah.ui
+
+import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.Canvas
+import androidx.compose.foundation.background
+import androidx.compose.foundation.border
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ColumnScope
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.Button
+import androidx.compose.material3.ButtonDefaults
+import androidx.compose.material3.OutlinedButton
+import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
+import androidx.compose.runtime.Composable
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.Path
+import androidx.compose.ui.graphics.StrokeCap
+import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import se.snc.uhmolah.ui.theme.LocalUhm
+import kotlin.math.PI
+import kotlin.math.pow
+import kotlin.math.sin
+
+/** Logotypens sinusvågor: fyra vågor, stora och små, starkast i mitten. */
+@Composable
+fun SineWaves(modifier: Modifier, color: Color, strokeScale: Float = 1f) {
+    val waves = listOf(
+        floatArrayOf(1f, 2.5f, 0f, 1f, 2.4f), floatArrayOf(0.72f, 4f, 1.1f, 0.75f, 1.7f),
+        floatArrayOf(0.48f, 6.5f, 2.3f, 0.55f, 1.3f), floatArrayOf(0.3f, 9f, 0.7f, 0.4f, 1f),
+    )
+    Canvas(modifier) {
+        val cy = size.height / 2
+        for (w in waves) {
+            val path = Path()
+            for (i in 0..160) {
+                val t = i / 160f
+                val env = sin(PI * t).pow(1.6).toFloat()
+                val y = cy + (size.height / 2 - 2f) * w[0] * env * sin(2 * PI * w[1] * t + w[2]).toFloat()
+                if (i == 0) path.moveTo(0f, y) else path.lineTo(size.width * t, y)
+            }
+            drawPath(path, color.copy(alpha = w[3]), style = Stroke(width = w[4] * strokeScale * density, cap = StrokeCap.Round))
+        }
+    }
+}
+
+@Composable
+fun UhmCard(modifier: Modifier = Modifier, highlight: Boolean = false, content: @Composable ColumnScope.() -> Unit) {
+    val c = LocalUhm.current
+    Column(
+        modifier
+            .fillMaxWidth()
+            .clip(RoundedCornerShape(16.dp))
+            .background(c.surface)
+            .border(if (highlight) 1.5.dp else 1.dp, if (highlight) c.gold else c.line, RoundedCornerShape(16.dp))
+            .padding(14.dp),
+        verticalArrangement = Arrangement.spacedBy(8.dp),
+        content = content,
+    )
+}
+
+@Composable
+fun GoldButton(text: String, modifier: Modifier = Modifier, enabled: Boolean = true, onClick: () -> Unit) {
+    val c = LocalUhm.current
+    Button(
+        onClick = onClick, enabled = enabled,
+        modifier = modifier.heightIn(min = 52.dp).fillMaxWidth(),
+        shape = RoundedCornerShape(28.dp),
+        colors = ButtonDefaults.buttonColors(containerColor = c.gold, contentColor = c.onGold),
+    ) { Text(text, fontWeight = FontWeight.ExtraBold, fontSize = 16.sp) }
+}
+
+@Composable
+fun PlainButton(text: String, modifier: Modifier = Modifier, onClick: () -> Unit) {
+    val c = LocalUhm.current
+    OutlinedButton(
+        onClick = onClick, modifier = modifier.heightIn(min = 52.dp).fillMaxWidth(),
+        shape = RoundedCornerShape(28.dp), border = BorderStroke(1.dp, c.line),
+        colors = ButtonDefaults.outlinedButtonColors(containerColor = c.surface, contentColor = c.ink),
+    ) { Text(text, fontWeight = FontWeight.Bold) }
+}
+
+/** Valbar ruta (källa, tema, språk, format). */
+@Composable
+fun Choice(text: String, selected: Boolean, modifier: Modifier = Modifier, onClick: () -> Unit) {
+    val c = LocalUhm.current
+    OutlinedButton(
+        onClick = onClick, modifier = modifier.heightIn(min = 48.dp),
+        shape = RoundedCornerShape(12.dp),
+        border = BorderStroke(if (selected) 1.5.dp else 1.dp, if (selected) c.accentInk else c.line),
+        colors = ButtonDefaults.outlinedButtonColors(
+            containerColor = if (selected) c.gold.copy(alpha = 0.16f) else c.surface, contentColor = c.ink,
+        ),
+    ) { Text(text, fontWeight = if (selected) FontWeight.ExtraBold else FontWeight.Medium, fontSize = 13.sp) }
+}
+
+@Composable
+fun Header(title: String, crumb: String? = null, onBack: (() -> Unit)? = null) {
+    val c = LocalUhm.current
+    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+        if (onBack != null) TextButton(onClick = onBack, modifier = Modifier.size(48.dp)) { Text("‹", fontSize = 24.sp, color = c.ink) }
+        Column {
+            crumb?.let { Text(it, color = c.mute, fontSize = 11.sp, fontWeight = FontWeight.Bold) }
+            Text(title, color = c.ink, fontSize = 22.sp, fontWeight = FontWeight.ExtraBold)
+        }
+    }
+}
+
+@Composable
+fun Label(text: String) = Text(text, color = LocalUhm.current.mute, fontSize = 12.sp)
+
+@Composable
+fun RowKV(k: String, v: String, bold: Boolean = false) {
+    val c = LocalUhm.current
+    Row(Modifier.fillMaxWidth()) {
+        Text(k, color = if (bold) c.ink else c.mute, fontSize = 13.sp, fontWeight = if (bold) FontWeight.ExtraBold else FontWeight.Normal)
+        Spacer(Modifier.weight(1f).width(8.dp))
+        Text(v, color = if (bold) c.accentInk else c.ink, fontSize = 13.sp, fontWeight = if (bold) FontWeight.ExtraBold else FontWeight.Normal)
+    }
+}
+

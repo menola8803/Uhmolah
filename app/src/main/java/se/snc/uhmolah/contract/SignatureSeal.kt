@@ -1,0 +1,92 @@
+package se.snc.uhmolah.contract
+
+import android.content.Context
+import android.graphics.Bitmap
+import android.graphics.BitmapFactory
+import android.graphics.Canvas
+import android.graphics.Color
+import android.graphics.Paint
+import android.graphics.Path
+import android.graphics.RectF
+import java.io.ByteArrayOutputStream
+import java.io.File
+
+/** Inställningar för den enda signaturen och det enda sigillet (Inställningar › Signatur & sigill). */
+data class SignatureSealSettings(
+    val strokeWidthPx: Float = 2f,
+    val inkColor: Int = 0xFF1B3A6B.toInt(),
+    val sealSizePx: Int = 96,
+    val sealOpacity: Float = 0.5f,
+    val sealRotationDeg: Float = -8f,
+    val sealOverSignature: Boolean = true,
+)
+
+class SignatureSealRepository(private val context: Context) {
+    private val prefs = context.getSharedPreferences("signature_seal", Context.MODE_PRIVATE)
+    private val signatureFile get() = File(context.filesDir, "signature.png")
+    private val sealFile get() = File(context.filesDir, "seal_source.png")
+
+    fun load() = SignatureSealSettings(
+        strokeWidthPx = prefs.getFloat("stroke", 2f),
+        inkColor = prefs.getInt("ink", 0xFF1B3A6B.toInt()),
+        sealSizePx = prefs.getInt("sealSize", 96),
+        sealOpacity = prefs.getFloat("sealOpacity", 0.5f),
+        sealRotationDeg = prefs.getFloat("sealRotation", -8f),
+        sealOverSignature = prefs.getBoolean("sealOver", true),
+    )
+
+    fun save(s: SignatureSealSettings) = prefs.edit()
+        .putFloat("stroke", s.strokeWidthPx).putInt("ink", s.inkColor)
+        .putInt("sealSize", s.sealSizePx).putFloat("sealOpacity", s.sealOpacity)
+        .putFloat("sealRotation", s.sealRotationDeg).putBoolean("sealOver", s.sealOverSignature)
+        .apply()
+
+    /** Sparar en ritad signatur (bitmap med genomskinlig bakgrund). Ersätter den tidigare – det finns bara en. */
+    fun saveSignature(bitmap: Bitmap) = signatureFile.outputStream().use { bitmap.compress(Bitmap.CompressFormat.PNG, 100, it) }
+
+    /** Sparar ett uppladdat sigill (PNG med transparens, som i Sign). Ersätter det tidigare. */
+    fun saveSealSource(png: ByteArray) = sealFile.writeBytes(png)
+
+    fun signatureImage(): DocxWriter.Image? =
+        signatureFile.takeIf { it.exists() }?.let { f ->
+            val bmp = BitmapFactory.decodeFile(f.path) ?: return null
+            DocxWriter.Image(f.readBytes(), 200, (200f * bmp.height / bmp.width).toInt().coerceAtLeast(1))
+        }
+
+    /** Sigillet färdigt för dokumentet: storlek, rotation och genomskinlighet är inbakade i PNG:en. */
+    fun sealImage(settings: SignatureSealSettings = load()): DocxWriter.Image {
+        val source = sealFile.takeIf { it.exists() }?.let { BitmapFactory.decodeFile(it.path) } ?: SealRenderer.defaultSeal(512)
+        val png = SealRenderer.render(source, settings.sealSizePx * 2, settings.sealOpacity, settings.sealRotationDeg)
+        return DocxWriter.Image(png, settings.sealSizePx, settings.sealSizePx)
+    }
+}
+
+object SealRenderer {
+    fun render(source: Bitmap, sizePx: Int, opacity: Float, rotationDeg: Float): ByteArray {
+        val out = Bitmap.createBitmap(sizePx, sizePx, Bitmap.Config.ARGB_8888)
+        val c = Canvas(out)
+        val paint = Paint(Paint.ANTI_ALIAS_FLAG or Paint.FILTER_BITMAP_FLAG).apply { alpha = (opacity.coerceIn(0f, 1f) * 255).toInt() }
+        c.save()
+        c.rotate(rotationDeg, sizePx / 2f, sizePx / 2f)
+        c.drawBitmap(source, null, RectF(0f, 0f, sizePx.toFloat(), sizePx.toFloat()), paint)
+        c.restore()
+        return ByteArrayOutputStream().also { out.compress(Bitmap.CompressFormat.PNG, 100, it) }.toByteArray()
+    }
+
+    /** Standardsigill om inget har laddats upp: dubbel ring med företagsnamnet runt om och SNC i mitten. */
+    fun defaultSeal(size: Int): Bitmap {
+        val bmp = Bitmap.createBitmap(size, size, Bitmap.Config.ARGB_8888)
+        val c = Canvas(bmp)
+        val gold = Color.rgb(0x85, 0x59, 0x0C)
+        val stroke = Paint(Paint.ANTI_ALIAS_FLAG).apply { style = Paint.Style.STROKE; color = gold; strokeWidth = size * 0.02f }
+        val cx = size / 2f
+        c.drawCircle(cx, cx, size * 0.47f, stroke)
+        c.drawCircle(cx, cx, size * 0.27f, stroke.apply { strokeWidth = size * 0.012f })
+        val text = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = gold; textSize = size * 0.085f; isFakeBoldText = true; letterSpacing = 0.08f }
+        val arc = Path().apply { addCircle(cx, cx, size * 0.36f, Path.Direction.CW) }
+        c.drawTextOnPath("SCANDINAVIAN NEXUM CONSULTING AB ·", arc, 0f, 0f, text)
+        val center = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = gold; textSize = size * 0.16f; isFakeBoldText = true; textAlign = Paint.Align.CENTER }
+        c.drawText("SNC", cx, cx + size * 0.055f, center)
+        return bmp
+    }
+}

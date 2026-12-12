@@ -1,0 +1,19 @@
+# Gradle / Android Studio
+.gradle/
+build/
+/app/build/
+local.properties
+.idea/
+*.iml
+.DS_Store
+captures/
+.externalNativeBuild/
+.cxx/
+
+# Signeringsnycklar och lösenord – ska ALDRIG in i git
+*.jks
+*.keystore
+*.p12
+*.base64.txt
+keystore.properties
+signing.properties
