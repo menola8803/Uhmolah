@@ -17,6 +17,8 @@ data class CaseRecord(
     val organisation: String = "",
     val orgNumber: String = "",
     val files: List<String> = emptyList(),
+    /** Färdigt (signerat) eller ofärdigt utkast. */
+    val finished: Boolean = true,
 ) {
     val totalSeconds: Long
         get() = stop?.let { java.time.Duration.between(start, it).seconds.coerceAtLeast(0) } ?: 0
@@ -27,4 +29,16 @@ data class CaseRecord(
         val STAMP: DateTimeFormatter = DateTimeFormatter.ofPattern("yyyy-MM-dd 'kl.' HH:mm:ss")
         val FILE_STAMP: DateTimeFormatter = DateTimeFormatter.ofPattern("yyyyMMdd_HHmmss")
     }
+}
+
+/** Exempelärende som används för standardavtalets förhandsvisning och demofilerna. */
+fun demoRecord(): CaseRecord {
+    val start = LocalDateTime.of(2026, 12, 12, 14, 5, 34)
+    return CaseRecord(
+        serial = SerialNumber(2026, 1), source = Source.PHONE_CALL,
+        start = start, stop = start.plusMinutes(12).plusSeconds(30),
+        place = "Stockholm", phoneNumber = "+46 70 000 00 00",
+        counterpartName = "Exempel Exempelsson", organisation = "Exempelföretaget AB", orgNumber = "556000-0000",
+        files = listOf("UHM-2026-000001-S01.png", "UHM-2026-000001-R01.m4a"),
+    )
 }

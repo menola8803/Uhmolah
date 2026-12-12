@@ -26,6 +26,7 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.foundation.layout.Box
@@ -78,7 +79,7 @@ import java.time.LocalDate
 @Composable
 fun SettingsScreen(
     onBack: () -> Unit, onThemeChanged: (ThemeChoice) -> Unit,
-    onSignature: () -> Unit, onTemplates: () -> Unit, onUpdates: () -> Unit,
+    onSignature: () -> Unit, onTemplates: () -> Unit, onUpdates: () -> Unit, onPermissions: () -> Unit,
 ) {
     val c = LocalUhm.current
     val ctx = LocalContext.current
@@ -89,6 +90,8 @@ fun SettingsScreen(
     var savedKey by remember { mutableStateOf(settings.licenseKey) }
     var keyMessage by remember { mutableStateOf<Pair<Boolean, String>?>(null) }
     var icon by remember { mutableStateOf(AppIcon.current(ctx)) }
+    var ceo by remember { mutableStateOf(settings.ceoName) }
+    var orgNo by remember { mutableStateOf(settings.companyOrgNumber) }
     val savedInfo = LicenseKey.parse(savedKey)
     val active = LicenseKey.isValid(savedKey)
 
@@ -127,6 +130,16 @@ fun SettingsScreen(
                 Text((if (ok) "✓ " else "✗ ") + text, color = if (ok) c.ok else c.warn, fontWeight = FontWeight.Bold, fontSize = 13.sp)
             }
             if (!active && keyMessage == null) Label(stringResource(R.string.license_missing))
+        }
+
+        UhmCard {
+            Text(stringResource(R.string.company_details), fontWeight = FontWeight.ExtraBold, color = c.ink)
+            OutlinedTextField(ceo, { ceo = it; settings.ceoName = it }, label = { Text(stringResource(R.string.ceo_name)) }, singleLine = true, modifier = Modifier.fillMaxWidth())
+            OutlinedTextField(orgNo, { orgNo = it; settings.companyOrgNumber = it }, label = { Text(stringResource(R.string.company_org_no)) }, singleLine = true, modifier = Modifier.fillMaxWidth())
+        }
+
+        UhmCard {
+            TextButton(onClick = onPermissions) { Text(stringResource(R.string.permissions) + " ›", color = c.ink) }
         }
 
         UhmCard {
@@ -191,6 +204,10 @@ fun SignatureSetupScreen(onBack: () -> Unit) {
         verticalArrangement = Arrangement.spacedBy(12.dp),
     ) {
         Header(stringResource(R.string.signature_seal), crumb = stringResource(R.string.settings), onBack = onBack)
+        Label(stringResource(R.string.preview_in_contract))
+        Column(Modifier.fillMaxWidth().background(c.paper).border(1.dp, c.line).padding(14.dp)) {
+            key(sigVersion, s) { se.snc.uhmolah.ui.SignatureBlock(caption = AppSettings(ctx).company().let { "${it.name} · ${it.ceoName}" }) }
+        }
 
         UhmCard {
             Text(stringResource(R.string.signature), fontWeight = FontWeight.ExtraBold, color = c.ink)
@@ -230,16 +247,17 @@ fun SignatureSetupScreen(onBack: () -> Unit) {
 }
 
 @Composable
-fun TemplatesScreen(onBack: () -> Unit) {
+fun TemplatesScreen(onBack: () -> Unit, onDefault: () -> Unit, onOpenDoc: (String) -> Unit) {
     val c = LocalUhm.current
     val ctx = LocalContext.current
     val prefs = remember { ctx.getSharedPreferences("templates", android.content.Context.MODE_PRIVATE) }
     val docs = remember { mutableStateListOf<String>().apply { addAll(prefs.getStringSet("docs", emptySet())!!.sorted()) } }
+    fun save() = prefs.edit().putStringSet("docs", docs.toSet()).apply()
     val pick = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri: Uri? ->
         uri ?: return@rememberLauncherForActivityResult
         runCatching { ctx.contentResolver.takePersistableUriPermission(uri, android.content.Intent.FLAG_GRANT_READ_URI_PERMISSION) }
-        docs += uri.toString()
-        prefs.edit().putStringSet("docs", docs.toSet()).apply()
+        if (uri.toString() !in docs) { docs += uri.toString(); save() }
+        onOpenDoc(uri.toString())
     }
     Column(
         Modifier.fillMaxSize().background(c.ground).verticalScroll(rememberScrollState()).padding(16.dp),
@@ -248,18 +266,37 @@ fun TemplatesScreen(onBack: () -> Unit) {
         Header(stringResource(R.string.documents_templates), crumb = stringResource(R.string.settings), onBack = onBack)
         UhmCard(highlight = true) {
             Label(stringResource(R.string.default_contract))
-            Text("SNC – Avtal om arvode (.docx)", fontWeight = FontWeight.ExtraBold, color = c.ink)
+            Text("SNC – Avtal om arvode", fontWeight = FontWeight.ExtraBold, color = c.ink)
             Label(stringResource(R.string.default_contract_sub))
+            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                GoldButton(stringResource(R.string.open), Modifier.weight(1f), onClick = onDefault)
+            }
+            Label(stringResource(R.string.demo_folder_note))
         }
         GoldButton(stringResource(R.string.fetch_document)) {
             pick.launch(arrayOf(
                 "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
                 "application/vnd.oasis.opendocument.text", "application/pdf", "image/png", "image/jpeg",
+                "application/octet-stream",
             ))
         }
         Label(stringResource(R.string.fetched_documents))
-        docs.forEach { d ->
-            UhmCard { Text(Uri.parse(d).lastPathSegment ?: d, color = c.ink, fontSize = 13.sp) }
+        if (docs.isEmpty()) Label(stringResource(R.string.no_documents_yet))
+        docs.toList().forEach { d ->
+            val u = Uri.parse(d)
+            val name = remember(d) { se.snc.uhmolah.docs.DocLoader.displayName(ctx, u) }
+            val placed = remember(d) { se.snc.uhmolah.docs.PlacementStore(ctx).load(d).size }
+            UhmCard {
+                Text(name, color = c.ink, fontWeight = FontWeight.Bold, fontSize = 14.sp)
+                Label(stringResource(R.string.fields_placed, placed))
+                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    GoldButton(stringResource(R.string.open), Modifier.weight(1f)) { onOpenDoc(d) }
+                    PlainButton(stringResource(R.string.remove), Modifier.weight(1f)) {
+                        docs.remove(d); save(); se.snc.uhmolah.docs.PlacementStore(ctx).delete(d)
+                        runCatching { ctx.contentResolver.releasePersistableUriPermission(u, android.content.Intent.FLAG_GRANT_READ_URI_PERMISSION) }
+                    }
+                }
+            }
         }
         Label(stringResource(R.string.placeable_fields))
     }
@@ -297,11 +334,12 @@ fun ShareScreen(onBack: () -> Unit) {
                 row.forEach { f -> Choice(".${f.ext}", format == f, Modifier.weight(1f)) { format = f } }
             }
         }
-        Label(stringResource(R.string.send_to))
-        PlainButton(stringResource(R.string.email)) { export()?.let { (u, m) -> Sharer.email(ctx, u, m, "Avtal ${record.serial}") } }
-        PlainButton("WhatsApp") { runCatching { export()?.let { (u, m) -> Sharer.whatsApp(ctx, u, m) } }.onFailure { status = ctx.getString(R.string.whatsapp_missing) } }
-        PlainButton(stringResource(R.string.case_folder_save)) { export()?.let { status = ctx.getString(R.string.saved_in_case_folder) } }
-        PlainButton(stringResource(R.string.other_app_folder)) { export()?.let { (u, m) -> Sharer.other(ctx, u, m) } }
+        GoldButton(stringResource(R.string.share)) {
+            export()?.let { (u, m) -> Sharer.share(ctx, listOf(u), m, "Avtal_${record.serial}") }
+        }
+        PlainButton(stringResource(R.string.case_folder_save)) {
+            export()?.let { status = ctx.getString(R.string.saved_in, "Download/Uhmolah/${record.serial.caseFolderName}/") }
+        }
         if (status.isNotEmpty()) Label(status)
     }
 }

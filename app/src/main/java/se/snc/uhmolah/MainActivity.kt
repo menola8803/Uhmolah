@@ -24,7 +24,12 @@ import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
 import se.snc.uhmolah.service.FloatingWidgetService
+import se.snc.uhmolah.ui.screens.ArchiveScreen
 import se.snc.uhmolah.ui.screens.ContractScreen
+import se.snc.uhmolah.ui.screens.DefaultContractScreen
+import se.snc.uhmolah.ui.screens.DocumentEditorScreen
+import se.snc.uhmolah.ui.screens.PermissionsScreen
+import se.snc.uhmolah.ui.screens.SetupScreen
 import se.snc.uhmolah.ui.screens.FinishedScreen
 import se.snc.uhmolah.ui.screens.HomeScreen
 import se.snc.uhmolah.ui.screens.RecordingScreen
@@ -52,28 +57,35 @@ class MainActivity : AppCompatActivity() {
                 ThemeChoice.DARK -> true
                 ThemeChoice.SYSTEM -> isSystemInDarkTheme()
             }
-            val permissions = rememberLauncherForActivityResult(ActivityResultContracts.RequestMultiplePermissions()) { }
-            LaunchedEffect(Unit) {
-                val wanted = mutableListOf(
-                    Manifest.permission.RECORD_AUDIO, Manifest.permission.CAMERA,
-                    Manifest.permission.READ_PHONE_STATE, Manifest.permission.READ_CALL_LOG,
-                    Manifest.permission.ACCESS_COARSE_LOCATION,
-                )
-                if (Build.VERSION.SDK_INT >= 33) wanted += Manifest.permission.POST_NOTIFICATIONS
-                permissions.launch(wanted.toTypedArray())
-                startWidgetIfAllowed()
-            }
+            LaunchedEffect(Unit) { startWidgetIfAllowed() }
 
             UhmolahTheme(dark) {
                 Surface(Modifier.fillMaxSize()) {
                     val nav = rememberNavController()
                     NavHost(nav, startDestination = startRoute, modifier = Modifier.safeDrawingPadding()) {
-                        composable("splash") { SplashScreen { nav.navigate("home") { popUpTo("splash") { inclusive = true } } } }
+                        composable("splash") {
+                            SplashScreen { nav.navigate(if (settings.setupDone) "home" else "setup") { popUpTo("splash") { inclusive = true } } }
+                        }
+                        composable("setup") {
+                            val ctx = androidx.compose.ui.platform.LocalContext.current
+                            SetupScreen(
+                                onDone = { nav.navigate("home") { popUpTo("setup") { inclusive = true } } },
+                                onSignature = { ctx.startActivity(Intent(ctx, se.snc.uhmolah.contract.SignActivity::class.java)) },
+                                onSeal = { nav.navigate("signature") },
+                            )
+                        }
+                        composable("archive") { ArchiveScreen(onBack = { nav.popBackStack() }, onOpen = { nav.navigate("finished") }) }
+                        composable("permissions") { PermissionsScreen { nav.popBackStack() } }
+                        composable("defaultContract") { DefaultContractScreen { nav.popBackStack() } }
+                        composable("editor/{doc}") { entry ->
+                            val doc = Uri.decode(entry.arguments?.getString("doc").orEmpty())
+                            DocumentEditorScreen(doc) { nav.popBackStack() }
+                        }
                         composable("home") {
                             HomeScreen(
                                 onStarted = { nav.navigate("recording") },
                                 onSettings = { nav.navigate("settings") },
-                                onArchive = { nav.navigate("finished") },
+                                onArchive = { nav.navigate("archive") },
                             )
                         }
                         composable("recording") { RecordingScreen { nav.navigate("finished") { popUpTo("home") } } }
@@ -93,10 +105,17 @@ class MainActivity : AppCompatActivity() {
                                 onSignature = { nav.navigate("signature") },
                                 onTemplates = { nav.navigate("templates") },
                                 onUpdates = { nav.navigate("updates") },
+                                onPermissions = { nav.navigate("permissions") },
                             )
                         }
                         composable("signature") { SignatureSetupScreen { nav.popBackStack() } }
-                        composable("templates") { TemplatesScreen { nav.popBackStack() } }
+                        composable("templates") {
+                            TemplatesScreen(
+                                onBack = { nav.popBackStack() },
+                                onDefault = { nav.navigate("defaultContract") },
+                                onOpenDoc = { d -> nav.navigate("editor/" + Uri.encode(d)) },
+                            )
+                        }
                         composable("updates") { UpdateScreen { nav.popBackStack() } }
                     }
                 }

@@ -25,12 +25,13 @@ class DocumentExporter(private val context: Context) {
     private val storage = CaseStorage(context)
     private val signSeal = SignatureSealRepository(context)
 
-    fun export(record: CaseRecord, format: ExportFormat, finished: Boolean, company: Company = Company()): Uri {
+    fun export(record: CaseRecord, format: ExportFormat, finished: Boolean, company: Company = se.snc.uhmolah.AppSettings(context).company(), demo: Boolean = false): Uri {
         val sections = ContractText.sections(record, company)
         val title = ContractText.title(record)
         val draft = if (finished) "" else "_utkast"
         val name = "Avtal_${record.serial}$draft.${format.ext}"
-        val uri = storage.createFile(record.serial, name, CaseStorage.mimeFor(format.ext))
+        val uri = if (demo) storage.createDemoFile("Demo-$name", CaseStorage.mimeFor(format.ext))
+            else storage.createFile(record.serial, name, CaseStorage.mimeFor(format.ext))
         val caption = "${company.name} · ${company.ceoName}"
         val signature = signSeal.signatureImage()
         val seal = signSeal.sealImage()
@@ -131,22 +132,20 @@ class DocumentExporter(private val context: Context) {
     }
 }
 
-/** Delning: e-post, WhatsApp eller valfri app/mapp via Androids delningsmeny. */
+/** Delning via Androids egen delningsmeny (kontakter, WhatsApp, e-post, Snabbdelning m.fl.) med förhandsvisning. */
 object Sharer {
-    fun email(context: Context, uri: Uri, mime: String, subject: String) = start(context,
-        Intent(Intent.ACTION_SEND).apply {
-            type = mime; putExtra(Intent.EXTRA_STREAM, uri); putExtra(Intent.EXTRA_SUBJECT, subject)
-            selector = Intent(Intent.ACTION_SENDTO, Uri.parse("mailto:"))
-        })
-
-    fun whatsApp(context: Context, uri: Uri, mime: String) = start(context,
-        Intent(Intent.ACTION_SEND).apply { type = mime; putExtra(Intent.EXTRA_STREAM, uri); setPackage("com.whatsapp") })
-
-    fun other(context: Context, uri: Uri, mime: String) = start(context,
-        Intent.createChooser(Intent(Intent.ACTION_SEND).apply { type = mime; putExtra(Intent.EXTRA_STREAM, uri) }, null))
-
-    private fun start(context: Context, intent: Intent) {
-        intent.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION or Intent.FLAG_ACTIVITY_NEW_TASK)
-        context.startActivity(intent)
+    fun share(context: Context, uris: List<Uri>, mime: String, title: String) {
+        val send = if (uris.size == 1) Intent(Intent.ACTION_SEND).apply { putExtra(Intent.EXTRA_STREAM, uris[0]) }
+            else Intent(Intent.ACTION_SEND_MULTIPLE).apply { putParcelableArrayListExtra(Intent.EXTRA_STREAM, ArrayList(uris)) }
+        send.type = mime
+        send.putExtra(Intent.EXTRA_SUBJECT, title)
+        send.putExtra(Intent.EXTRA_TITLE, title)
+        // ClipData gör att delningsmenyn visar en förhandsvisning och får läsrätt till filerna.
+        send.clipData = android.content.ClipData.newUri(context.contentResolver, title, uris[0]).apply {
+            uris.drop(1).forEach { addItem(android.content.ClipData.Item(it)) }
+        }
+        send.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
+        val chooser = Intent.createChooser(send, title).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_GRANT_READ_URI_PERMISSION)
+        context.startActivity(chooser)
     }
 }

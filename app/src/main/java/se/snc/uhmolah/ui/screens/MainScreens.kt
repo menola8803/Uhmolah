@@ -36,7 +36,6 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import androidx.lifecycle.compose.LifecycleResumeEffect
 import kotlinx.coroutines.delay
 import se.snc.uhmolah.AppSettings
 import se.snc.uhmolah.R
@@ -97,30 +96,6 @@ fun HomeScreen(onStarted: () -> Unit, onSettings: () -> Unit, onArchive: () -> U
             Spacer(Modifier.weight(1f))
             TextButton(onClick = onArchive) { Text(stringResource(R.string.archive), color = c.ink) }
             TextButton(onClick = onSettings) { Text("⚙", fontSize = 22.sp, color = c.ink) }
-        }
-
-        var overlayAllowed by remember { mutableStateOf(android.provider.Settings.canDrawOverlays(ctx)) }
-        LifecycleResumeEffect(Unit) {
-            overlayAllowed = android.provider.Settings.canDrawOverlays(ctx)
-            onPauseOrDispose { }
-        }
-        if (!overlayAllowed) {
-            UhmCard(highlight = true) {
-                Text(stringResource(R.string.overlay_title), color = c.ink, fontWeight = FontWeight.ExtraBold)
-                Text(stringResource(R.string.overlay_steps), color = c.ink, fontSize = 13.sp)
-                PlainButton(stringResource(R.string.overlay_open_app)) {
-                    ctx.startActivity(
-                        android.content.Intent(android.provider.Settings.ACTION_APPLICATION_DETAILS_SETTINGS, android.net.Uri.parse("package:${ctx.packageName}"))
-                            .addFlags(android.content.Intent.FLAG_ACTIVITY_NEW_TASK)
-                    )
-                }
-                GoldButton(stringResource(R.string.overlay_open_permission)) {
-                    ctx.startActivity(
-                        android.content.Intent(android.provider.Settings.ACTION_MANAGE_OVERLAY_PERMISSION, android.net.Uri.parse("package:${ctx.packageName}"))
-                            .addFlags(android.content.Intent.FLAG_ACTIVITY_NEW_TASK)
-                    )
-                }
-            }
         }
 
         UhmCard {
@@ -228,7 +203,7 @@ fun FinishedScreen(onOpenContract: () -> Unit, onShare: () -> Unit, onHome: () -
             Text("${r.serial} · ${stringResource(sourceLabel(r.source))}", color = c.accentInk, fontFamily = FontFamily.Monospace)
             RowKV(stringResource(R.string.start), r.start.format(CaseRecord.STAMP))
             RowKV(stringResource(R.string.stop), r.stop?.format(CaseRecord.STAMP) ?: "–")
-            RowKV(stringResource(R.string.time_minus_info), "${Billing.formatDuration(b.billableSeconds)} → ${b.startedMinutes} min")
+            RowKV(stringResource(R.string.time_minus_info), "${Billing.formatDuration(b.totalSeconds)} → ${b.startedMinutes} min")
             RowKV(stringResource(R.string.to_invoice), Billing.formatSek(b.amountSek), bold = true)
         }
         UhmCard {
@@ -245,25 +220,51 @@ fun FinishedScreen(onOpenContract: () -> Unit, onShare: () -> Unit, onHome: () -
 @Composable
 fun ContractScreen(onBack: () -> Unit, onShare: () -> Unit) {
     val c = LocalUhm.current
+    val ctx = LocalContext.current
     val finished by RecordingSession.lastFinished.collectAsState()
     val current by RecordingSession.current.collectAsState()
     val r = finished ?: current
+    val company = remember { AppSettings(ctx).company() }
     Column(
         Modifier.fillMaxSize().background(c.ground).verticalScroll(rememberScrollState()).padding(16.dp),
         verticalArrangement = Arrangement.spacedBy(10.dp),
     ) {
         Header(stringResource(R.string.contract), onBack = onBack)
         if (r == null) { Label(stringResource(R.string.nothing_yet)); return@Column }
+        var name by remember(r.serial) { mutableStateOf(r.counterpartName) }
+        var org by remember(r.serial) { mutableStateOf(r.organisation) }
+        var orgNo by remember(r.serial) { mutableStateOf(r.orgNumber) }
+        var phone by remember(r.serial) { mutableStateOf(r.phoneNumber.orEmpty()) }
+        var place by remember(r.serial) { mutableStateOf(r.place) }
+        var saved by remember(r.serial) { mutableStateOf(false) }
+        UhmCard {
+            Text(stringResource(R.string.counterpart), fontWeight = FontWeight.ExtraBold, color = c.ink)
+            androidx.compose.material3.OutlinedTextField(name, { name = it; saved = false }, label = { Text(stringResource(R.string.f_name)) }, singleLine = true, modifier = Modifier.fillMaxWidth())
+            androidx.compose.material3.OutlinedTextField(org, { org = it; saved = false }, label = { Text(stringResource(R.string.f_org)) }, singleLine = true, modifier = Modifier.fillMaxWidth())
+            androidx.compose.material3.OutlinedTextField(orgNo, { orgNo = it; saved = false }, label = { Text(stringResource(R.string.f_org_no)) }, singleLine = true, modifier = Modifier.fillMaxWidth())
+            androidx.compose.material3.OutlinedTextField(phone, { phone = it; saved = false }, label = { Text(stringResource(R.string.f_phone)) }, singleLine = true, modifier = Modifier.fillMaxWidth())
+            androidx.compose.material3.OutlinedTextField(place, { place = it; saved = false }, label = { Text(stringResource(R.string.f_place)) }, singleLine = true, modifier = Modifier.fillMaxWidth())
+            GoldButton(stringResource(if (saved) R.string.saved else R.string.save_details)) {
+                val updated = r.copy(counterpartName = name.trim(), organisation = org.trim(), orgNumber = orgNo.trim(),
+                    phoneNumber = phone.trim().ifBlank { null }, place = place.trim())
+                if (updated.stop != null) se.snc.uhmolah.storage.CaseArchive(ctx).save(updated)
+                RecordingSession.show(updated); saved = true
+            }
+        }
         Column(
             Modifier.fillMaxWidth().background(c.paper).border(1.dp, c.line).padding(14.dp),
             verticalArrangement = Arrangement.spacedBy(6.dp),
         ) {
             Text("SCANDINAVIAN NEXUM CONSULTING AB", color = c.accentInk, fontSize = 9.sp, fontWeight = FontWeight.ExtraBold)
             Text(ContractText.title(r), color = c.paperInk, fontWeight = FontWeight.ExtraBold, fontSize = 15.sp)
-            ContractText.sections(r).forEach { s ->
+            ContractText.sections(r, company).forEach { s ->
                 Text(s.title, color = c.paperInk, fontWeight = FontWeight.ExtraBold, fontSize = 12.sp)
                 s.body.forEach { Text(it, color = c.paperInk, fontSize = 11.sp) }
             }
+            se.snc.uhmolah.ui.SignatureBlock(
+                caption = "${company.name} · ${company.ceoName}",
+                counterpartCaption = stringResource(R.string.counterpart) + ": " + r.counterpartName.ifBlank { "[NAMN]" },
+            )
         }
         GoldButton(stringResource(R.string.sign_and_share), onClick = onShare)
     }

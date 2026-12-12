@@ -32,8 +32,8 @@ object ContractText {
             Section(
                 "2. Konsulttid och debitering",
                 listOf(
-                    "Enligt direktiv från SNC:s CEO är den första minuten endast informativ: motparten informeras om att " +
-                        "samtalet övergår i konsulttid. Därefter faktureras motparten ${Billing.PRICE_PER_MINUTE_SEK} kr per minut, " +
+                    "Enligt direktiv från SNC:s CEO är den första minuten informativ: motparten informeras om att " +
+                        "samtalet är konsulttid. Debitering sker från första sekunden med ${Billing.PRICE_PER_MINUTE_SEK} kr per minut, " +
                         "och varje påbörjad minut faktureras som en hel minut. Beräkning, se punkt 4.",
                 ),
             ),
@@ -55,8 +55,6 @@ object ContractText {
                 "4. Uträkning av tid och pris",
                 listOf(
                     "Total samtalstid: ${Billing.formatDuration(b.totalSeconds)}",
-                    "Informativ första minut: − 1 min 00 s",
-                    "Debiterbar tid: ${Billing.formatDuration(b.billableSeconds)}",
                     "Påbörjade minuter: ${b.startedMinutes} min",
                     "Pris per minut: ${Billing.formatSek(b.pricePerMinute)}",
                     "Att fakturera: ${b.startedMinutes} × ${Billing.formatSek(b.pricePerMinute)} = ${Billing.formatSek(b.amountSek)}",

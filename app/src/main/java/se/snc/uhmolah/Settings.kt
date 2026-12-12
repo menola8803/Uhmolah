@@ -29,6 +29,29 @@ class AppSettings(context: Context) {
         get() = prefs.getString("license", "") ?: ""
         set(v) = prefs.edit().putString("license", v.trim()).apply()
 
+    /** Första start: installationsguiden visas en gång. */
+    var setupDone: Boolean
+        get() = prefs.getBoolean("setupDone", false)
+        set(v) = prefs.edit().putBoolean("setupDone", v).apply()
+
+    var demoCreated: Boolean
+        get() = prefs.getBoolean("demoCreated", false)
+        set(v) = prefs.edit().putBoolean("demoCreated", v).apply()
+
+    /** Företagsuppgifter som står i avtalet (SNC CEO-uppgifter). */
+    var ceoName: String
+        get() = prefs.getString("ceoName", "") ?: ""
+        set(v) = prefs.edit().putString("ceoName", v.trim()).apply()
+
+    var companyOrgNumber: String
+        get() = prefs.getString("companyOrgNo", "") ?: ""
+        set(v) = prefs.edit().putString("companyOrgNo", v.trim()).apply()
+
+    fun company() = se.snc.uhmolah.contract.Company(
+        orgNumber = companyOrgNumber.ifBlank { "[ORG.NR]" },
+        ceoName = ceoName.ifBlank { "[CEO NAMN]" },
+    )
+
     /** "sv" eller "en". Sparas av Android per app (fungerar även i systemets språkinställningar). */
     var language: String
         get() = AppCompatDelegate.getApplicationLocales().toLanguageTags().ifBlank { "sv" }.take(2)

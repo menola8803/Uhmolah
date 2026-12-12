@@ -26,6 +26,7 @@ import se.snc.uhmolah.contract.ExportFormat
 import se.snc.uhmolah.domain.CaseRecord
 import se.snc.uhmolah.domain.FileKind
 import se.snc.uhmolah.domain.Source
+import se.snc.uhmolah.storage.CaseArchive
 import se.snc.uhmolah.storage.CaseStorage
 import se.snc.uhmolah.storage.SerialStore
 import java.time.LocalDateTime
@@ -75,6 +76,7 @@ class RecorderService : LifecycleService() {
         val serial = SerialStore(this).takeNext()
         val record = CaseRecord(serial = serial, source = source, start = LocalDateTime.now(), phoneNumber = phone)
         RecordingSession.start(record)
+        Place.lookup(this) { place -> RecordingSession.update { it.copy(place = place) } }
 
         val usesCamera = source == Source.DUAL_VIDEO
         goForeground(
@@ -147,6 +149,7 @@ class RecorderService : LifecycleService() {
 
         val finished = current.copy(stop = LocalDateTime.now(), files = current.files + videoFiles)
         runCatching { DocumentExporter(this).export(finished, ExportFormat.DOCX, finished = true) }
+        CaseArchive(this).save(finished)
         RecordingSession.finish(finished)
 
         val open = PendingIntent.getActivity(

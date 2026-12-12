@@ -2,12 +2,11 @@ package se.snc.uhmolah.domain
 
 /**
  * Prisregler enligt direktiv från SNC:s CEO:
- *  - Första minuten är endast informativ och debiteras inte.
- *  - Därefter faktureras 200 kr per minut.
- *  - Varje påbörjad minut faktureras som en hel minut.
+ *  - Första minuten är informativ: motparten får veta att samtalet är konsulttid.
+ *  - Debitering sker från första sekunden: 200 kr per minut.
+ *  - Varje påbörjad minut faktureras som en hel minut (6 s = 1 minut = 200 kr).
  */
 object Billing {
-    const val INFO_SECONDS = 60L
     const val PRICE_PER_MINUTE_SEK = 200L
 
     data class Result(
@@ -20,8 +19,8 @@ object Billing {
 
     fun calculate(totalSeconds: Long, pricePerMinute: Long = PRICE_PER_MINUTE_SEK): Result {
         require(totalSeconds >= 0) { "Tiden kan inte vara negativ" }
-        val billable = (totalSeconds - INFO_SECONDS).coerceAtLeast(0)
-        val minutes = (billable + 59) / 60 // varje påbörjad minut
+        val billable = totalSeconds
+        val minutes = (billable + 59) / 60 // varje påbörjad minut, från första sekunden
         return Result(totalSeconds, billable, minutes, pricePerMinute, minutes * pricePerMinute)
     }
 

@@ -28,6 +28,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -133,3 +134,43 @@ fun RowKV(k: String, v: String, bold: Boolean = false) {
     }
 }
 
+
+/**
+ * Signaturraden som den ser ut i avtalet: signaturen med sigillet ovanpå, linje och namn.
+ * Läses om när man kommer tillbaka till skärmen (t.ex. efter att ha signerat).
+ */
+@Composable
+fun SignatureBlock(caption: String, counterpartCaption: String? = null) {
+    val c = LocalUhm.current
+    val ctx = androidx.compose.ui.platform.LocalContext.current
+    val repo = androidx.compose.runtime.remember { se.snc.uhmolah.contract.SignatureSealRepository(ctx) }
+    var key by androidx.compose.runtime.remember { androidx.compose.runtime.mutableIntStateOf(0) }
+    androidx.lifecycle.compose.LifecycleResumeEffect(Unit) { key++; onPauseOrDispose { } }
+    val sig = androidx.compose.runtime.remember(key) { repo.signatureBitmap() }
+    val settings = androidx.compose.runtime.remember(key) { repo.load() }
+    val seal = androidx.compose.runtime.remember(key) {
+        repo.sealImage(settings).let { android.graphics.BitmapFactory.decodeByteArray(it.png, 0, it.png.size) }
+    }
+    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(16.dp)) {
+        Column(Modifier.weight(1f)) {
+            androidx.compose.foundation.layout.Box(Modifier.fillMaxWidth().heightIn(min = 70.dp)) {
+                if (sig != null) androidx.compose.foundation.Image(
+                    sig.asImageBitmap(), contentDescription = null,
+                    modifier = Modifier.fillMaxWidth(0.9f).heightIn(max = 70.dp).align(Alignment.BottomStart),
+                ) else Text("[signatur]", color = c.mute, fontSize = 11.sp, modifier = Modifier.align(Alignment.BottomStart))
+                val sealDp = (settings.sealSizePx * 0.7f).dp
+                androidx.compose.foundation.Image(
+                    seal.asImageBitmap(), contentDescription = null,
+                    modifier = Modifier.size(sealDp).align(if (settings.sealOverSignature) Alignment.Center else Alignment.BottomEnd),
+                )
+            }
+            androidx.compose.foundation.layout.Box(Modifier.fillMaxWidth().padding(top = 2.dp).background(c.paperInk).heightIn(min = 1.dp, max = 1.dp))
+            Text(caption, color = c.paperInk, fontSize = 10.sp)
+        }
+        if (counterpartCaption != null) Column(Modifier.weight(1f)) {
+            Spacer(Modifier.heightIn(min = 70.dp))
+            androidx.compose.foundation.layout.Box(Modifier.fillMaxWidth().padding(top = 2.dp).background(c.paperInk).heightIn(min = 1.dp, max = 1.dp))
+            Text(counterpartCaption, color = c.paperInk, fontSize = 10.sp)
+        }
+    }
+}

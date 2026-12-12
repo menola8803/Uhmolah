@@ -15,7 +15,7 @@ Utvecklad av: Shakoor
 - **Flytande widget:** dubbeltryck startar inspelningen och enkeltryck stoppar och slutför dokumentet. Widgeten går att dra.
 - **Samtal in/ut:** appen frågar "Starta timer?". Telefonnumret läggs in direkt, och en skärmbild kan tas.
 - **Avtal:** "SNC – Avtal om arvode" fylls i automatiskt med parter, telefon, start och stopp, SNC CEO-uppgifter, filnummer och uträkning.
-- **Prisregel:** första minuten är informativ. Därefter kostar det 200 kr per minut, och varje påbörjad minut räknas som en hel minut. Exempel: 12 min 30 s blir 12 påbörjade minuter, alltså 2 400 kr.
+- **Prisregel:** första minuten är informativ, men debitering sker från första sekunden: 200 kr per påbörjad minut. Exempel: 6 s blir 200 kr, och 12 min 30 s blir 13 minuter, alltså 2 600 kr.
 - **Signatur och sigill:** ställs in under Inställningar. Ett dokument har bara en signatur och ett sigill. Sigillet är en PNG med transparens, och du kan ändra storlek, genomskinlighet och rotation.
 - **Export och delning:** formaten är .docx, .odt, .pdf, .png, .jpg och .jpeg. Dokument kan markeras som färdiga eller ofärdiga (utkast) och delas via e-post, WhatsApp eller till en annan app eller mapp.
 - **Lagring:** `Download/Uhmolah/Case-<serienummer>/`. Demo ligger i `Download/Demo/`.

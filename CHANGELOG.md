@@ -2,6 +2,18 @@
 
 Varje avsnitt visas i appen under Uppdateringar. Skriv bara vad som är nytt eller förbättrat för användaren.
 
+## 1.1.0
+- Debitering från första sekunden: varje påbörjad minut kostar 200 kr, även den informativa första minuten
+- Installationsguide vid första start: behörigheter, företagsuppgifter, licensnyckel, signatur och sigill
+- Inställningar › Behörigheter visar status för varje behörighet
+- Avtalet visar signaturen och sigillet på plats
+- Motpartens namn, företag, org.nr, telefon och plats kan fyllas i under Avtal
+- Platsen fylls i automatiskt när inspelningen startar
+- Arkiv med alla ärenden, sparade även efter omstart
+- Standardavtalet går att öppna, och demofiler skapas i Download/Demo
+- Hämtade dokument (PDF, Word, ODT, bild) kan öppnas och få fält, signatur och sigill placerade; placeringen sparas
+- Dela öppnar telefonens delningsmeny direkt
+
 ## 1.0.3
 - Ny signeringsyta i liggande läge, samma beprövade metod som i Sign
 - Ångra och Gör om steg för steg, även Rensa kan ångras

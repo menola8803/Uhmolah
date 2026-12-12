@@ -25,4 +25,7 @@ object RecordingSession {
         _current.value = null
         _lastFinished.value = record
     }
+
+    /** Ärendet som visas i Avtal/Dela, t.ex. valt i Arkivet. */
+    fun show(record: CaseRecord) { _lastFinished.value = record }
 }

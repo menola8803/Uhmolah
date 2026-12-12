@@ -1,0 +1,315 @@
+package se.snc.uhmolah.ui.screens
+
+import android.Manifest
+import android.content.Context
+import android.content.Intent
+import android.content.pm.PackageManager
+import android.net.Uri
+import android.provider.Settings
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.foundation.background
+import androidx.compose.foundation.border
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.font.FontFamily
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.input.KeyboardType
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import androidx.lifecycle.compose.LifecycleResumeEffect
+import se.snc.uhmolah.AppSettings
+import se.snc.uhmolah.R
+import se.snc.uhmolah.contract.ContractText
+import se.snc.uhmolah.contract.DocumentExporter
+import se.snc.uhmolah.contract.ExportFormat
+import se.snc.uhmolah.domain.Billing
+import se.snc.uhmolah.domain.CaseRecord
+import se.snc.uhmolah.domain.LicenseKey
+import se.snc.uhmolah.domain.demoRecord
+import se.snc.uhmolah.service.FloatingWidgetService
+import se.snc.uhmolah.service.RecordingSession
+import se.snc.uhmolah.storage.CaseArchive
+import se.snc.uhmolah.ui.GoldButton
+import se.snc.uhmolah.ui.Header
+import se.snc.uhmolah.ui.Label
+import se.snc.uhmolah.ui.PlainButton
+import se.snc.uhmolah.ui.SineWaves
+import se.snc.uhmolah.ui.UhmCard
+import se.snc.uhmolah.ui.theme.LocalUhm
+
+/** Skapar demodokumenten i Download/Demo (en gång, eller när man ber om det). */
+fun createDemoFiles(context: Context, force: Boolean = false): Boolean {
+    val s = AppSettings(context)
+    if (s.demoCreated && !force) return false
+    return runCatching {
+        val e = DocumentExporter(context)
+        e.export(demoRecord(), ExportFormat.DOCX, finished = true, demo = true)
+        e.export(demoRecord(), ExportFormat.PDF, finished = true, demo = true)
+        s.demoCreated = true
+    }.isSuccess
+}
+
+// ---------------- Behörigheter ----------------
+
+private data class Perm(val title: Int, val sub: Int, val granted: (Context) -> Boolean, val runtime: List<String>?, val settingsAction: String?)
+
+private fun has(ctx: Context, p: String) = ctx.checkSelfPermission(p) == PackageManager.PERMISSION_GRANTED
+
+private val PERMS = listOf(
+    Perm(R.string.p_mic, R.string.p_mic_sub, { has(it, Manifest.permission.RECORD_AUDIO) }, listOf(Manifest.permission.RECORD_AUDIO), null),
+    Perm(R.string.p_camera, R.string.p_camera_sub, { has(it, Manifest.permission.CAMERA) }, listOf(Manifest.permission.CAMERA), null),
+    Perm(R.string.p_calls, R.string.p_calls_sub, { has(it, Manifest.permission.READ_PHONE_STATE) && has(it, Manifest.permission.READ_CALL_LOG) },
+        listOf(Manifest.permission.READ_PHONE_STATE, Manifest.permission.READ_CALL_LOG), null),
+    Perm(R.string.p_location, R.string.p_location_sub, { has(it, Manifest.permission.ACCESS_COARSE_LOCATION) },
+        listOf(Manifest.permission.ACCESS_COARSE_LOCATION, Manifest.permission.ACCESS_FINE_LOCATION), null),
+    Perm(R.string.p_notifications, R.string.p_notifications_sub, { has(it, Manifest.permission.POST_NOTIFICATIONS) }, listOf(Manifest.permission.POST_NOTIFICATIONS), null),
+    Perm(R.string.p_overlay, R.string.p_overlay_sub, { Settings.canDrawOverlays(it) }, null, Settings.ACTION_MANAGE_OVERLAY_PERMISSION),
+    Perm(R.string.p_install, R.string.p_install_sub, { it.packageManager.canRequestPackageInstalls() }, null, Settings.ACTION_MANAGE_UNKNOWN_APP_SOURCES),
+)
+
+/** Alla behörigheter med status. Används i installationsguiden och under Inställningar › Behörigheter. */
+@Composable
+fun PermissionsPanel() {
+    val c = LocalUhm.current
+    val ctx = LocalContext.current
+    var refresh by remember { mutableIntStateOf(0) }
+    LifecycleResumeEffect(Unit) {
+        refresh++
+        if (Settings.canDrawOverlays(ctx)) runCatching { ctx.startForegroundService(Intent(ctx, FloatingWidgetService::class.java)) }
+        onPauseOrDispose { }
+    }
+    val request = rememberLauncherForActivityResult(ActivityResultContracts.RequestMultiplePermissions()) { refresh++ }
+    fun openAppInfo() = ctx.startActivity(
+        Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, Uri.parse("package:${ctx.packageName}")).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+    )
+
+    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        PERMS.forEach { p ->
+            val ok = refresh >= 0 && p.granted(ctx)
+            UhmCard(highlight = ok) {
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Column(Modifier.weight(1f)) {
+                        Text(stringResource(p.title), color = c.ink, fontWeight = FontWeight.Bold)
+                        Text(stringResource(p.sub), color = c.mute, fontSize = 12.sp)
+                    }
+                    Text(stringResource(if (ok) R.string.allowed else R.string.not_allowed), color = if (ok) c.ok else c.warn, fontWeight = FontWeight.ExtraBold, fontSize = 12.sp)
+                }
+                if (!ok) {
+                    if (p.title == R.string.p_overlay) {
+                        Text(stringResource(R.string.overlay_steps), color = c.ink, fontSize = 12.sp)
+                        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                            PlainButton(stringResource(R.string.overlay_open_app), Modifier.weight(1f)) { openAppInfo() }
+                            GoldButton(stringResource(R.string.allow), Modifier.weight(1f)) {
+                                ctx.startActivity(Intent(p.settingsAction, Uri.parse("package:${ctx.packageName}")).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
+                            }
+                        }
+                    } else {
+                        GoldButton(stringResource(R.string.allow)) {
+                            when {
+                                p.runtime != null -> request.launch(p.runtime.toTypedArray())
+                                p.settingsAction != null -> ctx.startActivity(
+                                    Intent(p.settingsAction, Uri.parse("package:${ctx.packageName}")).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+                                )
+                            }
+                        }
+                        if (p.runtime != null) TextButton(onClick = { openAppInfo() }) { Text(stringResource(R.string.denied_open_settings), color = c.mute, fontSize = 12.sp) }
+                    }
+                }
+            }
+        }
+    }
+}
+
+@Composable
+fun PermissionsScreen(onBack: () -> Unit) {
+    val c = LocalUhm.current
+    Column(
+        Modifier.fillMaxSize().background(c.ground).verticalScroll(rememberScrollState()).padding(16.dp),
+        verticalArrangement = Arrangement.spacedBy(12.dp),
+    ) {
+        Header(stringResource(R.string.permissions), crumb = stringResource(R.string.settings), onBack = onBack)
+        PermissionsPanel()
+    }
+}
+
+// ---------------- Installationsguide (första start) ----------------
+
+@Composable
+fun SetupScreen(onDone: () -> Unit, onSignature: () -> Unit, onSeal: () -> Unit) {
+    val c = LocalUhm.current
+    val ctx = LocalContext.current
+    val settings = remember { AppSettings(ctx) }
+    var step by remember { mutableIntStateOf(0) }
+    var ceo by remember { mutableStateOf(settings.ceoName) }
+    var orgNo by remember { mutableStateOf(settings.companyOrgNumber) }
+    var key by remember { mutableStateOf(settings.licenseKey) }
+    val total = 4
+
+    Column(
+        Modifier.fillMaxSize().background(c.ground).verticalScroll(rememberScrollState()).padding(20.dp),
+        verticalArrangement = Arrangement.spacedBy(14.dp),
+    ) {
+        Label(stringResource(R.string.setup_step, step + 1, total))
+        when (step) {
+            0 -> {
+                Column(Modifier.fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                    Spacer(Modifier.height(40.dp))
+                    Text(ARABIC_NAME, color = c.accentInk, fontSize = 88.sp, fontWeight = FontWeight.Light, fontFamily = FontFamily.Serif)
+                    SineWaves(Modifier.width(220.dp).height(56.dp), c.accentInk, strokeScale = 0.55f)
+                    Text("UHMOLAH", color = c.ink, fontSize = 13.sp, letterSpacing = 10.sp)
+                    Spacer(Modifier.height(16.dp))
+                    Text(stringResource(R.string.setup_welcome), color = c.ink, fontSize = 15.sp, textAlign = TextAlign.Center)
+                }
+            }
+            1 -> {
+                Text(stringResource(R.string.permissions), color = c.ink, fontSize = 22.sp, fontWeight = FontWeight.ExtraBold)
+                Label(stringResource(R.string.setup_permissions_sub))
+                PermissionsPanel()
+            }
+            2 -> {
+                Text(stringResource(R.string.company_details), color = c.ink, fontSize = 22.sp, fontWeight = FontWeight.ExtraBold)
+                Label(stringResource(R.string.company_details_sub))
+                OutlinedTextField(ceo, { ceo = it }, label = { Text(stringResource(R.string.ceo_name)) }, singleLine = true, modifier = Modifier.fillMaxWidth())
+                OutlinedTextField(orgNo, { orgNo = it }, label = { Text(stringResource(R.string.company_org_no)) }, singleLine = true,
+                    keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number), modifier = Modifier.fillMaxWidth())
+                OutlinedTextField(key, { key = it.uppercase() }, label = { Text(stringResource(R.string.license_key)) }, minLines = 2, modifier = Modifier.fillMaxWidth())
+                if (key.isNotBlank()) Label(
+                    if (LicenseKey.isValid(key)) stringResource(R.string.key_ok, LicenseKey.parse(key)!!.validUntil.toString())
+                    else stringResource(R.string.key_invalid)
+                )
+            }
+            else -> {
+                Text(stringResource(R.string.signature_seal), color = c.ink, fontSize = 22.sp, fontWeight = FontWeight.ExtraBold)
+                Label(stringResource(R.string.setup_signature_sub))
+                Column(Modifier.fillMaxWidth().background(c.paper).border(1.dp, c.line).padding(14.dp)) {
+                    se.snc.uhmolah.ui.SignatureBlock(caption = "Scandinavian Nexum Consulting AB · ${ceo.ifBlank { "[CEO NAMN]" }}")
+                }
+                GoldButton(stringResource(R.string.sign_landscape)) { onSignature() }
+                PlainButton(stringResource(R.string.adjust_seal)) { onSeal() }
+            }
+        }
+        Spacer(Modifier.height(8.dp))
+        Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+            if (step > 0) PlainButton(stringResource(R.string.back), Modifier.weight(1f)) { step-- }
+            GoldButton(stringResource(if (step < total - 1) R.string.next else R.string.finish_setup), Modifier.weight(1f)) {
+                if (step == 2) {
+                    settings.ceoName = ceo; settings.companyOrgNumber = orgNo
+                    if (LicenseKey.isValid(key)) settings.licenseKey = key
+                }
+                if (step < total - 1) step++ else {
+                    settings.setupDone = true
+                    createDemoFiles(ctx)
+                    onDone()
+                }
+            }
+        }
+        if (step < total - 1) TextButton(onClick = { settings.setupDone = true; createDemoFiles(ctx); onDone() }, modifier = Modifier.fillMaxWidth()) {
+            Text(stringResource(R.string.skip_setup), color = c.mute)
+        }
+    }
+}
+
+// ---------------- Arkiv ----------------
+
+@Composable
+fun ArchiveScreen(onBack: () -> Unit, onOpen: () -> Unit) {
+    val c = LocalUhm.current
+    val ctx = LocalContext.current
+    val archive = remember { CaseArchive(ctx) }
+    var list by remember { mutableStateOf(archive.all()) }
+    var confirmDelete by remember { mutableStateOf<String?>(null) }
+    Column(
+        Modifier.fillMaxSize().background(c.ground).verticalScroll(rememberScrollState()).padding(16.dp),
+        verticalArrangement = Arrangement.spacedBy(10.dp),
+    ) {
+        Header(stringResource(R.string.archive), onBack = onBack)
+        Label("Download / Uhmolah")
+        if (list.isEmpty()) Label(stringResource(R.string.nothing_yet))
+        list.forEach { r ->
+            Column(
+                Modifier.fillMaxWidth().background(c.surface).border(1.dp, c.line).clickable { RecordingSession.show(r); onOpen() }.padding(12.dp),
+                verticalArrangement = Arrangement.spacedBy(2.dp),
+            ) {
+                Row {
+                    Text(r.serial.caseFolderName, color = c.accentInk, fontFamily = FontFamily.Monospace, fontSize = 13.sp, modifier = Modifier.weight(1f))
+                    Text(Billing.formatSek(r.billing.amountSek), color = c.ink, fontWeight = FontWeight.ExtraBold)
+                }
+                Text(
+                    "${r.start.format(CaseRecord.STAMP)} · ${Billing.formatDuration(r.totalSeconds)} · ${stringResource(sourceLabel(r.source))}",
+                    color = c.mute, fontSize = 12.sp,
+                )
+                if (r.counterpartName.isNotBlank() || r.phoneNumber != null) Text(listOfNotNull(r.counterpartName.ifBlank { null }, r.phoneNumber).joinToString(" · "), color = c.ink, fontSize = 12.sp)
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Text(stringResource(if (r.finished) R.string.finished else R.string.unfinished), color = if (r.finished) c.ok else c.warn, fontSize = 11.sp, fontWeight = FontWeight.Bold, modifier = Modifier.weight(1f))
+                    if (confirmDelete == r.serial.toString()) {
+                        TextButton(onClick = { archive.delete(r.serial); list = archive.all(); confirmDelete = null }) { Text(stringResource(R.string.confirm_delete), color = c.warn, fontSize = 12.sp) }
+                    } else TextButton(onClick = { confirmDelete = r.serial.toString() }) { Text(stringResource(R.string.delete), color = c.mute, fontSize = 12.sp) }
+                }
+            }
+        }
+        Label(stringResource(R.string.archive_note))
+    }
+}
+
+// ---------------- Standardavtalet ----------------
+
+@Composable
+fun DefaultContractScreen(onBack: () -> Unit) {
+    val c = LocalUhm.current
+    val ctx = LocalContext.current
+    val company = remember { AppSettings(ctx).company() }
+    val r = remember { demoRecord() }
+    var status by remember { mutableStateOf("") }
+    Column(
+        Modifier.fillMaxSize().background(c.ground).verticalScroll(rememberScrollState()).padding(16.dp),
+        verticalArrangement = Arrangement.spacedBy(10.dp),
+    ) {
+        Header(stringResource(R.string.default_contract), crumb = stringResource(R.string.documents_templates), onBack = onBack)
+        Label(stringResource(R.string.default_contract_preview_note))
+        Column(
+            Modifier.fillMaxWidth().background(c.paper).border(1.dp, c.line).padding(14.dp),
+            verticalArrangement = Arrangement.spacedBy(6.dp),
+        ) {
+            Text("SCANDINAVIAN NEXUM CONSULTING AB", color = c.accentInk, fontSize = 9.sp, fontWeight = FontWeight.ExtraBold)
+            Text(ContractText.title(r), color = c.paperInk, fontWeight = FontWeight.ExtraBold, fontSize = 15.sp)
+            ContractText.sections(r, company).forEach { s ->
+                Text(s.title, color = c.paperInk, fontWeight = FontWeight.ExtraBold, fontSize = 12.sp)
+                s.body.forEach { Text(it, color = c.paperInk, fontSize = 11.sp) }
+            }
+            se.snc.uhmolah.ui.SignatureBlock(
+                caption = "${company.name} · ${company.ceoName}",
+                counterpartCaption = stringResource(R.string.counterpart) + ": " + r.counterpartName.ifBlank { "[NAMN]" },
+            )
+        }
+        GoldButton(stringResource(R.string.create_demo)) {
+            status = ctx.getString(if (createDemoFiles(ctx, force = true)) R.string.demo_created else R.string.export_failed, "")
+        }
+        if (status.isNotEmpty()) Label(status)
+    }
+}
