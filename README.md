@@ -46,7 +46,7 @@ Appen fungerar som vanlig app, men som **systemapp** kan den spela in mer:
 För internt ljud och skärmbild måste du godkänna skärminspelning. Android frågar varje gång.
 
 **Installera som systemapp:** kräver Magisk eller KernelSU på telefonen.
-1. Installera `apk/Uhmolah-magisk.zip` som modul i Magisk eller KernelSU och starta om telefonen.
+1. Ladda ner `Uhmolah-magisk.zip` från [Releases](https://github.com/menola8803/Uhmolah/releases/latest) och installera den som modul i Magisk eller KernelSU och starta om telefonen.
 2. Under Inställningar › Systemläge ska det stå "Båda parter spelas in direkt".
 3. Uppdateringar: installera den nya modulen, eller den nya APK:n ovanpå. APK:n måste vara signerad med samma nyckel.
 

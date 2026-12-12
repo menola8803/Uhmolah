@@ -17,3 +17,6 @@ captures/
 *.base64.txt
 keystore.properties
 signing.properties
+
+# Färdiga APK:er och moduler hamnar under GitHub Releases, inte i repot
+apk/
