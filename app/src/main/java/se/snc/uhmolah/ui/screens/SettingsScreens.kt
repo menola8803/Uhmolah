@@ -83,9 +83,11 @@ fun SettingsScreen(
     var theme by remember { mutableStateOf(settings.theme) }
     var lang by remember { mutableStateOf(settings.language) }
     var key by remember { mutableStateOf(settings.licenseKey) }
+    var savedKey by remember { mutableStateOf(settings.licenseKey) }
+    var keyMessage by remember { mutableStateOf<Pair<Boolean, String>?>(null) }
     var icon by remember { mutableStateOf(AppIcon.current(ctx)) }
-    val info = LicenseKey.parse(key)
-    val active = LicenseKey.isValid(key)
+    val savedInfo = LicenseKey.parse(savedKey)
+    val active = LicenseKey.isValid(savedKey)
 
     Column(
         Modifier.fillMaxSize().background(c.ground).verticalScroll(rememberScrollState()).padding(20.dp),
@@ -94,17 +96,34 @@ fun SettingsScreen(
         Header(stringResource(R.string.settings), onBack = onBack)
 
         UhmCard(highlight = active) {
-            Text(stringResource(R.string.license_key), fontWeight = FontWeight.ExtraBold, color = c.ink)
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Text(stringResource(R.string.license_key), fontWeight = FontWeight.ExtraBold, color = c.ink, modifier = Modifier.weight(1f))
+                if (active) Text(stringResource(R.string.license_active_badge), color = c.ok, fontWeight = FontWeight.ExtraBold, fontSize = 12.sp)
+            }
+            if (active && savedInfo != null) {
+                Label(stringResource(R.string.valid_until, savedInfo.validUntil.toString()))
+            }
             OutlinedTextField(
-                value = key, onValueChange = { key = it.uppercase(); settings.licenseKey = key },
+                value = key, onValueChange = { key = it.uppercase(); keyMessage = null },
                 placeholder = { Text("UHM2-…") }, singleLine = false, minLines = 2, maxLines = 5,
                 keyboardOptions = KeyboardOptions(capitalization = KeyboardCapitalization.Characters),
                 modifier = Modifier.fillMaxWidth(),
             )
-            Label(
-                if (info != null) stringResource(R.string.valid_until, info.validUntil.toString())
-                else stringResource(R.string.license_missing)
-            )
+            GoldButton(stringResource(R.string.confirm_key), enabled = key.isNotBlank()) {
+                val parsed = LicenseKey.parse(key)
+                keyMessage = when {
+                    parsed == null -> false to ctx.getString(R.string.key_invalid)
+                    !LicenseKey.isValid(key) -> false to ctx.getString(R.string.key_expired, parsed.validUntil.toString())
+                    else -> {
+                        settings.licenseKey = key; savedKey = key
+                        true to ctx.getString(R.string.key_ok, parsed.validUntil.toString())
+                    }
+                }
+            }
+            keyMessage?.let { (ok, text) ->
+                Text((if (ok) "✓ " else "✗ ") + text, color = if (ok) c.ok else c.warn, fontWeight = FontWeight.Bold, fontSize = 13.sp)
+            }
+            if (!active && keyMessage == null) Label(stringResource(R.string.license_missing))
         }
 
         UhmCard {

@@ -114,4 +114,9 @@
     <string name="overlay_steps">1. Tryck Öppna appinfo › de tre prickarna uppe till höger › Tillåt begränsade inställningar och bekräfta.\n2. Tryck Öppna behörigheten och slå på Tillåt visning ovanpå andra appar.</string>
     <string name="overlay_open_app">Öppna appinfo</string>
     <string name="overlay_open_permission">Öppna behörigheten</string>
+    <string name="confirm_key">Bekräfta nyckel</string>
+    <string name="key_invalid">Nyckeln är ogiltig. Kontrollera att hela nyckeln är inklistrad.</string>
+    <string name="key_expired">Nyckeln gick ut %1$s.</string>
+    <string name="key_ok">Licensen är aktiv. Giltig t.o.m. %1$s.</string>
+    <string name="license_active_badge">AKTIV</string>
 </resources>

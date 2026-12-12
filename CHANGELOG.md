@@ -2,6 +2,10 @@
 
 Varje avsnitt visas i appen under Uppdateringar. Skriv bara vad som är nytt eller förbättrat för användaren.
 
+## 1.0.2
+- Knappen Bekräfta nyckel visar direkt om licensnyckeln är giltig
+- Aktiv licens visas med giltighetsdatum
+
 ## 1.0.1
 - Säkrare licensnycklar som inte går att förfalska (UHM2-…)
 - Licensnyckeln kan klistras in direkt
