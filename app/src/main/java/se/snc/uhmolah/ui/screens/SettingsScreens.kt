@@ -320,6 +320,7 @@ fun UpdateScreen(onBack: () -> Unit) {
     var release by remember { mutableStateOf<UpdateChecker.Release?>(null) }
     var message by remember { mutableStateOf("") }
     var progress by remember { mutableFloatStateOf(-1f) }
+    var history by remember { mutableStateOf<List<Pair<String, String>>>(emptyList()) }
 
     Column(
         Modifier.fillMaxSize().background(c.ground).verticalScroll(rememberScrollState()).padding(16.dp),
@@ -331,7 +332,10 @@ fun UpdateScreen(onBack: () -> Unit) {
                 Text(stringResource(R.string.new_version), color = c.accentInk, fontWeight = FontWeight.ExtraBold, fontSize = 12.sp)
                 Text("Uhmolah ${r.version}", color = c.ink, fontWeight = FontWeight.ExtraBold, fontSize = 20.sp)
                 Label(stringResource(R.string.you_have, BuildConfig.VERSION_NAME, r.sizeBytes / 1_000_000))
-                if (r.notes.isNotBlank()) Text(r.notes, color = c.ink, fontSize = 14.sp)
+                if (r.notes.isNotBlank()) {
+                    Label(stringResource(R.string.whats_new))
+                    Text(r.notes, color = c.ink, fontSize = 14.sp)
+                }
                 if (progress >= 0f) LinearProgressIndicator(progress = { progress }, modifier = Modifier.fillMaxWidth())
                 GoldButton(stringResource(R.string.download_install), enabled = progress < 0f) {
                     scope.launch {
@@ -356,6 +360,7 @@ fun UpdateScreen(onBack: () -> Unit) {
                 scope.launch {
                     message = ctx.getString(R.string.checking)
                     val r = runCatching { checker.latest() }.getOrNull()
+                    history = runCatching { checker.history() }.getOrDefault(emptyList())
                     release = r?.takeIf { checker.isNewer(it.version, BuildConfig.VERSION_NAME) }
                     message = when {
                         r == null -> ctx.getString(R.string.update_failed)
@@ -365,6 +370,15 @@ fun UpdateScreen(onBack: () -> Unit) {
                 }
             }
             if (message.isNotEmpty()) Label(message)
+        }
+        if (history.isNotEmpty()) {
+            Label(stringResource(R.string.version_history))
+            history.forEach { (version, notes) ->
+                UhmCard {
+                    Text(stringResource(R.string.version_label, version), color = c.ink, fontWeight = FontWeight.ExtraBold)
+                    Text(notes, color = c.ink, fontSize = 13.sp)
+                }
+            }
         }
         Text(stringResource(R.string.developed_by), color = c.mute, fontSize = 12.sp, textAlign = TextAlign.Center, modifier = Modifier.fillMaxWidth())
     }

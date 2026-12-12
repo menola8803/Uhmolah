@@ -106,4 +106,7 @@
     <string name="system_mode">System mode (LineageOS)</string>
     <string name="system_mode_off">Off. Install the Uhmolah-magisk.zip module in Magisk or KernelSU to record both parties in phone calls.</string>
     <string name="not_target_device">The app is made for LineageOS 23/24 on OnePlus 13R.</string>
+    <string name="whats_new">New in this version</string>
+    <string name="version_history">Version history</string>
+    <string name="version_label">Version %1$s</string>
 </resources>

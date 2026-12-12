@@ -1,0 +1,15 @@
+# Nytt i Uhmolah
+
+Varje avsnitt visas i appen under Uppdateringar. Skriv bara vad som är nytt eller förbättrat för användaren.
+
+## 1.0.0
+- Första versionen för LineageOS 23 på OnePlus 13R
+- Timer med serienummer för varje ärende
+- Inspelning från mikrofon och telefonens interna ljud
+- Telefonsamtal med båda parter i systemläge
+- Video med fram- och bakkamera samtidigt
+- Flytande widget: dubbeltryck startar, enkeltryck stoppar och slutför avtalet
+- SNC-avtal med uträkning: första minuten informativ, sedan 200 kr per påbörjad minut
+- En signatur och ett sigill, inställbara under Inställningar
+- Dela som .docx, .odt, .pdf, .png eller .jpg via e-post, WhatsApp eller annan app
+- Ljust och mörkt tema, svenska och engelska, valbar appikon

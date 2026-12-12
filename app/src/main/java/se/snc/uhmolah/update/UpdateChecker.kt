@@ -32,13 +32,27 @@ class UpdateChecker(private val context: Context) {
                 if (a.getString("name") == APK_NAME) {
                     return@withContext Release(
                         version = json.getString("tag_name").removePrefix("v"),
-                        notes = json.optString("body"),
+                        notes = cleanNotes(json.optString("body")),
                         apkUrl = a.getString("browser_download_url"),
                         sizeBytes = a.optLong("size"),
                     )
                 }
             }
             null
+        } finally { conn.disconnect() }
+    }
+
+    /** Versionshistorik: versionsnummer och vad som har förbättrats, nyast först. */
+    suspend fun history(): List<Pair<String, String>> = withContext(Dispatchers.IO) {
+        val conn = URL(LIST_URL).openConnection() as HttpURLConnection
+        conn.setRequestProperty("Accept", "application/vnd.github+json")
+        conn.connectTimeout = 10_000; conn.readTimeout = 10_000
+        try {
+            if (conn.responseCode != 200) return@withContext emptyList()
+            val arr = org.json.JSONArray(conn.inputStream.bufferedReader().readText())
+            (0 until arr.length()).map { arr.getJSONObject(it) }
+                .filter { !it.optBoolean("draft") && !it.optBoolean("prerelease") }
+                .map { it.getString("tag_name").removePrefix("v") to cleanNotes(it.optString("body")) }
         } finally { conn.disconnect() }
     }
 
@@ -80,6 +94,17 @@ class UpdateChecker(private val context: Context) {
     }
 
     companion object {
+        /**
+         * Visar bara vad som är nytt för användaren: punktlistan ur ändringsloggen.
+         * Länkar, filnamn och annan teknisk information tas bort.
+         */
+        fun cleanNotes(body: String): String = body.lines()
+            .map { it.trim() }
+            .filter { it.isNotEmpty() && !it.startsWith("#") }
+            .filterNot { l -> listOf("http", "github", ".apk", ".zip", "commit", "magisk").any { l.contains(it, ignoreCase = true) } }
+            .joinToString("\n") { "• " + it.removePrefix("- ").removePrefix("* ") }
+
+        const val LIST_URL = "https://api.github.com/repos/menola8803/Uhmolah/releases?per_page=20"
         const val APK_NAME = "Uhmolah.apk"
         const val LATEST_URL = "https://api.github.com/repos/menola8803/Uhmolah/releases/latest"
     }

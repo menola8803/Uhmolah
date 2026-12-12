@@ -10,6 +10,10 @@ on:
 permissions:
   contents: write
 
+concurrency:
+  group: build-${{ github.ref }}
+  cancel-in-progress: true
+
 jobs:
   build:
     runs-on: ubuntu-latest
@@ -76,6 +80,13 @@ jobs:
             Uhmolah*.apk
             Uhmolah-magisk*.zip
 
+      - name: Plocka ut versionens ändringar ur CHANGELOG.md
+        run: |
+          VER="${{ steps.ver.outputs.name }}"
+          awk -v v="## $VER" '$0==v{f=1;next} /^## /{f=0} f' CHANGELOG.md | sed '/^[[:space:]]*$/d' > release-notes.md
+          test -s release-notes.md || echo "- Förbättringar och rättningar" > release-notes.md
+          cat release-notes.md
+
       - name: Skapa eller uppdatera release v<version> (används av uppdateringsfunktionen)
         uses: softprops/action-gh-release@v2
         with:
@@ -83,13 +94,7 @@ jobs:
           target_commitish: ${{ github.sha }}
           name: Uhmolah ${{ steps.ver.outputs.name }}
           make_latest: true
-          body: |
-            Uhmolah ${{ steps.ver.outputs.name }} för LineageOS 23 på OnePlus 13R.
-
-            - Uhmolah.apk / Uhmolah-v${{ steps.ver.outputs.name }}.apk: appen
-            - Uhmolah-magisk.zip: Magisk/KernelSU-modul som installerar appen som systemapp (båda parter i telefonsamtal spelas in)
-
-            Utvecklad av: Shakoor
+          body_path: release-notes.md
           files: |
             Uhmolah.apk
             Uhmolah-v${{ steps.ver.outputs.name }}.apk

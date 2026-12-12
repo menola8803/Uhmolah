@@ -107,4 +107,7 @@
     <string name="system_mode">Systemläge (LineageOS)</string>
     <string name="system_mode_off">Av. Installera modulen Uhmolah-magisk.zip i Magisk eller KernelSU för att spela in båda parter i telefonsamtal.</string>
     <string name="not_target_device">Appen är gjord för LineageOS 23/24 på OnePlus 13R.</string>
+    <string name="whats_new">Nytt i den här versionen</string>
+    <string name="version_history">Versionshistorik</string>
+    <string name="version_label">Version %1$s</string>
 </resources>
