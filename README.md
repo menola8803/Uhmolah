@@ -29,29 +29,6 @@ Kräver Android Studio (eller JDK 17 och Android SDK 35).
 ./gradlew testDebugUnitTest assembleDebug
 ```
 
-### Signerad release (nyckeln gäller till 2050)
-
-Signeringsnyckeln `uhmolah-release.jks` och lösenorden ligger **inte** i repot. På laptopen lägger du dem i `~/.gradle/gradle.properties`:
-
-```properties
-UHMOLAH_KEYSTORE_FILE=/sökväg/till/uhmolah-release.jks
-UHMOLAH_KEYSTORE_PASSWORD=…
-UHMOLAH_KEY_ALIAS=uhmolah
-UHMOLAH_KEY_PASSWORD=…
-```
-
-```bash
-./gradlew assembleRelease
-```
-
-### GitHub Actions
-
-Lägg in de här fyra secrets under **Settings › Secrets and variables › Actions**:
-`UHMOLAH_KEYSTORE_BASE64`, `UHMOLAH_KEYSTORE_PASSWORD`, `UHMOLAH_KEY_PASSWORD` och `UHMOLAH_KEY_ALIAS`.
-
-- **Varje push till `main`:** bygger och testar appen och lägger `apk/Uhmolah.apk` och `apk/Uhmolah-v<version>.apk` i repot.
-- **En tagg `v1.0.0`:** skapar en GitHub-release med båda APK:erna. Det är den som uppdateringsfunktionen i appen hämtar.
-- **Utan secrets:** workflowet bygger en debug-APK.
 
 ## Begränsningar i Android
 
