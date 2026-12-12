@@ -4,3 +4,4 @@ version=v@VERSION@
 versionCode=@CODE@
 author=Shakoor
 description=Enables call recording in Uhmolah.
+updateJson=https://github.com/menola8803/Uhmolah/releases/latest/download/module-update.json

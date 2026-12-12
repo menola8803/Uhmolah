@@ -74,6 +74,12 @@ jobs:
           cp Uhmolah.apk build-magisk/system/priv-app/Uhmolah/Uhmolah.apk
           (cd build-magisk && zip -qr "../Uhmolah-magisk-v$VER.zip" .)
           cp "Uhmolah-magisk-v$VER.zip" Uhmolah-magisk.zip
+          # KernelSU-Next/Magisk: updateJson i module.prop pekar hit, så att modulen visar "Update"
+          # och ersätts av nästa version (samma id = uhmolah).
+          BASE="https://github.com/menola8803/Uhmolah/releases/download/v$VER"
+          printf '{\n  "version": "v%s",\n  "versionCode": %s,\n  "zipUrl": "%s/Uhmolah-magisk-v%s.zip",\n  "changelog": "%s/module-changelog.md"\n}\n' \
+            "$VER" "$CODE" "$BASE" "$VER" "$BASE" > module-update.json
+          cat module-update.json
 
       - uses: actions/upload-artifact@v4
         with:
@@ -88,6 +94,7 @@ jobs:
           awk -v v="## $VER" '$0==v{f=1;next} /^## /{f=0} f' CHANGELOG.md | sed '/^[[:space:]]*$/d' > release-notes.md
           test -s release-notes.md || echo "- Förbättringar och rättningar" > release-notes.md
           cat release-notes.md
+          printf '# Uhmolah %s\n\nUpdated call recording module. Reboot after updating.\n' "$VER" > module-changelog.md
 
       - name: Skapa eller uppdatera release v<version> (används av uppdateringsfunktionen)
         uses: softprops/action-gh-release@v2
@@ -102,3 +109,5 @@ jobs:
             Uhmolah-v${{ steps.ver.outputs.name }}.apk
             Uhmolah-magisk.zip
             Uhmolah-magisk-v${{ steps.ver.outputs.name }}.zip
+            module-update.json
+            module-changelog.md
