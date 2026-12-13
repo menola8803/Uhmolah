@@ -103,7 +103,7 @@ fun PermissionsPanel() {
     var refresh by remember { mutableIntStateOf(0) }
     LifecycleResumeEffect(Unit) {
         refresh++
-        if (Settings.canDrawOverlays(ctx)) runCatching { ctx.startForegroundService(Intent(ctx, FloatingWidgetService::class.java)) }
+        if (AppSettings(ctx).floatingWidget && Settings.canDrawOverlays(ctx)) runCatching { ctx.startForegroundService(Intent(ctx, FloatingWidgetService::class.java)) }
         onPauseOrDispose { }
     }
     val request = rememberLauncherForActivityResult(ActivityResultContracts.RequestMultiplePermissions()) { refresh++ }

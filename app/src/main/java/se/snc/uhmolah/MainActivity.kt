@@ -102,7 +102,7 @@ class MainActivity : AppCompatActivity() {
                                 onArchive = { nav.navigate("archive") },
                             )
                         }
-                        composable("recording") { RecordingScreen { nav.navigate("finished") { popUpTo("home") } } }
+                        composable("recording") { RecordingScreen(onCancelled = { if (!nav.popBackStack("home", false)) nav.navigate("home") }) { nav.navigate("finished") { popUpTo("home") } } }
                         // Efter samtalet: Granska → Uppgifter → OK → Avtal klart → Justera
                         composable("finished") {
                             se.snc.uhmolah.ui.screens.ReviewScreen(
@@ -158,12 +158,14 @@ class MainActivity : AppCompatActivity() {
     override fun onResume() {
         super.onResume()
         se.snc.uhmolah.service.AppVisibility.inForeground = true
-        if (AndroidSettings.canDrawOverlays(this)) startForegroundService(Intent(this, FloatingWidgetService::class.java))
+        // Den flytande widgeten bara om den är påslagen (Inställningar › Media); annars stoppas den.
+        if (AppSettings(this).floatingWidget && AndroidSettings.canDrawOverlays(this)) startForegroundService(Intent(this, FloatingWidgetService::class.java))
+        else stopService(Intent(this, FloatingWidgetService::class.java))
     }
 
     /** Den flytande widgeten kräver "Visa över andra appar". */
     private fun startWidgetIfAllowed() {
-        if (AndroidSettings.canDrawOverlays(this)) {
+        if (AppSettings(this).floatingWidget && AndroidSettings.canDrawOverlays(this)) {
             startForegroundService(Intent(this, FloatingWidgetService::class.java))
         }
         // Saknas behörigheten visar Hem en förklaring och en knapp till inställningen.

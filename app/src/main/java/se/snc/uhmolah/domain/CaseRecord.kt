@@ -38,6 +38,8 @@ data class CaseRecord(
     val serial: SerialNumber,
     val source: Source,
     val start: LocalDateTime,
+    /** Startad medan det ringer: timern, informationstiden och inspelningen börjar när samtalet besvaras. */
+    val waitingForAnswer: Boolean = false,
     val stop: LocalDateTime? = null,
     val place: String = "",
     val phoneNumber: String? = null,

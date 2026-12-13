@@ -13,8 +13,9 @@ Developed by: Shakoor
 - **Timer and serial number:** every case gets a serial number, `UHM-YYYY-NNNNNN`. File names build on it: `-S01` screenshot, `-B01` photo, `-V01` video, `-R01` voice.
 - **Sources:** microphone, media on the phone, phone calls, app calls (WhatsApp, Zoom, Teams; recorded as screen recording with audio, `-V01_skarm.mp4`) and video with the front and back camera at once.
 - **Hang up = stop:** when a phone or WhatsApp call ends, the timer stops and the case is completed (WhatsApp needs notification access).
-- **Floating widget:** double-tap starts recording, a single tap stops and completes the documents. The widget can be dragged.
-- **Incoming/outgoing calls:** the app asks "Start timer?". The phone number is filled in automatically, and a screenshot can be taken.
+- **Calls are started before you answer:** when a phone or WhatsApp call rings, a notification with *Start timer* / *Start recording* appears on top of the call screen. The timer, information period and recording start when you answer; an unanswered call leaves no case. The phone number is filled in automatically.
+- **Voice, dual video and media** are started in the app.
+- **Floating widget (off by default):** double-tap starts recording, a single tap stops. Turn it on under Settings › Media.
 - **Information period:** the first 0–60 seconds (set in Settings, default 60) are free. During this time you tell the other party that the call is recorded. When the period ends, recording and billing start. When the other party hangs up, the timer stops automatically.
 - **Rate:** chosen after the call: **SEK 9 per minute** (standard) or **SEK 200 per minute** (critical situation), excluding 25 % VAT. Every commenced minute after the information period is charged. Example: 12 min 30 s with 60 s information period = 12 minutes, which is SEK 108 + SEK 27 VAT = SEK 135 at the standard rate.
 - **Channel:** phone call, WhatsApp, Zoom, Teams, or manual voice/video recording is set automatically and saved in the agreement.

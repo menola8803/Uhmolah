@@ -298,4 +298,14 @@
     <string name="open_edit">Open and edit</string>
     <string name="info_period_left">Information period: %1$d s left</string>
     <string name="info_period_tell">Tell the other party the call is recorded. Recording and billing start after. The rate is chosen after the call (excl. VAT).</string>
+    <string name="notif_waiting_answer">%1$s ready – the timer starts when you answer</string>
+    <string name="waiting_answer">Waiting for the call to be answered</string>
+    <string name="waiting_answer_sub">The timer, information period and recording start when you answer. If the call is not answered, the case is removed.</string>
+    <string name="call_incoming_title">Uhmolah · Incoming call</string>
+    <string name="not_now">Not now</string>
+    <string name="start_recording">Start recording</string>
+    <string name="ask_on_calls">Ask on calls</string>
+    <string name="ask_on_calls_sub">Show Start timer when a phone or WhatsApp call rings.</string>
+    <string name="floating_widget">Floating widget</string>
+    <string name="floating_widget_sub">Red button on top of other apps: double-tap starts, a single tap stops. Off by default.</string>
 </resources>

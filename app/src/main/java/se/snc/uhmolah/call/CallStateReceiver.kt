@@ -6,17 +6,21 @@ import android.content.BroadcastReceiver
 import android.content.Context
 import android.content.Intent
 import android.telephony.TelephonyManager
+import se.snc.uhmolah.AppSettings
 import se.snc.uhmolah.R
 import se.snc.uhmolah.domain.Source
-import se.snc.uhmolah.service.CaptureActivity
 import se.snc.uhmolah.service.Notifications
 import se.snc.uhmolah.service.RecorderService
 import se.snc.uhmolah.service.RecordingSession
 
 /**
- * Vid samtal in eller ut visas frågan "Starta timer?". Telefonnumret följer med direkt
- * (kräver READ_CALL_LOG; vid dolt nummer saknas det). Svarar man ja startar inspelningen
- * och en skärmbild tas av telefonskärmen.
+ * Telefonsamtal:
+ *  - Ringer det visas notisen "Starta timer" direkt, ovanpå samtalsskärmen. Trycker man innan man svarar
+ *    är ärendet redo (serienummer och telefonnummer), och timern, informationstiden och inspelningen
+ *    startar när samtalet besvaras.
+ *  - Besvaras samtalet inte tas ärendet bort, utan filer och dokument.
+ *  - Utgående samtal: frågan visas när samtalet kopplas, och timern startar direkt.
+ *  - När samtalet avslutas stoppas och slutförs ärendet.
  */
 class CallStateReceiver : BroadcastReceiver() {
     override fun onReceive(context: Context, intent: Intent) {
@@ -25,33 +29,60 @@ class CallStateReceiver : BroadcastReceiver() {
         @Suppress("DEPRECATION")
         val number = intent.getStringExtra(TelephonyManager.EXTRA_INCOMING_NUMBER)
         val nm = context.getSystemService(NotificationManager::class.java)
+        val current = RecordingSession.current.value
         when (state) {
-            TelephonyManager.EXTRA_STATE_RINGING, TelephonyManager.EXTRA_STATE_OFFHOOK -> {
-                if (RecordingSession.isRecording) return
-                Notifications.createChannels(context)
-                val start = PendingIntent.getForegroundService(
-                    context, 10, RecorderService.startIntent(context, Source.PHONE_CALL, number),
-                    PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT,
-                )
-                val shot = PendingIntent.getActivity(
-                    context, 11, Intent(context, CaptureActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK),
-                    PendingIntent.FLAG_IMMUTABLE,
-                )
-                nm.notify(
-                    Notifications.ID_CALL,
-                    Notifications.base(context, Notifications.CHANNEL_CALLS)
-                        .setContentTitle(context.getString(R.string.call_prompt_title))
-                        .setContentText(number ?: context.getString(R.string.call_unknown_number))
-                        .addAction(0, context.getString(R.string.start_timer), start)
-                        .addAction(0, context.getString(R.string.take_screenshot), shot)
-                        .setAutoCancel(true).build(),
-                )
+            TelephonyManager.EXTRA_STATE_RINGING -> {
+                ringing = true
+                if (current == null && AppSettings(context).askOnCalls) prompt(context, number, armed = true)
+            }
+            TelephonyManager.EXTRA_STATE_OFFHOOK -> {
+                if (current?.source == Source.PHONE_CALL && current.waitingForAnswer) RecorderService.answered(context)
+                else if (current == null && !ringing && AppSettings(context).askOnCalls) prompt(context, number, armed = false)
+                ringing = false
             }
             TelephonyManager.EXTRA_STATE_IDLE -> {
+                ringing = false
                 nm.cancel(Notifications.ID_CALL)
-                // Samtalet är slut (motparten eller du lade på): stoppa och slutför ärendet.
-                if (RecordingSession.current.value?.source == Source.PHONE_CALL) RecorderService.stop(context)
+                if (current?.source == Source.PHONE_CALL) {
+                    if (current.waitingForAnswer) RecorderService.cancelUnanswered(context) else RecorderService.stop(context)
+                }
             }
         }
+    }
+
+    private fun prompt(context: Context, number: String?, armed: Boolean) {
+        Notifications.createChannels(context)
+        val start = PendingIntent.getForegroundService(
+            context, 10,
+            if (armed) RecorderService.armIntent(context, Source.PHONE_CALL, number) else RecorderService.startIntent(context, Source.PHONE_CALL, number),
+            PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT,
+        )
+        context.getSystemService(NotificationManager::class.java).notify(
+            Notifications.ID_CALL,
+            Notifications.base(context, Notifications.CHANNEL_CALLS)
+                .setContentTitle(context.getString(if (armed) R.string.call_incoming_title else R.string.call_prompt_title))
+                .setContentText(number ?: context.getString(R.string.call_unknown_number))
+                .setCategory(android.app.Notification.CATEGORY_CALL)
+                .setPriority(androidx.core.app.NotificationCompat.PRIORITY_MAX)
+                .addAction(0, context.getString(R.string.start_timer), start)
+                .addAction(0, context.getString(R.string.not_now), dismiss(context))
+                .setAutoCancel(true).build(),
+        )
+    }
+
+    companion object {
+        /** Det ringde (inkommande) före OFFHOOK, annars är det ett utgående samtal. */
+        @Volatile private var ringing = false
+
+        fun dismiss(context: Context): PendingIntent = PendingIntent.getBroadcast(
+            context, 12, Intent(context, DismissCallPromptReceiver::class.java), PendingIntent.FLAG_IMMUTABLE,
+        )
+    }
+}
+
+/** "Inte nu" i samtalsnotisen. */
+class DismissCallPromptReceiver : BroadcastReceiver() {
+    override fun onReceive(context: Context, intent: Intent) {
+        context.getSystemService(NotificationManager::class.java).cancel(Notifications.ID_CALL)
     }
 }

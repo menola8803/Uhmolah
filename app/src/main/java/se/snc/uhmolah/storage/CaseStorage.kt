@@ -37,6 +37,11 @@ class CaseStorage(private val context: Context) {
     data class CaseFile(val uri: Uri, val name: String, val mime: String, val sizeBytes: Long = 0)
 
     /** Alla filer i ärendemappen (avtal, faktura, ljud, video, bilder). */
+    /** Tar bort ärendets filer (obesvarat samtal). */
+    fun deleteCase(serial: SerialNumber) {
+        listCaseFiles(serial).forEach { runCatching { context.contentResolver.delete(it.uri, null, null) } }
+    }
+
     fun listCaseFiles(serial: SerialNumber): List<CaseFile> {
         val proj = arrayOf(MediaStore.MediaColumns._ID, MediaStore.MediaColumns.DISPLAY_NAME, MediaStore.MediaColumns.MIME_TYPE, MediaStore.MediaColumns.SIZE)
         val sel = "${MediaStore.MediaColumns.RELATIVE_PATH} IN (?, ?)"

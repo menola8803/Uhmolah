@@ -68,8 +68,9 @@ object Manual {
         ),
         "Starta och stoppa" to listOf(
             "Välj källa på startsidan och tryck Starta timer, eller dubbeltryck på den flytande widgeten. Ett enkeltryck på widgeten stoppar och slutför.",
-            "• Telefonsamtal: vid samtal in eller ut frågar appen Starta timer? Telefonnumret fylls i automatiskt. Lägger motparten på stoppas timern.",
-            "• Appsamtal: WhatsApp känns igen automatiskt (notisåtkomst under Behörigheter). Skärmen spelas in med ljud, …-V01_skarm.mp4; Android frågar om godkännande varje gång. Zoom och Teams väljs som kanal efter samtalet.",
+            "• Telefonsamtal: när det ringer visas notisen Starta timer ovanpå samtalsskärmen. Tryck innan du svarar; timern, informationstiden och inspelningen startar när du svarar. Besvaras samtalet inte tas ärendet bort. Lägger någon på stoppas timern.",
+            "• WhatsApp: när det ringer visas Starta inspelning (notisåtkomst under Behörigheter). Godkänn skärm och ljud medan det ringer; inspelningen, …-V01_skarm.mp4, startar när du svarar. Zoom och Teams väljs som kanal efter samtalet.",
+            "• Röst, dubbelvideo och media startas i appen. Den flytande widgeten är av som standard och kan slås på under Inställningar › Media.",
             "• Video: vid manuell start används alltid båda kamerorna, och båda syns live på skärmen.",
             "• Skärmbild: kan tas under samtalet och sparas med serienumret.",
         ),
@@ -138,8 +139,9 @@ object Manual {
         ),
         "Start and stop" to listOf(
             "Choose a source on the start screen and tap Start timer, or double-tap the floating widget. A single tap on the widget stops and completes.",
-            "• Phone calls: on incoming or outgoing calls the app asks Start timer? The phone number is filled in automatically. When the other party hangs up, the timer stops.",
-            "• App calls: WhatsApp is recognised automatically (notification access under Permissions). The screen is recorded with audio, …-V01_skarm.mp4; Android asks for approval each time. Zoom and Teams are chosen as channel after the call.",
+            "• Phone calls: when it rings, the Start timer notification appears on top of the call screen. Tap it before you answer; the timer, information period and recording start when you answer. If the call is not answered, the case is removed. When someone hangs up, the timer stops.",
+            "• WhatsApp: when it rings, Start recording appears (notification access under Permissions). Approve screen and audio while it rings; the recording, …-V01_skarm.mp4, starts when you answer. Zoom and Teams are chosen as channel after the call.",
+            "• Voice, dual video and media are started in the app. The floating widget is off by default and can be turned on under Settings › Media.",
             "• Video: a manual start always uses both cameras, and both are shown live on screen.",
             "• Screenshot: can be taken during the call and is saved with the serial number.",
         ),

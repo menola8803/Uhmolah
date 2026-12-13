@@ -4,6 +4,11 @@ Varje avsnitt visas i appen under Uppdateringar. Skriv bara vad som är nytt ell
 
 ## 1.1.5
 
+- Telefonsamtal: Starta timer visas när det ringer; timern och inspelningen startar när du svarar, och obesvarade samtal ger inget ärende
+- WhatsApp: Starta inspelning visas när det ringer; skärm och ljud godkänns innan du svarar
+- Röst, dubbelvideo och media startas i appen; samtal startas från samtalsnotisen
+- Den flytande widgeten är av som standard och kan slås på under Inställningar › Media
+
 - Zoom i avtal och faktura: nyp med två fingrar (upp till 5×), dra för att flytta, dubbeltryck för att zooma in eller ut
 
 ## 1.1.4

@@ -24,30 +24,57 @@ class WhatsAppCallListener : NotificationListenerService() {
     private fun isWhatsAppCall(sbn: StatusBarNotification): Boolean =
         sbn.packageName in WHATSAPP && sbn.notification.category == Notification.CATEGORY_CALL
 
+    /** WhatsApp visar tid (kronometer) i samtalsnotisen när samtalet är kopplat. */
+    private fun isConnected(sbn: StatusBarNotification): Boolean =
+        sbn.notification.extras.getBoolean(Notification.EXTRA_SHOW_CHRONOMETER, false)
+
     override fun onNotificationPosted(sbn: StatusBarNotification) {
-        if (!isWhatsAppCall(sbn) || RecordingSession.isRecording) return
+        if (!isWhatsAppCall(sbn)) return
+        val current = RecordingSession.current.value
+        if (current != null) {
+            // Ärendet startades medan det ringde: samtalet är nu besvarat.
+            if (current.source == Source.APP_CALL && current.waitingForAnswer && isConnected(sbn)) RecorderService.answered(this)
+            return
+        }
+        if (!se.snc.uhmolah.AppSettings(this).askOnCalls) return
         val ctx: Context = this
         Notifications.createChannels(ctx)
         val title = sbn.notification.extras.getCharSequence(Notification.EXTRA_TITLE)?.toString()
-        val start = PendingIntent.getForegroundService(
-            ctx, 20, RecorderService.startIntent(ctx, Source.APP_CALL, null),
-            PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT,
-        )
+        // Ringer det fortfarande startar ärendet först när samtalet besvaras.
+        val intent = if (isConnected(sbn)) RecorderService.startIntent(ctx, Source.APP_CALL, null)
+            else RecorderService.armIntent(ctx, Source.APP_CALL, null)
+        val start = PendingIntent.getForegroundService(ctx, 20, intent, PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT)
         getSystemService(NotificationManager::class.java).notify(
             Notifications.ID_CALL,
             Notifications.base(ctx, Notifications.CHANNEL_CALLS)
                 .setContentTitle(getString(R.string.wa_call_prompt_title))
                 .setContentText(title ?: "WhatsApp")
-                .addAction(0, getString(R.string.start_timer), start)
+                .setCategory(Notification.CATEGORY_CALL)
+                .setPriority(androidx.core.app.NotificationCompat.PRIORITY_MAX)
+                .addAction(0, getString(R.string.start_recording), start)
+                .addAction(0, getString(R.string.not_now), CallStateReceiver.dismiss(ctx))
                 .setAutoCancel(true).build(),
         )
     }
 
     override fun onNotificationRemoved(sbn: StatusBarNotification) {
         if (!isWhatsAppCall(sbn)) return
-        getSystemService(NotificationManager::class.java).cancel(Notifications.ID_CALL)
-        // Samtalet är slut: stoppa om det är ett pågående appsamtal.
-        if (RecordingSession.current.value?.source == Source.APP_CALL) RecorderService.stop(this)
+        // WhatsApp byter ofta notis när samtalet kopplas (ringer → pågår): vänta ett ögonblick och kontrollera.
+        android.os.Handler(android.os.Looper.getMainLooper()).postDelayed({
+            val stillCall = runCatching { activeNotifications.any { isWhatsAppCall(it) } }.getOrDefault(false)
+            if (stillCall) {
+                activeNotifications.firstOrNull { isWhatsAppCall(it) && isConnected(it) }?.let {
+                    val cur = RecordingSession.current.value
+                    if (cur?.source == Source.APP_CALL && cur.waitingForAnswer) RecorderService.answered(this)
+                }
+                return@postDelayed
+            }
+            getSystemService(NotificationManager::class.java).cancel(Notifications.ID_CALL)
+            val cur = RecordingSession.current.value
+            if (cur?.source == Source.APP_CALL) {
+                if (cur.waitingForAnswer) RecorderService.cancelUnanswered(this) else RecorderService.stop(this)
+            }
+        }, 800)
     }
 
     companion object {

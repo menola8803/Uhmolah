@@ -18,7 +18,9 @@ class AppSettings(context: Context) {
         set(v) = prefs.edit().putString("theme", v.name).apply()
 
     var source: Source
+        // Samtal startas från samtalsnotisen; på startsidan finns röst, video och media.
         get() = Source.valueOf(prefs.getString("source", Source.MICROPHONE.name)!!)
+            .let { if (it == Source.PHONE_CALL || it == Source.APP_CALL) Source.MICROPHONE else it }
         set(v) = prefs.edit().putString("source", v.name).apply()
 
     /** Kamera för video och foto. Standard: båda samtidigt (fram + bak). */
@@ -61,6 +63,16 @@ class AppSettings(context: Context) {
     var videoQuality: VideoQualityChoice
         get() = runCatching { VideoQualityChoice.valueOf(prefs.getString("videoQuality", null)!!) }.getOrDefault(VideoQualityChoice.EFFICIENT_1080)
         set(v) = prefs.edit().putString("videoQuality", v.name).apply()
+
+    /** Flytande widget ovanpå andra appar. Av som standard (samtal startas från samtalsnotisen). */
+    var floatingWidget: Boolean
+        get() = prefs.getBoolean("floatingWidget", false)
+        set(v) = prefs.edit().putBoolean("floatingWidget", v).apply()
+
+    /** Visa "Starta timer" när telefon eller WhatsApp ringer. */
+    var askOnCalls: Boolean
+        get() = prefs.getBoolean("askOnCalls", true)
+        set(v) = prefs.edit().putBoolean("askOnCalls", v).apply()
 
     var infoSeconds: Int
         get() = prefs.getInt("infoSeconds", 60)

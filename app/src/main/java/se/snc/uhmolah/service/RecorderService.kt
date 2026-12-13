@@ -50,6 +50,42 @@ class RecorderService : LifecycleService() {
     /** Informationstiden: inspelningen startar först när den har gått (Inställningar › Debitering, 0–60 s). */
     private val handler = android.os.Handler(android.os.Looper.getMainLooper())
 
+    /** Åtgärder som väntar på att samtalet besvaras (startat medan det ringde). */
+    private val pending = mutableListOf<() -> Unit>()
+
+    /** Startar [action] när informationstiden har gått, eller när samtalet besvaras om det fortfarande ringer. */
+    private fun schedule(record: CaseRecord, action: () -> Unit) {
+        val now = RecordingSession.current.value ?: record
+        if (now.waitingForAnswer) pending += action else afterInfo(now, action)
+    }
+
+    /** Samtalet besvarades: timern och informationstiden startar nu, sedan inspelningen. */
+    private fun answered() {
+        val r = RecordingSession.current.value ?: return
+        if (!r.waitingForAnswer) return
+        RecordingSession.update { it.copy(start = LocalDateTime.now(), waitingForAnswer = false) }
+        val updated = RecordingSession.current.value ?: return
+        goForeground(fgsTypes, if (updated.infoSeconds > 0) getString(R.string.notif_info_period, updated.infoSeconds)
+            else getString(R.string.notif_recording, updated.serial.toString()))
+        val actions = pending.toList(); pending.clear()
+        actions.forEach { afterInfo(updated, it) }
+    }
+
+    /** Samtalet besvarades inte: inget ärende, inga filer, inga dokument. */
+    private fun cancelUnanswered() {
+        val r = RecordingSession.current.value ?: run { stopSelf(); return }
+        if (!r.waitingForAnswer) return
+        handler.removeCallbacksAndMessages(null)
+        pending.clear()
+        runCatching { mixed?.stop() }; mixed = null
+        screen = null; runCatching { screenFd?.close() }; screenFd = null; screenUri = null
+        runCatching { storage.deleteCase(r.serial) }
+        RecordingSession.clear()
+        getSystemService(android.app.NotificationManager::class.java).cancel(Notifications.ID_RECORDING)
+        stopForeground(STOP_FOREGROUND_REMOVE)
+        stopSelf()
+    }
+
     /** Kör [action] när informationstiden för [record] har gått (direkt om den redan har gått). */
     private fun afterInfo(record: CaseRecord, action: () -> Unit) {
         val startsAt = record.start.plusSeconds(record.infoSeconds.toLong())
@@ -75,7 +111,10 @@ class RecorderService : LifecycleService() {
                 Source.valueOf(intent.getStringExtra(EXTRA_SOURCE) ?: Source.MICROPHONE.name),
                 intent.getStringExtra(EXTRA_PHONE),
                 manual = intent.getBooleanExtra(EXTRA_MANUAL, false),
+                armed = intent.getBooleanExtra(EXTRA_ARMED, false),
             )
+            ACTION_ANSWERED -> answered()
+            ACTION_CANCEL -> cancelUnanswered()
             ACTION_STOP -> stopAndFinish()
             ACTION_SCREENSHOT -> {
                 val data: Intent? = intent.getParcelableExtra(EXTRA_PROJECTION_DATA, Intent::class.java)
@@ -92,11 +131,13 @@ class RecorderService : LifecycleService() {
         return START_NOT_STICKY
     }
 
-    private fun start(source: Source, phone: String?, manual: Boolean = false) {
+    private fun start(source: Source, phone: String?, manual: Boolean = false, armed: Boolean = false) {
         if (RecordingSession.isRecording) return
+        // Notisen kan ta bort sig själv först när tjänsten har tagit över.
+        getSystemService(android.app.NotificationManager::class.java).cancel(Notifications.ID_CALL)
         val serial = SerialStore(this).takeNext()
         val record = CaseRecord(serial = serial, source = source, start = LocalDateTime.now(), phoneNumber = phone,
-            infoSeconds = se.snc.uhmolah.AppSettings(this).infoSeconds)
+            waitingForAnswer = armed, infoSeconds = se.snc.uhmolah.AppSettings(this).infoSeconds)
         RecordingSession.start(record)
         Place.lookup(this) { place -> RecordingSession.update { it.copy(place = place) } }
 
@@ -104,12 +145,16 @@ class RecorderService : LifecycleService() {
         goForeground(
             ServiceInfo.FOREGROUND_SERVICE_TYPE_MICROPHONE or
                 (if (usesCamera) ServiceInfo.FOREGROUND_SERVICE_TYPE_CAMERA else 0),
-            if (record.infoSeconds > 0) getString(R.string.notif_info_period, record.infoSeconds) else getString(R.string.notif_recording, serial.toString()),
+            when {
+                armed -> getString(R.string.notif_waiting_answer, serial.toString())
+                record.infoSeconds > 0 -> getString(R.string.notif_info_period, record.infoSeconds)
+                else -> getString(R.string.notif_recording, serial.toString())
+            },
         )
 
         when {
             // Manuell start i appen: alltid båda kamerorna (sökare på inspelningsskärmen). Widgeten följer Inställningar.
-            usesCamera -> afterInfo(record) { video = VideoRecorder(this, this, storage, serial, forceDual = manual).also { LiveCamera.recorder.value = it; it.start() } }
+            usesCamera -> schedule(record) { video = VideoRecorder(this, this, storage, serial, forceDual = manual).also { LiveCamera.recorder.value = it; it.start() } }
             // Appsamtal (WhatsApp, Zoom, Teams): skärminspelning med ljud. Media: mikrofon + internt ljud.
             // Användaren godkänner skärm-/ljudfångsten först (Android kräver det varje gång).
             source == Source.MEDIA || source == Source.APP_CALL -> startActivity(
@@ -117,7 +162,7 @@ class RecorderService : LifecycleService() {
                     .putExtra(EXTRA_MODE, if (source == Source.APP_CALL) MODE_SCREEN else MODE_AUDIO)
                     .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
             )
-            else -> afterInfo(record) { startAudio(record) }
+            else -> schedule(record) { startAudio(RecordingSession.current.value ?: record) }
         }
     }
 
@@ -172,7 +217,7 @@ class RecorderService : LifecycleService() {
         val mix = MixedAudioRecorder(projection, fd.fileDescriptor, voice, ogg = fmt == se.snc.uhmolah.AudioFormatChoice.OGG_OPUS)
         mixed = mix
         // Godkännandet sker direkt; själva inspelningen startar när informationstiden har gått.
-        afterInfo(record) { if (mixed === mix) mix.start() }
+        schedule(record) { if (mixed === mix) mix.start() }
         recorderFd = fd; recorderUri = uri
         RecordingSession.update { it.copy(files = it.files + name) }
     }
@@ -198,7 +243,7 @@ class RecorderService : LifecycleService() {
         val voice = checkSelfPermission(CAPTURE_VOICE_OUTPUT) == android.content.pm.PackageManager.PERMISSION_GRANTED
         val rec = ScreenRecorder(projection, fd.fileDescriptor, voice, maxH, hevc, avc, metrics.widthPixels, metrics.heightPixels, metrics.densityDpi)
         screen = rec; screenFd = fd; screenUri = uri
-        afterInfo(record) {
+        schedule(record) {
             if (screen === rec) {
                 rec.start()
                 RecordingSession.update { it.copy(files = it.files + name) }
@@ -314,6 +359,14 @@ class RecorderService : LifecycleService() {
         const val EXTRA_MANUAL = "manual"
         const val MODE_AUDIO = "audio"
         const val MODE_SCREEN = "screen"
+        const val EXTRA_ARMED = "armed"
+        const val ACTION_ANSWERED = "se.snc.uhmolah.ANSWERED"
+        const val ACTION_CANCEL = "se.snc.uhmolah.CANCEL_UNANSWERED"
+
+        /** Startar ett ärende medan samtalet ringer; inspelningen börjar när det besvaras. */
+        fun armIntent(context: Context, source: Source, phone: String?) = startIntent(context, source, phone).putExtra(EXTRA_ARMED, true)
+        fun answered(context: Context) = context.startService(Intent(context, RecorderService::class.java).setAction(ACTION_ANSWERED))
+        fun cancelUnanswered(context: Context) = context.startService(Intent(context, RecorderService::class.java).setAction(ACTION_CANCEL))
         private const val CAPTURE_VOICE_OUTPUT = "android.permission.CAPTURE_VOICE_COMMUNICATION_OUTPUT"
 
         fun startIntent(context: Context, source: Source, phone: String? = null) =

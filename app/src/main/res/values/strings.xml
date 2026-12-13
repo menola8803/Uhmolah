@@ -299,4 +299,14 @@
     <string name="open_edit">Öppna och redigera</string>
     <string name="info_period_left">Informationstid: %1$d s kvar</string>
     <string name="info_period_tell">Informera motparten att samtalet spelas in. Inspelning och debitering startar sedan. Taxan väljs efter samtalet (exkl. moms).</string>
+    <string name="notif_waiting_answer">%1$s redo – timern startar när du svarar</string>
+    <string name="waiting_answer">Väntar på att samtalet besvaras</string>
+    <string name="waiting_answer_sub">Timern, informationstiden och inspelningen startar när du svarar. Besvaras samtalet inte tas ärendet bort.</string>
+    <string name="call_incoming_title">Uhmolah · Inkommande samtal</string>
+    <string name="not_now">Inte nu</string>
+    <string name="start_recording">Starta inspelning</string>
+    <string name="ask_on_calls">Fråga vid samtal</string>
+    <string name="ask_on_calls_sub">Visa Starta timer när telefon eller WhatsApp ringer.</string>
+    <string name="floating_widget">Flytande widget</string>
+    <string name="floating_widget_sub">Röd knapp ovanpå andra appar: dubbeltryck startar, ett tryck stoppar. Av som standard.</string>
 </resources>

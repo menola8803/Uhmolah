@@ -95,6 +95,10 @@
         </service>
 
         <receiver
+            android:name=".call.DismissCallPromptReceiver"
+            android:exported="false" />
+
+        <receiver
             android:name=".call.CallStateReceiver"
             android:exported="true">
             <intent-filter>

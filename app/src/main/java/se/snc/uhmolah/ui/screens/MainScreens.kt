@@ -121,9 +121,8 @@ fun HomeScreen(onStarted: () -> Unit, onSettings: () -> Unit, onArchive: () -> U
 
         Label(stringResource(R.string.source))
         val options = listOf(
-            Source.MICROPHONE to R.string.src_mic, Source.MEDIA to R.string.src_media,
-            Source.PHONE_CALL to R.string.src_call, Source.APP_CALL to R.string.src_app_call,
-            Source.DUAL_VIDEO to R.string.src_video,
+            Source.MICROPHONE to R.string.src_mic, Source.DUAL_VIDEO to R.string.src_video,
+            Source.MEDIA to R.string.src_media,
         )
         options.chunked(2).forEach { row ->
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -143,7 +142,7 @@ fun HomeScreen(onStarted: () -> Unit, onSettings: () -> Unit, onArchive: () -> U
 }
 
 @Composable
-fun RecordingScreen(onFinished: () -> Unit) {
+fun RecordingScreen(onCancelled: () -> Unit = {}, onFinished: () -> Unit) {
     val c = LocalUhm.current
     val ctx = LocalContext.current
     val record by RecordingSession.current.collectAsState()
@@ -154,9 +153,9 @@ fun RecordingScreen(onFinished: () -> Unit) {
     var wasRecording by remember { mutableStateOf(false) }
     LaunchedEffect(r == null) {
         if (r != null) wasRecording = true
-        else if (wasRecording) onFinished()
+        else if (wasRecording) { if (RecordingSession.lastCancelled != null && RecordingSession.lastFinished.value?.serial != RecordingSession.lastCancelled?.serial) onCancelled() else onFinished() }
     }
-    val seconds = r?.let { (now - it.start.atZone(ZoneId.systemDefault()).toInstant().toEpochMilli()).coerceAtLeast(0) / 1000 } ?: 0L
+    val seconds = if (r?.waitingForAnswer == true) 0L else r?.let { (now - it.start.atZone(ZoneId.systemDefault()).toInstant().toEpochMilli()).coerceAtLeast(0) / 1000 } ?: 0L
     val info = r?.infoSeconds?.toLong() ?: 0L
     val inInfo = seconds < info
     val std = Billing.calculate(seconds, info, se.snc.uhmolah.domain.Rate.STANDARD.pricePerMinute)
@@ -166,8 +165,13 @@ fun RecordingScreen(onFinished: () -> Unit) {
         Modifier.fillMaxSize().background(c.ground).padding(20.dp),
         verticalArrangement = Arrangement.spacedBy(14.dp),
     ) {
-        // Informationstid: nedräkning tills inspelning och debitering startar.
-        if (inInfo) {
+        // Startat medan det ringer: väntar på att samtalet besvaras.
+        if (r?.waitingForAnswer == true) {
+            UhmCard(highlight = true) {
+                Text(stringResource(R.string.waiting_answer), color = c.accentInk, fontWeight = FontWeight.ExtraBold, fontSize = 18.sp)
+                Label(stringResource(R.string.waiting_answer_sub))
+            }
+        } else if (inInfo) {
             UhmCard(highlight = true) {
                 Text(stringResource(R.string.info_period_left, info - seconds), color = c.accentInk, fontWeight = FontWeight.ExtraBold, fontSize = 18.sp)
                 Label(stringResource(R.string.info_period_tell))

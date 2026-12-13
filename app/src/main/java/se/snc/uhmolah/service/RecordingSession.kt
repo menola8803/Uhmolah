@@ -26,6 +26,15 @@ object RecordingSession {
         _lastFinished.value = record
     }
 
+    /** Samtalet besvarades inte: ärendet tas bort. */
+    @Volatile var lastCancelled: CaseRecord? = null
+        private set
+
+    fun clear() {
+        lastCancelled = _current.value
+        _current.value = null
+    }
+
     /** Ärendet som visas i Avtal/Dela, t.ex. valt i Arkivet. */
     fun show(record: CaseRecord) { _lastFinished.value = record }
 }

@@ -98,6 +98,8 @@ fun SettingsScreen(
     var audioFmt by remember { mutableStateOf(settings.audioFormat) }
     var videoQ by remember { mutableStateOf(settings.videoQuality) }
     var camera by remember { mutableStateOf(settings.cameraChoice) }
+    var askCalls by remember { mutableStateOf(settings.askOnCalls) }
+    var widgetOn by remember { mutableStateOf(settings.floatingWidget) }
     var ceo by remember { mutableStateOf(settings.ceoName) }
     var orgNo by remember { mutableStateOf(settings.companyOrgNumber) }
     var bank by remember { mutableStateOf(settings.bank) }
@@ -258,7 +260,26 @@ fun SettingsScreen(
                             audioFmt = se.snc.uhmolah.AudioFormatChoice.M4A_AAC; settings.audioFormat = audioFmt }
                     }
                     Label(stringResource(if (audioFmt == se.snc.uhmolah.AudioFormatChoice.OGG_OPUS) R.string.audio_ogg_sub else R.string.audio_m4a_sub))
-                    Label(stringResource(R.string.camera_choice))
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                Column(Modifier.weight(1f)) {
+                    Text(stringResource(R.string.ask_on_calls), color = c.ink, fontWeight = FontWeight.Bold)
+                    Label(stringResource(R.string.ask_on_calls_sub))
+                }
+                androidx.compose.material3.Switch(askCalls, { askCalls = it; settings.askOnCalls = it })
+            }
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Column(Modifier.weight(1f)) {
+                    Text(stringResource(R.string.floating_widget), color = c.ink, fontWeight = FontWeight.Bold)
+                    Label(stringResource(R.string.floating_widget_sub))
+                }
+                androidx.compose.material3.Switch(widgetOn, {
+                    widgetOn = it; settings.floatingWidget = it
+                    val svc = android.content.Intent(ctx, se.snc.uhmolah.service.FloatingWidgetService::class.java)
+                    if (it && android.provider.Settings.canDrawOverlays(ctx)) runCatching { ctx.startForegroundService(svc) }
+                    else ctx.stopService(svc)
+                })
+            }
+            Label(stringResource(R.string.camera_choice))
                     Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                         listOf(se.snc.uhmolah.CameraChoice.BOTH to R.string.camera_both, se.snc.uhmolah.CameraChoice.BACK to R.string.camera_back,
                             se.snc.uhmolah.CameraChoice.FRONT to R.string.camera_front).forEach { (k, label) ->
