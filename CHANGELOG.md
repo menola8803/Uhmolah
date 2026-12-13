@@ -2,6 +2,11 @@
 
 Varje avsnitt visas i appen under Uppdateringar. Skriv bara vad som är nytt eller förbättrat för användaren.
 
+## 1.1.3
+
+- Avtalet har bara SNC:s underskrift med signatur och sigill; fältet för motpartens underskrift är borttaget
+- Filformaten (docx, odt, pdf, png, jpg, jpeg) står på en rad i knapparna, i två rader om tre
+
 ## 1.1.2
 
 - Granska: kanalen för en manuell röst- eller videoinspelning sätts automatiskt och visas utan val; för samtal väljer du mellan telefon, WhatsApp, Zoom och Teams

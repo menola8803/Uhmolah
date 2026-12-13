@@ -104,11 +104,16 @@ fun Choice(text: String, selected: Boolean, modifier: Modifier = Modifier, onCli
     OutlinedButton(
         onClick = onClick, modifier = modifier.heightIn(min = 48.dp),
         shape = RoundedCornerShape(12.dp),
+        contentPadding = androidx.compose.foundation.layout.PaddingValues(horizontal = 8.dp, vertical = 8.dp),
         border = BorderStroke(if (selected) 1.5.dp else 1.dp, if (selected) c.accentInk else c.line),
         colors = ButtonDefaults.outlinedButtonColors(
             containerColor = if (selected) c.gold.copy(alpha = 0.16f) else c.surface, contentColor = c.ink,
         ),
-    ) { Text(text, fontWeight = if (selected) FontWeight.ExtraBold else FontWeight.Medium, fontSize = 13.sp) }
+    ) {
+        // En rad, centrerad (t.ex. filändelserna docx, odt, pdf … får inte brytas mitt i ordet)
+        Text(text, fontWeight = if (selected) FontWeight.ExtraBold else FontWeight.Medium, fontSize = 13.sp,
+            maxLines = 1, softWrap = false, textAlign = androidx.compose.ui.text.style.TextAlign.Center)
+    }
 }
 
 @Composable

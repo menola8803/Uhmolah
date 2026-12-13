@@ -172,14 +172,13 @@ class ContractLayout(
     }
 
     private fun signatures(s: Block.Signatures) {
-        ensure(200f)
+        ensure(170f)
         val colW = 220f
         val left = L + 4f; val right = L + 252f
         val top = y
         op { c ->
             val title = paint(11f, NAVY, bold = true)
             s.companyTitle.split("\n").forEachIndexed { i, l -> c.drawText(l, left, top + 12f + i * 14f, title) }
-            c.drawText(s.counterpartyTitle, right, top + 12f, title)
             // Signaturlinje SNC: signatur ovanför linjen, sigillet ovanpå
             val lineY = top + 92f
             signature?.let { sig ->
@@ -197,16 +196,8 @@ class ContractLayout(
             c.drawLine(left, lineY + 56f, left + colW, lineY + 56f, line)
             c.drawText(s.ceoLine, left, lineY + 70f, paint(10f, GREY, bold = true))
             c.drawText(s.regLine, left - 4f, lineY + 86f, paint(9f, GREY))
-            // Motparten
-            val rl = top + 74f
-            c.drawLine(right, rl, right + colW, rl, line)
-            c.drawText(s.signatureLabel, right, rl + 14f, paint(10f, GREY))
-            c.drawLine(right, rl + 56f, right + colW, rl + 56f, line)
-            val nl = paint(10f, GREY)
-            c.drawText(s.nameLabel, right, rl + 70f, nl)
-            c.drawText(s.titleLabel, right + nl.measureText(s.nameLabel + "  "), rl + 70f, paint(10f, GREY, bold = true))
         }
-        y += 200f
+        y += 170f
     }
 
     /** Ritar sida [index] på en canvas i pt-skala (595 × 842). */

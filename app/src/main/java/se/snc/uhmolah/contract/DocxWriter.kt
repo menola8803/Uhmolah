@@ -95,11 +95,7 @@ class DocxWriter {
             p(r(" "), after = 0, border = line) +
             p(r(s.ceoLine, 19, GREY, true), after = 0) +
             p(r(s.regLine, 17, GREY), after = 0)
-        val right = p(r(s.counterpartyTitle, 22, NAVY, true), after = 200) +
-            p(r(" "), before = 700, after = 0, border = line) +
-            p(r(s.signatureLabel, 18, GREY), after = 360) +
-            p(r(" "), after = 0, border = line) +
-            p(r(s.nameLabel + "   ", 19, GREY) + r(s.titleLabel, 19, GREY, true), after = 0)
+        val right = p(r(" "), after = 0)
         return """<w:tbl><w:tblPr><w:tblW w:w="9638" w:type="dxa"/>$noBorders<w:tblLayout w:type="fixed"/></w:tblPr>""" +
             """<w:tblGrid><w:gridCol w:w="$half"/><w:gridCol w:w="$half"/></w:tblGrid><w:tr><w:trPr><w:cantSplit/></w:trPr>""" +
             col(left) + col(right) + "</w:tr></w:tbl>"

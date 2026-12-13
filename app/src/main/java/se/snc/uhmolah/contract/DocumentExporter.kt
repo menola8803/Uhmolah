@@ -116,9 +116,6 @@ class DocumentExporter(private val context: Context) {
                     append("<text:p text:style-name=\"P\"><text:span text:style-name=\"BN\">${esc(b.companyTitle)}</text:span></text:p>")
                     append("<text:p>______________________________</text:p><text:p text:style-name=\"Mu\">${esc(b.signatureLabel)}</text:p>")
                     append("<text:p text:style-name=\"Mu\">${esc(b.ceoLine)}</text:p><text:p text:style-name=\"Mu\">${esc(b.regLine)}</text:p><text:p/>")
-                    append("<text:p text:style-name=\"P\"><text:span text:style-name=\"BN\">${esc(b.counterpartyTitle)}</text:span></text:p>")
-                    append("<text:p>______________________________</text:p><text:p text:style-name=\"Mu\">${esc(b.signatureLabel)}</text:p>")
-                    append("<text:p>______________________________</text:p><text:p text:style-name=\"Mu\">${esc(b.nameLabel)}   ${esc(b.titleLabel)}</text:p>")
                 }
             }
         }
