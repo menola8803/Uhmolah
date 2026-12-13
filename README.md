@@ -18,10 +18,13 @@ Developed by: Shakoor
 - **Rate:** chosen after the call: **SEK 9 per minute** (standard) or **SEK 200 per minute** (critical situation), excluding 25 % VAT. Every commenced minute after the information period is charged. Example: 12 min 30 s with 60 s information period = 12 minutes, which is SEK 108 + SEK 27 VAT = SEK 135 at the standard rate.
 - **Channel:** phone call, WhatsApp, Zoom, Teams, or manual voice/video recording is set automatically and saved in the agreement.
 - **Agreement and invoice:** created as .docx and .pdf with the parties, phone number, start and stop with date, place, channel, the files used with their sizes, and the calculation. The layout follows SNC's Interaction and Advisory Fee Agreement. The agreement is always in English, like the original document; the app itself can be set to Swedish or English.
-- **Signature and seal:** set up in Settings on first use. A document has one signature and one seal, placed automatically. The seal is a transparent PNG with adjustable size, opacity and rotation.
+- **Signature and seal:** three signatures can be saved; the one marked *In use* goes on the documents. Signing opens in landscape full screen with the menu in a narrow column on the side, so the rest of the screen is signing area (same drawing method as Sign, with undo and redo). A document has one signature and one seal, placed automatically. The seal is a transparent PNG with adjustable size, opacity and rotation.
+- **Settings as a menu:** Licence key, Company details, Bank details, Billing (information period 0–60 s), Media, Signature and seal, Documents and templates, Permissions, Language and appearance, Update and Manual. Each button opens its own section, so there is no long scrolling.
+- **Bank details:** account holder, bank, clearing and account number, IBAN (checked as you type), BIC/SWIFT and bankgiro. Saved in Settings and written into the agreement (section 7.4) and invoice. Saving rewrites the documents.
+- **Manual in the app:** Settings › Manual, in Swedish or English.
 - **Review and adjust:** after OK, the whole agreement can be scrolled page by page and adjusted: edit fields, change rate or channel, move the signature and seal, with undo and redo.
 - **Export and sharing:** .docx, .odt, .pdf, .png, .jpg and .jpeg.
-- **Theme and language:** light theme by default; the dark theme follows the Alif style. The app is available in Swedish and English.
+- **Theme and language:** light theme by default; the dark theme follows the Alif style; or follow the system. All screens, including signing, follow the theme (the signing area itself stays light like paper). The app is available in Swedish and English.
 - **Licence key:** signed keys (`UHM2-…`) that can only be created with the private key on the laptop: `java tools/UhmolahLicens.java skapa 30 2050`. The private key is never in the repository.
 - **Manual updates (as in Alif):** the app only checks when you press the button. It downloads `Uhmolah.apk` from the latest GitHub release and shows what is new in each version.
 

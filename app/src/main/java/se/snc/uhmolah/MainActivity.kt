@@ -107,8 +107,10 @@ class MainActivity : AppCompatActivity() {
                                 onTemplates = { nav.navigate("templates") },
                                 onUpdates = { nav.navigate("updates") },
                                 onPermissions = { nav.navigate("permissions") },
+                                onManual = { nav.navigate("manual") },
                             )
                         }
+                        composable("manual") { se.snc.uhmolah.ui.screens.ManualScreen { nav.popBackStack() } }
                         composable("signature") { SignatureSetupScreen { nav.popBackStack() } }
                         composable("templates") {
                             TemplatesScreen(

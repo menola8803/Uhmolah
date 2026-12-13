@@ -258,4 +258,6 @@
     <string name="signature_sign">Signera</string>
     <string name="signature_slot_empty">Tom – tryck Signera</string>
     <string name="signature_in_use">ANVÄNDS</string>
+    <string name="manual">Manual</string>
+    <string name="manual_sub">Hur appen fungerar</string>
 </resources>

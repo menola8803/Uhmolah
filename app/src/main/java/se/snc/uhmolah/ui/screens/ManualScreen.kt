@@ -1,0 +1,202 @@
+package se.snc.uhmolah.ui.screens
+
+import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import se.snc.uhmolah.AppSettings
+import se.snc.uhmolah.R
+import se.snc.uhmolah.ui.Header
+import se.snc.uhmolah.ui.UhmCard
+import se.snc.uhmolah.ui.theme.LocalUhm
+
+/** Manualen i appen (Inställningar › Manual), på appens språk. Samma innehåll som README på GitHub. */
+@Composable
+fun ManualScreen(onBack: () -> Unit) {
+    val c = LocalUhm.current
+    val ctx = LocalContext.current
+    val en = remember { AppSettings(ctx).language == "en" }
+    val chapters = if (en) Manual.EN else Manual.SV
+    var open by remember { mutableStateOf<Int?>(0) }
+    Column(
+        Modifier.fillMaxSize().background(c.ground).verticalScroll(rememberScrollState()).padding(16.dp),
+        verticalArrangement = Arrangement.spacedBy(10.dp),
+    ) {
+        Header(stringResource(R.string.manual), crumb = stringResource(R.string.settings), onBack = onBack)
+        chapters.forEachIndexed { i, ch ->
+            UhmCard(Modifier.clickable { open = if (open == i) null else i }, highlight = open == i) {
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Text(ch.first, color = c.ink, fontWeight = FontWeight.ExtraBold, fontSize = 15.sp, modifier = Modifier.weight(1f))
+                    Text(if (open == i) "–" else "+", color = c.accentInk, fontWeight = FontWeight.ExtraBold, fontSize = 18.sp)
+                }
+                if (open == i) ch.second.forEach { p ->
+                    Text(p, color = if (p.startsWith("•")) c.ink else c.mute, fontSize = 14.sp, lineHeight = 20.sp,
+                        modifier = Modifier.fillMaxWidth().padding(top = 6.dp))
+                }
+            }
+        }
+        Text(stringResource(R.string.developed_by), color = c.mute, fontSize = 12.sp, modifier = Modifier.fillMaxWidth().padding(top = 6.dp))
+    }
+}
+
+/** Kapitel: rubrik och stycken. Stycken som börjar med • visas som punkter. */
+object Manual {
+    val SV: List<Pair<String, List<String>>> = listOf(
+        "Kom igång" to listOf(
+            "Vid första start går installationsguiden igenom behörigheter, företagsuppgifter, licensnyckel och signatur med sigill.",
+            "• Licensnyckel: klistra in en signerad nyckel (UHM2-…) under Inställningar › Licensnyckel och tryck Bekräfta nyckel.",
+            "• Widgeten: tillåt visning över andra appar. Är valet gråmarkerat: Appinfo › ⋮ › Tillåt begränsade inställningar.",
+        ),
+        "Starta och stoppa" to listOf(
+            "Välj källa på startsidan och tryck Starta timer, eller dubbeltryck på den flytande widgeten. Ett enkeltryck på widgeten stoppar och slutför.",
+            "• Telefonsamtal: vid samtal in eller ut frågar appen Starta timer? Telefonnumret fylls i automatiskt. Lägger motparten på stoppas timern.",
+            "• Appsamtal: WhatsApp känns igen automatiskt. Zoom och Teams spelas in med deras egen inspelning och väljs som kanal efter samtalet.",
+            "• Video: vid manuell start används alltid båda kamerorna, och båda syns live på skärmen.",
+            "• Skärmbild: kan tas under samtalet och sparas med serienumret.",
+        ),
+        "Informationstid och debitering" to listOf(
+            "De första sekunderna (0–60, ställs in under Inställningar › Debitering) är informationstid och kostar inget. Då informerar du motparten om att samtalet spelas in.",
+            "När informationstiden har gått startar inspelning och debitering. Varje påbörjad minut därefter debiteras.",
+            "• Standard: 9 kr per minut. Kritiskt läge: 200 kr per minut. Taxan väljs efter samtalet.",
+            "• Moms 25 % läggs på. Exempel: 12 min 30 s med 60 s informationstid = 12 minuter = 108 kr + 27 kr moms = 135 kr.",
+        ),
+        "Efter samtalet" to listOf(
+            "• Granska: spela upp ljud eller video, kontrollera kanalen och välj 9 eller 200 kr.",
+            "• Uppgifter: fyll i org.nr eller personnummer, namn och efternamn samt platsen personen ringer från. Serienummer, telefon, start och stopp fylls i automatiskt.",
+            "• OK: avtalet sparas som .docx och .pdf med signatur och sigill, och fakturan skapas.",
+            "• Avtal klart: scrolla genom sidorna. Justera ändrar fält, taxa och kanal, och flyttar signatur och sigill. Klar skriver om dokumenten.",
+        ),
+        "Avtal och faktura" to listOf(
+            "Avtalet är alltid på engelska, i samma tema och struktur som SNC:s Interaction and Advisory Fee Agreement.",
+            "• Innehåll: parter, avgifter, informationstid, betalningsuppgifter (punkt 7.4), registrerad interaktion med kanal, tider, plats, belopp och använda filer med storlek, samt underskrifter.",
+            "• Filer: Agreement_UHM-…docx och .pdf samt Faktura_UHM-…pdf i ärendets mapp.",
+        ),
+        "Mappar och delning" to listOf(
+            "Varje ärende sparas i Download/Uhmolah/UHM-ÅÅÅÅ-NNNNNN/ med avtal, faktura, ljud, video och skärmbilder.",
+            "• Filnamn: -R01 röst, -V01_dubbel video med båda kamerorna, -V01_bak / -V01_fram en kamera, -S01 skärmbild, -B01 foto.",
+            "• Dela hela ärendet: alla filer på en gång till WhatsApp, e-post (Thunderbird, K-9, Gmail), Snabbdelning eller Filer.",
+            "• Kopiera till annan mapp: välj en mapp, t.ex. SD-kort eller Nextcloud.",
+        ),
+        "Media: ljud" to listOf(
+            "• .ogg (Opus), standard: 32 kbit/s mono, ca 0,24 MB per minut. Bäst tal för minst plats. Spelas i Android, WhatsApp, Thunderbird och VLC.",
+            "• .m4a (AAC): 64 kbit/s mono, ca 0,48 MB per minut. Spelas överallt, även på äldre iPhone och Windows.",
+        ),
+        "Media: kamera och video" to listOf(
+            "• Båda (standard): fram- och bakkameran i en film, delad med en guldlinje, som i CamOne. Bilden skalas lika i båda led så huvuden får rätt proportioner.",
+            "• Bak eller Fram: en film från den kameran. Gäller widgeten; manuell start i appen använder alltid båda.",
+            "• Effektiv 1080p (standard): båda kamerorna med H.265 ca 5 Mbit/s, ca 38 MB per minut.",
+            "• Sparläge 720p: ca 15 MB per minut. 480p: ca 7 MB per minut, text blir suddig. Bästa kvalitet: H.264, ca 105 MB per minut.",
+            "H.265 spelas på Android, iPhone, Mac och i VLC. På Windows kan Microsofts HEVC-tillägg eller VLC behövas.",
+        ),
+        "Signatur och sigill" to listOf(
+            "Tre signaturer kan sparas. Den som är markerad ANVÄNDS läggs på avtalen.",
+            "• Signera: skärmen vänds liggande i helskärm. Menyn står till höger och resten är signeringsyta. Ångra och gör om steg för steg.",
+            "• Sigill: ladda upp en PNG med transparens. Storlek, genomskinlighet och rotation ställs in under signaturerna.",
+        ),
+        "Företag och bankuppgifter" to listOf(
+            "• Företagsuppgifter: CEO och organisationsnummer skrivs in i avtalet och fakturan.",
+            "• Bankuppgifter: kontohavare, bank, clearing och kontonummer, IBAN (kontrolleras direkt), BIC/SWIFT och bankgiro.",
+            "Spara och uppdatera dokument sparar uppgifterna och skriver om avtal och faktura. Ändras de via Justera i ett avtal sparas de även här.",
+        ),
+        "Samtalsinspelning (rootad telefon)" to listOf(
+            "Utan systembehörighet får vanliga appar inte spela in samtalsljud. Med modulen Uhmolah (system app) i KernelSU-Next eller Magisk spelas båda parter in digitalt.",
+            "• Installera Uhmolah-magisk.zip från Releases i KernelSU-Next › Moduler › Installera och starta om.",
+            "• Kontrollera under Inställningar › Behörigheter att samtalsljud från båda parter är tillåtet.",
+            "• Nya versioner av modulen visas med en Update-knapp i KernelSU-Next och ersätter den gamla.",
+        ),
+        "Språk, tema och uppdatering" to listOf(
+            "• Språk: svenska eller engelska för appen. Avtalet är alltid på engelska.",
+            "• Tema: ljust, mörkt (Alif-stil) eller som systemet. Ikonens färg väljs separat.",
+            "• Uppdatering: appen söker bara när du trycker på knappen och visar vad som är nytt i varje version.",
+        ),
+    )
+
+    val EN: List<Pair<String, List<String>>> = listOf(
+        "Getting started" to listOf(
+            "On first start, the setup guide walks through permissions, company details, licence key, and signature with seal.",
+            "• Licence key: paste a signed key (UHM2-…) under Settings › Licence key and tap Confirm key.",
+            "• Widget: allow display over other apps. If the option is greyed out: App info › ⋮ › Allow restricted settings.",
+        ),
+        "Start and stop" to listOf(
+            "Choose a source on the start screen and tap Start timer, or double-tap the floating widget. A single tap on the widget stops and completes.",
+            "• Phone calls: on incoming or outgoing calls the app asks Start timer? The phone number is filled in automatically. When the other party hangs up, the timer stops.",
+            "• App calls: WhatsApp is recognised automatically. Zoom and Teams are recorded with their own recording and chosen as channel after the call.",
+            "• Video: a manual start always uses both cameras, and both are shown live on screen.",
+            "• Screenshot: can be taken during the call and is saved with the serial number.",
+        ),
+        "Information period and billing" to listOf(
+            "The first seconds (0–60, set under Settings › Billing) are an information period and free of charge. Use them to tell the other party the call is recorded.",
+            "When the information period has passed, recording and billing start. Every commenced minute after that is charged.",
+            "• Standard: SEK 9 per minute. Critical situation: SEK 200 per minute. The rate is chosen after the call.",
+            "• 25 % VAT is added. Example: 12 min 30 s with 60 s information period = 12 minutes = SEK 108 + SEK 27 VAT = SEK 135.",
+        ),
+        "After the call" to listOf(
+            "• Review: play back the audio or video, check the channel and choose SEK 9 or 200.",
+            "• Details: enter company or personal ID number, first and last name, and where the person is calling from. Serial number, phone, start and stop are filled in automatically.",
+            "• OK: the agreement is saved as .docx and .pdf with signature and seal, and the invoice is created.",
+            "• Agreement ready: scroll through the pages. Adjust edits fields, rate and channel, and moves the signature and seal. Done rewrites the documents.",
+        ),
+        "Agreement and invoice" to listOf(
+            "The agreement is always in English, with the same theme and structure as SNC's Interaction and Advisory Fee Agreement.",
+            "• Contents: parties, fees, information period, payment details (section 7.4), recorded interaction with channel, times, place, amount and files used with sizes, and signatures.",
+            "• Files: Agreement_UHM-…docx and .pdf and Faktura_UHM-…pdf in the case folder.",
+        ),
+        "Folders and sharing" to listOf(
+            "Every case is saved in Download/Uhmolah/UHM-YYYY-NNNNNN/ with agreement, invoice, audio, video and screenshots.",
+            "• File names: -R01 voice, -V01_dubbel video with both cameras, -V01_bak / -V01_fram one camera, -S01 screenshot, -B01 photo.",
+            "• Share whole case: all files at once to WhatsApp, e-mail (Thunderbird, K-9, Gmail), Quick Share or Files.",
+            "• Copy to another folder: pick a folder, for example an SD card or Nextcloud.",
+        ),
+        "Media: audio" to listOf(
+            "• .ogg (Opus), default: 32 kbit/s mono, about 0.24 MB per minute. Best speech for the smallest size. Plays in Android, WhatsApp, Thunderbird and VLC.",
+            "• .m4a (AAC): 64 kbit/s mono, about 0.48 MB per minute. Plays everywhere, including older iPhones and Windows.",
+        ),
+        "Media: camera and video" to listOf(
+            "• Both (default): front and back camera in one video, split by a gold line, as in CamOne. The picture is scaled equally in both directions so heads keep their proportions.",
+            "• Back or Front: one video from that camera. Applies to the widget; a manual start in the app always uses both.",
+            "• Efficient 1080p (default): both cameras with H.265 about 5 Mbit/s, about 38 MB per minute.",
+            "• Saver 720p: about 15 MB per minute. 480p: about 7 MB per minute, text gets blurry. Best quality: H.264, about 105 MB per minute.",
+            "H.265 plays on Android, iPhone, Mac and in VLC. On Windows, Microsoft's HEVC extension or VLC may be needed.",
+        ),
+        "Signature and seal" to listOf(
+            "Three signatures can be saved. The one marked IN USE goes on the agreements.",
+            "• Sign: the screen turns to landscape full screen. The menu is on the right and the rest is signing area. Undo and redo step by step.",
+            "• Seal: upload a transparent PNG. Size, opacity and rotation are set below the signatures.",
+        ),
+        "Company and bank details" to listOf(
+            "• Company details: CEO and company registration number are written into the agreement and invoice.",
+            "• Bank details: account holder, bank, clearing and account number, IBAN (checked as you type), BIC/SWIFT and bankgiro.",
+            "Save and update documents stores the details and rewrites agreement and invoice. Changes made via Adjust in an agreement are saved here too.",
+        ),
+        "Call recording (rooted phone)" to listOf(
+            "Without system permission, normal apps may not record call audio. With the Uhmolah (system app) module in KernelSU-Next or Magisk, both parties are recorded digitally.",
+            "• Install Uhmolah-magisk.zip from Releases in KernelSU-Next › Modules › Install, then reboot.",
+            "• Check under Settings › Permissions that call audio from both parties is allowed.",
+            "• New versions of the module show an Update button in KernelSU-Next and replace the old one.",
+        ),
+        "Language, theme and updates" to listOf(
+            "• Language: Swedish or English for the app. The agreement is always in English.",
+            "• Theme: light, dark (Alif style) or follow the system. The icon colour is chosen separately.",
+            "• Updates: the app only checks when you press the button and shows what is new in each version.",
+        ),
+    )
+}

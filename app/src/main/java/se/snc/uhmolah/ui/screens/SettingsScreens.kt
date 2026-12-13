@@ -82,6 +82,7 @@ import java.time.LocalDate
 fun SettingsScreen(
     onBack: () -> Unit, onThemeChanged: (ThemeChoice) -> Unit,
     onSignature: () -> Unit, onTemplates: () -> Unit, onUpdates: () -> Unit, onPermissions: () -> Unit,
+    onManual: () -> Unit = {},
 ) {
     val c = LocalUhm.current
     val ctx = LocalContext.current
@@ -134,12 +135,13 @@ fun SettingsScreen(
                     "permissions" to (stringResource(R.string.permissions) to if (CallAudio.canRecordBothSides(ctx)) stringResource(R.string.call_audio_short) else ""),
                     "appearance" to (stringResource(R.string.appearance) to (if (lang == "en") "English" else "Svenska")),
                     "update" to (stringResource(R.string.manual_update) to "v" + BuildConfig.VERSION_NAME),
+                    "manual" to (stringResource(R.string.manual) to stringResource(R.string.manual_sub)),
                 )
                 tiles.chunked(2).forEach { row ->
                     Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                         row.forEach { (id, t) ->
                             UhmCard(Modifier.weight(1f).clickable {
-                                when (id) { "signature" -> onSignature(); "templates" -> onTemplates(); else -> section = id }
+                                when (id) { "signature" -> onSignature(); "templates" -> onTemplates(); "manual" -> onManual(); else -> section = id }
                             }, highlight = id == "license" && !active) {
                                 Text(t.first, fontWeight = FontWeight.ExtraBold, color = c.ink, fontSize = 15.sp)
                                 if (t.second.isNotBlank()) Text(t.second, color = c.mute, fontSize = 12.sp, maxLines = 1)

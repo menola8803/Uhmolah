@@ -68,12 +68,21 @@ class SignActivity : ComponentActivity() {
 
         val slot = intent.getIntExtra(EXTRA_SLOT, repo.activeSlot).coerceIn(1, SignatureSealRepository.SLOTS)
 
+        val themeChoice = se.snc.uhmolah.AppSettings(this).theme
         setContent {
+            // Följer appens tema (ljust/mörkt/system). Signeringsytan är alltid ljus som papperet signaturen hamnar på.
+            val dark = when (themeChoice) {
+                se.snc.uhmolah.ThemeChoice.DARK -> true
+                se.snc.uhmolah.ThemeChoice.LIGHT -> false
+                else -> androidx.compose.foundation.isSystemInDarkTheme()
+            }
+            se.snc.uhmolah.ui.theme.UhmolahTheme(dark) {
+            val t = se.snc.uhmolah.ui.theme.LocalUhm.current
             var tick by remember { mutableIntStateOf(0) }
             var ink by remember { mutableStateOf(pad.ink) }
             pad.onChange = { tick++ }
 
-            val paper = Color(0xFFFDFBF6); val ink2 = Color(0xFF1B2230); val gold = Color(0xFFE8B04A); val line = Color(0xFFE4DCC8)
+            val paper = t.paper; val ink2 = t.ink; val gold = t.gold; val line = t.line
             // tick ändras vid varje drag/ångra; att läsa det här gör att knapparna uppdateras.
             val canUndo = tick >= 0 && pad.canUndo
             val canRedo = tick >= 0 && pad.canRedo
@@ -84,10 +93,12 @@ class SignActivity : ComponentActivity() {
                 onClick = onClick, enabled = enabled, shape = RoundedCornerShape(20.dp),
                 contentPadding = PaddingValues(horizontal = 6.dp, vertical = 6.dp),
                 modifier = Modifier.fillMaxWidth().alpha(if (enabled) 1f else 0.4f),
+                border = androidx.compose.foundation.BorderStroke(1.dp, line),
+                colors = ButtonDefaults.outlinedButtonColors(containerColor = t.surface),
             ) { Text(label, color = ink2, fontSize = 13.sp, maxLines = 1) }
 
             // Hela skärmen är signeringsyta; menyn står i en smal kolumn på sidan.
-            Row(Modifier.fillMaxSize().background(Color(0xFFF7F4EC)).safeDrawingPadding().padding(8.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            Row(Modifier.fillMaxSize().background(t.ground).safeDrawingPadding().padding(8.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 Box(Modifier.weight(1f).fillMaxHeight().background(paper, RoundedCornerShape(14.dp)).border(1.dp, line, RoundedCornerShape(14.dp))) {
                     // Linje och kryss att signera på, som i Sign
                     Column(Modifier.align(Alignment.BottomStart).fillMaxWidth().padding(start = 28.dp, end = 28.dp, bottom = 40.dp)) {
@@ -111,7 +122,7 @@ class SignActivity : ComponentActivity() {
                         listOf(INK_BLUE, INK_BLACK).forEach { c ->
                             Box(
                                 Modifier.size(34.dp).background(Color(c), CircleShape)
-                                    .border(if (ink == c) 3.dp else 1.dp, if (ink == c) gold else Color(0xFFC6CBD8), CircleShape)
+                                    .border(if (ink == c) 3.dp else 1.dp, if (ink == c) gold else line, CircleShape)
                                     .clickable { pad.ink = c; ink = c; repo.save(repo.load().copy(inkColor = c)) }
                             )
                         }
@@ -132,9 +143,10 @@ class SignActivity : ComponentActivity() {
                             }
                         },
                         shape = RoundedCornerShape(24.dp), modifier = Modifier.fillMaxWidth(),
-                        colors = ButtonDefaults.buttonColors(containerColor = gold, contentColor = Color(0xFF1A1408)),
+                        colors = ButtonDefaults.buttonColors(containerColor = gold, contentColor = t.onGold),
                     ) { Text(stringResource(R.string.done), fontWeight = FontWeight.ExtraBold) }
                 }
+            }
             }
         }
         // Fortsätt på den sparade signaturen: dragen kan ångras ett i taget.

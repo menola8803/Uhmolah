@@ -11,6 +11,12 @@ Varje avsnitt visas i appen under Uppdateringar. Skriv bara vad som är nytt ell
 - Kamera väljs under Inställningar › Media: båda samtidigt (standard), bak eller fram
 - Kanalen (telefon, WhatsApp, Zoom, Teams, röst eller video) sparas automatiskt i avtalet.
 - Licensnyckeln visas inte i Inställningar när den är giltig.
+- Inställningar som meny med knappar: varje del öppnas för sig
+- Manual i appen under Inställningar › Manual
+- Tre signaturer att välja mellan; signering i helskärm med menyn på sidan
+- Bankuppgifter med IBAN, BIC/SWIFT, bank, clearing och kontonummer i avtal och faktura
+- Avtalet alltid på engelska (Agreement_UHM-…)
+- Ljust och mörkt tema i alla skärmar, även signering
 - Informationstid (0–60 s, inställbar) innan inspelning och debitering startar; därefter debiteras varje påbörjad minut
 - Taxa väljs efter samtalet: 9 kr/min (standard) eller 200 kr/min (kritiskt läge), exkl. moms
 - Faktura skapas automatiskt för varje ärende, med 25 % moms

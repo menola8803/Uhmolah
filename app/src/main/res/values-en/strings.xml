@@ -257,4 +257,6 @@
     <string name="signature_sign">Sign</string>
     <string name="signature_slot_empty">Empty – tap Sign</string>
     <string name="signature_in_use">IN USE</string>
+    <string name="manual">Manual</string>
+    <string name="manual_sub">How the app works</string>
 </resources>
