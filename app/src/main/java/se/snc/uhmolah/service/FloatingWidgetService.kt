@@ -80,6 +80,7 @@ class FloatingWidgetService : Service() {
 
     /** Visar rätt ikon även när inspelningen startas eller stoppas inifrån appen. */
     private fun refresh(recording: Boolean) {
+        bubble.visibility = if (AppVisibility.inForeground) android.view.View.GONE else android.view.View.VISIBLE
         bubble.recording = recording
         bubble.elapsed = RecordingSession.current.value?.let {
             val sec = java.time.Duration.between(it.start, java.time.LocalDateTime.now()).seconds.coerceAtLeast(0)
@@ -98,4 +99,9 @@ class FloatingWidgetService : Service() {
             context.getSharedPreferences("settings", Context.MODE_PRIVATE)
                 .getString("source", Source.MICROPHONE.name)!!.let { Source.valueOf(it) }
     }
+}
+
+/** Om Uhmolah syns på skärmen. Då döljs den flytande widgeten så att den inte täcker appens knappar. */
+object AppVisibility {
+    @Volatile var inForeground = false
 }

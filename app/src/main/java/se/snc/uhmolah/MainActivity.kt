@@ -49,6 +49,9 @@ class MainActivity : AppCompatActivity() {
     /** Notisen "Stoppad och slutförd" när appen redan är öppen: gå till Granska. */
     private val showFinished = kotlinx.coroutines.flow.MutableStateFlow(0)
 
+    override fun onResume() { super.onResume(); se.snc.uhmolah.service.AppVisibility.inForeground = true }
+    override fun onPause() { se.snc.uhmolah.service.AppVisibility.inForeground = false; super.onPause() }
+
     override fun onNewIntent(intent: android.content.Intent) {
         super.onNewIntent(intent)
         if (intent.action == ACTION_SHOW_FINISHED) showFinished.value++

@@ -2,6 +2,11 @@
 
 Varje avsnitt visas i appen under Uppdateringar. Skriv bara vad som är nytt eller förbättrat för användaren.
 
+## 1.1.2
+
+- Granska: kanalen för en manuell röst- eller videoinspelning sätts automatiskt och visas utan val; för samtal väljer du mellan telefon, WhatsApp, Zoom och Teams
+- Den flytande widgeten döljs medan Uhmolah är öppen, så att den inte täcker knappar
+
 ## 1.1.1
 
 - Dubbelvideo: bakkameran stannar inte längre, så båda kamerorna kommer med i filmen

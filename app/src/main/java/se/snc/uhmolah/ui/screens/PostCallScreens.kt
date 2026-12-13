@@ -74,6 +74,9 @@ private fun saveCase(ctx: android.content.Context, r: CaseRecord, rewrite: Boole
 @Composable
 private fun channelLabel(ch: Channel): String = ch.label(if (AppSettings(LocalContext.current).language == "en") "en" else "sv")
 
+/** Kanaler att välja mellan för samtal. Manuella inspelningar har sin kanal given. */
+private val CALL_CHANNELS = listOf(Channel.PHONE, Channel.WHATSAPP, Channel.ZOOM, Channel.TEAMS)
+
 /** Steg 1: Granska – lyssna eller titta, kontrollera kanalen och välj 9 eller 200 kr. */
 @Composable
 fun ReviewScreen(onNext: () -> Unit, onHome: () -> Unit) {
@@ -99,12 +102,13 @@ fun ReviewScreen(onNext: () -> Unit, onHome: () -> Unit) {
             Text(stringResource(R.string.channel), color = c.ink, fontWeight = FontWeight.Bold, modifier = Modifier.weight(1f))
             Text("✓ " + stringResource(R.string.channel_auto), color = c.ok, fontSize = 12.sp)
         }
-        Channel.entries.filter { it != Channel.MEDIA || r.channel == Channel.MEDIA }.chunked(2).forEach { row ->
+        // Manuell inspelning (röst, video, media): kanalen är given av inspelningen, inga val.
+        // Samtal: välj bland samtalskanalerna (Zoom och Teams kan appen inte känna igen själv).
+        if (channel in CALL_CHANNELS) CALL_CHANNELS.chunked(2).forEach { row ->
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 row.forEach { ch -> Choice(channelLabel(ch), channel == ch, Modifier.weight(1f)) { channel = ch } }
-                if (row.size == 1) Box(Modifier.weight(1f))
             }
-        }
+        } else UhmCard { Text(channelLabel(channel), color = c.ink, fontWeight = FontWeight.Bold) }
         Text(stringResource(R.string.rate), color = c.ink, fontWeight = FontWeight.Bold)
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             Choice(stringResource(R.string.rate_standard), rate == Rate.STANDARD, Modifier.weight(1f)) { rate = Rate.STANDARD }
@@ -287,12 +291,11 @@ fun AdjustScreen(onBack: () -> Unit) {
                 Choice(stringResource(R.string.rate_critical), rate == Rate.CRITICAL, Modifier.weight(1f)) { rate = Rate.CRITICAL }
             }
             Text(stringResource(R.string.channel), fontWeight = FontWeight.ExtraBold, color = c.ink)
-            Channel.entries.chunked(2).forEach { row ->
+            if (channel in CALL_CHANNELS) CALL_CHANNELS.chunked(2).forEach { row ->
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     row.forEach { ch -> Choice(channelLabel(ch), channel == ch, Modifier.weight(1f)) { channel = ch } }
-                    if (row.size == 1) Box(Modifier.weight(1f))
                 }
-            }
+            } else Text(channelLabel(channel), color = c.ink)
         }
         UhmCard {
             Row(Modifier.clickable { showBank = !showBank }, verticalAlignment = Alignment.CenterVertically) {
