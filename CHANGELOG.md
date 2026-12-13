@@ -2,6 +2,12 @@
 
 Varje avsnitt visas i appen under Uppdateringar. Skriv bara vad som är nytt eller förbättrat för användaren.
 
+## 1.1.4
+
+- Arkiv och Inställningar på startsidan har samma knappstil som övriga knappar
+- Texten under timern får plats i cirkeln
+- Långa knapptexter, som Appsamtal · WA, Zoom, Teams, visas på två rader i stället för att klippas
+
 ## 1.1.3
 
 - Avtalet har bara SNC:s underskrift med signatur och sigill; fältet för motpartens underskrift är borttaget

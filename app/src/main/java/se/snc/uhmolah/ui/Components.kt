@@ -99,7 +99,7 @@ fun PlainButton(text: String, modifier: Modifier = Modifier, onClick: () -> Unit
 
 /** Valbar ruta (källa, tema, språk, format). */
 @Composable
-fun Choice(text: String, selected: Boolean, modifier: Modifier = Modifier, onClick: () -> Unit) {
+fun Choice(text: String, selected: Boolean, modifier: Modifier = Modifier, singleLine: Boolean = false, onClick: () -> Unit) {
     val c = LocalUhm.current
     OutlinedButton(
         onClick = onClick, modifier = modifier.heightIn(min = 48.dp),
@@ -112,7 +112,7 @@ fun Choice(text: String, selected: Boolean, modifier: Modifier = Modifier, onCli
     ) {
         // En rad, centrerad (t.ex. filändelserna docx, odt, pdf … får inte brytas mitt i ordet)
         Text(text, fontWeight = if (selected) FontWeight.ExtraBold else FontWeight.Medium, fontSize = 13.sp,
-            maxLines = 1, softWrap = false, textAlign = androidx.compose.ui.text.style.TextAlign.Center)
+            maxLines = if (singleLine) 1 else 2, softWrap = !singleLine, textAlign = androidx.compose.ui.text.style.TextAlign.Center)
     }
 }
 

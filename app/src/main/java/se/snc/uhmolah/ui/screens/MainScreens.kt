@@ -97,8 +97,10 @@ fun HomeScreen(onStarted: () -> Unit, onSettings: () -> Unit, onArchive: () -> U
                 Text("UHMOLAH", color = c.accentInk, fontSize = 11.sp, letterSpacing = 5.sp)
             }
             Spacer(Modifier.weight(1f))
-            TextButton(onClick = onArchive) { Text(stringResource(R.string.archive), color = c.ink) }
-            TextButton(onClick = onSettings) { Text("⚙", fontSize = 22.sp, color = c.ink) }
+            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                Choice(stringResource(R.string.archive), false, onClick = onArchive)
+                Choice(stringResource(R.string.settings), false, onClick = onSettings)
+            }
         }
 
         UhmCard {
@@ -112,7 +114,8 @@ fun HomeScreen(onStarted: () -> Unit, onSettings: () -> Unit, onArchive: () -> U
                 horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.Center,
             ) {
                 Text("00:00", color = c.ink, fontSize = 48.sp, fontWeight = FontWeight.ExtraBold)
-                Text(stringResource(R.string.min1_info_price, settings.infoSeconds), color = c.mute, fontSize = 13.sp)
+                Text(stringResource(R.string.min1_info_price, settings.infoSeconds), color = c.mute, fontSize = 13.sp,
+                    textAlign = TextAlign.Center, modifier = Modifier.padding(horizontal = 28.dp))
             }
         }
 

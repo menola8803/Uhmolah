@@ -508,7 +508,7 @@ fun ShareScreen(onBack: () -> Unit) {
         Label(stringResource(R.string.format))
         ExportFormat.entries.chunked(3).forEach { row ->
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                row.forEach { f -> Choice(".${f.ext}", format == f, Modifier.weight(1f)) { format = f } }
+                row.forEach { f -> Choice(".${f.ext}", format == f, Modifier.weight(1f), singleLine = true) { format = f } }
             }
         }
         GoldButton(stringResource(R.string.share)) {

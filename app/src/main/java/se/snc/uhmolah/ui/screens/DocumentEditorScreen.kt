@@ -187,10 +187,10 @@ fun DocumentEditorScreen(docUri: String, onBack: () -> Unit) {
             Choice(stringResource(R.string.unfinished), !finished, Modifier.weight(1f)) { finished = false }
         }
         Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-            ExportFormat.entries.take(3).forEach { f -> Choice(f.ext, format == f, Modifier.weight(1f)) { format = f } }
+            ExportFormat.entries.take(3).forEach { f -> Choice(f.ext, format == f, Modifier.weight(1f), singleLine = true) { format = f } }
         }
         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            ExportFormat.entries.drop(3).forEach { f -> Choice(f.ext, format == f, Modifier.weight(1f)) { format = f } }
+            ExportFormat.entries.drop(3).forEach { f -> Choice(f.ext, format == f, Modifier.weight(1f), singleLine = true) { format = f } }
         }
         fun export(after: (List<Uri>) -> Unit) {
             val pg = pages ?: return
