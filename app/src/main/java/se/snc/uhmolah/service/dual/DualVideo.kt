@@ -95,6 +95,8 @@ class DualVideoRenderer {
         val texMatrix = FloatArray(16)
         var hasFrame = false
         var frames = 0L
+        /** När kameran senast gav en bild (System.nanoTime), för att märka om bakkameran står still. */
+        var lastFrameNs = 0L
         val outputs = LinkedHashMap<SurfaceOutput, EGLSurface>()
         /** Grader medurs till stående (kamerans sensorvridning). */
         @Volatile var rotation = if (back) 90 else 270
@@ -120,6 +122,26 @@ class DualVideoRenderer {
     private var uOffset = 0
     private var uTex = 0
     private var released = false
+
+    // Sökaren i Uhmolah: samma sammansatta bild som filmen, ritad direkt härifrån (inga byten i CameraX).
+    private var viewfinder: EGLSurface = EGL14.EGL_NO_SURFACE
+    private var vfW = 0
+    private var vfH = 0
+    private var lastVfTs = -1L
+
+    /** Kopplar sökaren (en Surface från en TextureView) eller kopplar bort den (null). */
+    fun setViewfinder(surface: Surface?, width: Int, height: Int) {
+        handler.post {
+            if (viewfinder != EGL14.EGL_NO_SURFACE && display != EGL14.EGL_NO_DISPLAY) {
+                makeCurrent(dummy)
+                EGL14.eglDestroySurface(display, viewfinder)
+            }
+            viewfinder = EGL14.EGL_NO_SURFACE
+            if (surface == null || released || !ensureGl()) return@post
+            val egl = EGL14.eglCreateWindowSurface(display, config, surface, intArrayOf(EGL14.EGL_NONE), 0)
+            if (egl != null && egl != EGL14.EGL_NO_SURFACE) { viewfinder = egl; vfW = width; vfH = height }
+        }
+    }
 
     // Videokodarens yta under inspelning
     private var encoder: EGLSurface = EGL14.EGL_NO_SURFACE
@@ -222,6 +244,7 @@ class DualVideoRenderer {
         st.updateTexImage()
         st.getTransformMatrix(c.texMatrix)
         c.hasFrame = true
+        c.lastFrameNs = System.nanoTime()
         val ts = st.timestamp
         for ((out, egl) in c.outputs) {
             if (!makeCurrent(egl)) continue
@@ -232,43 +255,58 @@ class DualVideoRenderer {
             EGL14.eglSwapBuffers(display, egl)
         }
         if (c.frames++ == 0L) Log.i(TAG, "Dubbelvideo: första bildrutan från ${if (c.back) "bak" else "fram"}kameran")
-        // Bakkameran bestämmer takten i filmen; frontkamerans senaste bild används
-        if (c.back && encoder != EGL14.EGL_NO_SURFACE) drawComposite(ts)
+        // Bakkameran bestämmer takten i filmen; frontkamerans senaste bild används. Står bakkameran still
+        // (mer än 0,3 s utan bild) tar frontkameran över takten, så att filmen och sökaren inte fryser.
+        val backStale = System.nanoTime() - backCam.lastFrameNs > 300_000_000L
+        val drives = c.back || backStale
+        if (drives && (encoder != EGL14.EGL_NO_SURFACE || viewfinder != EGL14.EGL_NO_SURFACE)) drawComposite(ts)
     }
 
-    /** Båda halvorna till videokodaren, i sökarens ordning, med guldlinjen och live-filtret. */
+    /** Båda halvorna till videokodaren och sökaren, i sökarens ordning, med guldlinjen och live-filtret. */
     private fun drawComposite(ts: Long) {
         val offset = clockOffset ?: DualVideoMath.clockOffset(ts, System.nanoTime(), SystemClock.elapsedRealtimeNanos())
             .also { clockOffset = it }
         val mono = ts - offset
-        if (lastEncTs >= 0 && mono - lastEncTs < 28_000_000L) return // högst ca 30 bilder per sekund
-        if (!makeCurrent(encoder)) return
-        val dt = if (lastEncTs >= 0) mono - lastEncTs else 0L
+        val last = maxOf(lastEncTs, lastVfTs)
+        if (last >= 0 && mono - last < 28_000_000L) return // högst ca 30 bilder per sekund
+        val dt = if (last >= 0) mono - last else 0L
         swapPos = DualVideoMath.stepSwap(swapPos, frontOnTop, dt)
         val p = DualVideoMath.ease(swapPos)
-        val half = encH / 2
-        GLES20.glViewport(0, 0, encW, encH)
+        if (encoder != EGL14.EGL_NO_SURFACE && makeCurrent(encoder)) {
+            renderComposite(encW, encH, p)
+            EGLExt.eglPresentationTimeANDROID(display, encoder, mono)
+            EGL14.eglSwapBuffers(display, encoder)
+            lastEncTs = mono
+            if (encFrames++ == 0) {
+                Log.i(TAG, "Dubbelvideo: första bildrutan i filmen ${encW}x$encH (bak ${backCam.bufW}x${backCam.bufH}, fram ${frontCam.bufW}x${frontCam.bufH}, klocka ${if (offset == 0L) "monotonic" else "realtime"})")
+                Log.i(TAG, "Dubbelvideo: kamerans transform i matrisen – bak ${texInfo(backCam)}, fram ${texInfo(frontCam)}")
+            }
+        }
+        if (viewfinder != EGL14.EGL_NO_SURFACE && makeCurrent(viewfinder)) {
+            renderComposite(vfW, vfH, p)
+            EGL14.eglSwapBuffers(display, viewfinder)
+            lastVfTs = mono
+        }
+    }
+
+    /** Ritar filmbilden (två halvor och guldlinjen) i en yta som är [w] × [h]. */
+    private fun renderComposite(w: Int, h: Int, p: Float) {
+        val half = h / 2
+        GLES20.glViewport(0, 0, w, h)
         GLES20.glClearColor(0f, 0f, 0f, 1f)
         GLES20.glClear(GLES20.GL_COLOR_BUFFER_BIT)
         val m = colorMat
         val o = colorOff
         // Avstånd från filmens överkant: bakkameran 0 → half när frontkameran glider upp
-        drawHalf(frontCam, ((1f - p) * half).toInt(), half, m, o)
-        drawHalf(backCam, (p * half).toInt(), half, m, o)
+        drawHalf(frontCam, ((1f - p) * half).toInt(), half, m, o, w, h)
+        drawHalf(backCam, (p * half).toInt(), half, m, o, w, h)
         if (swapPos == 0f || swapPos == 1f) {
             val line = DualVideoMath.dividerPx(half)
             GLES20.glEnable(GLES20.GL_SCISSOR_TEST)
-            GLES20.glScissor(0, encH - half - line / 2, encW, line)
+            GLES20.glScissor(0, h - half - line / 2, w, line)
             GLES20.glClearColor(0xC9 / 255f, 0xA5 / 255f, 0x4A / 255f, 1f)
             GLES20.glClear(GLES20.GL_COLOR_BUFFER_BIT)
             GLES20.glDisable(GLES20.GL_SCISSOR_TEST)
-        }
-        EGLExt.eglPresentationTimeANDROID(display, encoder, mono)
-        EGL14.eglSwapBuffers(display, encoder)
-        lastEncTs = mono
-        if (encFrames++ == 0) {
-            Log.i(TAG, "Dubbelvideo: första bildrutan i filmen ${encW}x$encH (bak ${backCam.bufW}x${backCam.bufH}, fram ${frontCam.bufW}x${frontCam.bufH}, klocka ${if (offset == 0L) "monotonic" else "realtime"})")
-            Log.i(TAG, "Dubbelvideo: kamerans transform i matrisen – bak ${texInfo(backCam)}, fram ${texInfo(frontCam)}")
         }
     }
 
@@ -280,11 +318,11 @@ class DualVideoRenderer {
             "spegla ${if (c.mirror) "ja" else "nej"}) $m"
     }
 
-    private fun drawHalf(c: Cam, topPx: Int, half: Int, color: FloatArray, offset: FloatArray) {
+    private fun drawHalf(c: Cam, topPx: Int, half: Int, color: FloatArray, offset: FloatArray, w: Int, h: Int) {
         if (!c.hasFrame || c.texture == null || c.bufW <= 0) return
-        GLES20.glViewport(0, encH - topPx - half, encW, half)
+        GLES20.glViewport(0, h - topPx - half, w, half)
         // Kamerans vridning till stående och frontkamerans spegling finns oftast redan i texMatrix
-        val a = DualVideoMath.halfMatrixFor(c.texMatrix, c.rotation, c.mirror, c.bufW, c.bufH, encW.toFloat() / half)
+        val a = DualVideoMath.halfMatrixFor(c.texMatrix, c.rotation, c.mirror, c.bufW, c.bufH, w.toFloat() / half)
         Matrix.multiplyMM(halfMatrix, 0, c.texMatrix, 0, a, 0)
         draw(c.tex, halfMatrix, color, offset)
     }
@@ -355,6 +393,8 @@ class DualVideoRenderer {
             if (display != EGL14.EGL_NO_DISPLAY) {
                 if (encoder != EGL14.EGL_NO_SURFACE) EGL14.eglDestroySurface(display, encoder)
                 encoder = EGL14.EGL_NO_SURFACE
+                if (viewfinder != EGL14.EGL_NO_SURFACE) EGL14.eglDestroySurface(display, viewfinder)
+                viewfinder = EGL14.EGL_NO_SURFACE
                 EGL14.eglMakeCurrent(display, EGL14.EGL_NO_SURFACE, EGL14.EGL_NO_SURFACE, EGL14.EGL_NO_CONTEXT)
                 if (dummy != EGL14.EGL_NO_SURFACE) EGL14.eglDestroySurface(display, dummy)
                 if (context != EGL14.EGL_NO_CONTEXT) EGL14.eglDestroyContext(display, context)

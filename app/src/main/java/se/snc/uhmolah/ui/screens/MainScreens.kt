@@ -311,25 +311,39 @@ fun sourceLabel(s: Source) = when (s) {
  */
 @Composable
 fun DualViewfinder(modifier: Modifier = Modifier) {
-    val c = LocalUhm.current
     val ctx = LocalContext.current
     val rec by se.snc.uhmolah.service.LiveCamera.recorder.collectAsState()
-    val back = remember { androidx.camera.view.PreviewView(ctx).apply { scaleType = androidx.camera.view.PreviewView.ScaleType.FILL_CENTER } }
-    val front = remember { androidx.camera.view.PreviewView(ctx).apply { scaleType = androidx.camera.view.PreviewView.ScaleType.FILL_CENTER } }
     var ready by remember { mutableStateOf(false) }
-    // Sökarna kopplas in när kamerorna är bundna, och bort när skärmen stängs (filmen fortsätter).
-    LaunchedEffect(rec) {
-        val r = rec ?: return@LaunchedEffect
-        repeat(30) { if (r.isDual) { r.attachViewfinders(back.surfaceProvider, front.surfaceProvider); ready = true; return@LaunchedEffect }; delay(100) }
+    // En yta som renderaren ritar filmbilden i (samma bild som filmen); inga byten i kamerornas utdata.
+    val surfaceState = remember { mutableStateOf<Triple<android.view.Surface, Int, Int>?>(null) }
+    val view = remember {
+        android.view.TextureView(ctx).apply {
+            surfaceTextureListener = object : android.view.TextureView.SurfaceTextureListener {
+                override fun onSurfaceTextureAvailable(st: android.graphics.SurfaceTexture, w: Int, h: Int) {
+                    surfaceState.value = Triple(android.view.Surface(st), w, h)
+                }
+                override fun onSurfaceTextureSizeChanged(st: android.graphics.SurfaceTexture, w: Int, h: Int) {
+                    surfaceState.value?.let { surfaceState.value = Triple(it.first, w, h) }
+                }
+                override fun onSurfaceTextureDestroyed(st: android.graphics.SurfaceTexture): Boolean {
+                    surfaceState.value?.first?.release(); surfaceState.value = null; return true
+                }
+                override fun onSurfaceTextureUpdated(st: android.graphics.SurfaceTexture) { ready = true }
+            }
+        }
     }
-    DisposableEffect(rec) { onDispose { rec?.attachViewfinders(null, null) } }
-    Column(
+    val surface = surfaceState.value
+    LaunchedEffect(rec, surface) {
+        val r = rec ?: return@LaunchedEffect
+        val s = surface ?: return@LaunchedEffect
+        repeat(50) { if (r.isDual) { r.attachViewfinder(s.first, s.second, s.third); return@LaunchedEffect }; delay(100) }
+    }
+    DisposableEffect(rec) { onDispose { rec?.attachViewfinder(null, 0, 0) } }
+    Box(
         modifier.aspectRatio(3f / 4f, matchHeightConstraintsFirst = true)
             .clip(androidx.compose.foundation.shape.RoundedCornerShape(16.dp)).background(androidx.compose.ui.graphics.Color.Black),
     ) {
-        androidx.compose.ui.viewinterop.AndroidView({ back }, Modifier.fillMaxWidth().weight(1f))
-        Box(Modifier.fillMaxWidth().height(2.dp).background(c.gold))
-        androidx.compose.ui.viewinterop.AndroidView({ front }, Modifier.fillMaxWidth().weight(1f))
+        androidx.compose.ui.viewinterop.AndroidView({ view }, Modifier.fillMaxSize())
     }
     if (!ready && rec != null) Label(stringResource(R.string.viewfinder_starting))
 }

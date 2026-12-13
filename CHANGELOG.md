@@ -2,6 +2,12 @@
 
 Varje avsnitt visas i appen under Uppdateringar. Skriv bara vad som är nytt eller förbättrat för användaren.
 
+## 1.1.1
+
+- Dubbelvideo: bakkameran stannar inte längre, så båda kamerorna kommer med i filmen
+- Sökaren visar exakt samma bild som filmen: bakkameran överst, framkameran under och guldlinjen emellan
+- Står en kamera still fortsätter filmen med den andra i stället för att frysa
+
 ## 1.1.0
 - Ärendemappen heter som serienumret, t.ex. Download/Uhmolah/UHM-2026-000004.
 - Dela hela ärendet: alla filer i mappen till WhatsApp, e-post eller Snabbdelning, eller kopiera mappen till en annan mapp.

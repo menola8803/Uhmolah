@@ -60,11 +60,8 @@ class VideoRecorder(
      * Visar kamerorna live på inspelningsskärmen (som sökarna i CamOne), eller kopplar bort dem (null) när
      * skärmen stängs. Filmen påverkas inte: den ritas av samma OpenGL-tråd oavsett sökare.
      */
-    fun attachViewfinders(back: Preview.SurfaceProvider?, front: Preview.SurfaceProvider?) {
-        ContextCompat.getMainExecutor(context).execute {
-            previewBack?.setSurfaceProvider(back ?: hiddenSurface)
-            previewFront?.setSurfaceProvider(front ?: hiddenSurface)
-        }
+    fun attachViewfinder(surface: Surface?, width: Int, height: Int) {
+        dualRenderer?.setViewfinder(surface, width, height)
     }
     private var dualRecorder: DualRecorder? = null
     private var dualUri: android.net.Uri? = null
@@ -94,10 +91,20 @@ class VideoRecorder(
     }
 
     /** Sökaryta som ingen ser: inspelningen sker från widgeten, men CameraX behöver en yta för förhandsvisningen. */
+    private val sinkThread = android.os.HandlerThread("UhmPreviewSink").apply { start() }
+
+    /**
+     * Ytan som CameraX ritar sökarbilden i. Ingen visar den, men varje bild hämtas och släpps direkt
+     * (ImageReader), så att kön aldrig blir full och kameran aldrig stannar. Sökaren i appen ritas i
+     * stället av renderaren, med samma bild som filmen.
+     */
     private val hiddenSurface = Preview.SurfaceProvider { request ->
-        val st = SurfaceTexture(0).apply { setDefaultBufferSize(request.resolution.width, request.resolution.height) }
-        val surface = Surface(st)
-        request.provideSurface(surface, ContextCompat.getMainExecutor(context)) { surface.release(); st.release() }
+        val reader = android.media.ImageReader.newInstance(
+            request.resolution.width, request.resolution.height, android.graphics.ImageFormat.PRIVATE, 3,
+            android.hardware.HardwareBuffer.USAGE_GPU_SAMPLED_IMAGE,
+        )
+        reader.setOnImageAvailableListener({ r -> r.acquireLatestImage()?.close() }, android.os.Handler(sinkThread.looper))
+        request.provideSurface(reader.surface, ContextCompat.getMainExecutor(context)) { reader.close() }
     }
 
     /**
@@ -194,6 +201,7 @@ class VideoRecorder(
         dualRecorder = null; dualUri = null; previewBack = null; previewFront = null
         dualRenderer?.release(); dualRenderer = null
         ProcessCameraProvider.getInstance(context).get().unbindAll()
+        sinkThread.quitSafely()
         return names.toList()
     }
 }
