@@ -69,7 +69,7 @@ object Manual {
         "Starta och stoppa" to listOf(
             "Välj källa på startsidan och tryck Starta timer, eller dubbeltryck på den flytande widgeten. Ett enkeltryck på widgeten stoppar och slutför.",
             "• Telefonsamtal: vid samtal in eller ut frågar appen Starta timer? Telefonnumret fylls i automatiskt. Lägger motparten på stoppas timern.",
-            "• Appsamtal: WhatsApp känns igen automatiskt. Zoom och Teams spelas in med deras egen inspelning och väljs som kanal efter samtalet.",
+            "• Appsamtal: WhatsApp känns igen automatiskt (notisåtkomst under Behörigheter). Skärmen spelas in med ljud, …-V01_skarm.mp4; Android frågar om godkännande varje gång. Zoom och Teams väljs som kanal efter samtalet.",
             "• Video: vid manuell start används alltid båda kamerorna, och båda syns live på skärmen.",
             "• Skärmbild: kan tas under samtalet och sparas med serienumret.",
         ),
@@ -92,7 +92,7 @@ object Manual {
         ),
         "Mappar och delning" to listOf(
             "Varje ärende sparas i Download/Uhmolah/UHM-ÅÅÅÅ-NNNNNN/ med avtal, faktura, ljud, video och skärmbilder.",
-            "• Filnamn: -R01 röst, -V01_dubbel video med båda kamerorna, -V01_bak / -V01_fram en kamera, -S01 skärmbild, -B01 foto.",
+            "• Filnamn: -R01 röst, -V01_dubbel video med båda kamerorna, -V01_bak / -V01_fram en kamera, -V01_skarm skärminspelning med ljud, -S01 skärmbild, -B01 foto.",
             "• Dela hela ärendet: alla filer på en gång till WhatsApp, e-post (Thunderbird, K-9, Gmail), Snabbdelning eller Filer.",
             "• Kopiera till annan mapp: välj en mapp, t.ex. SD-kort eller Nextcloud.",
         ),
@@ -139,7 +139,7 @@ object Manual {
         "Start and stop" to listOf(
             "Choose a source on the start screen and tap Start timer, or double-tap the floating widget. A single tap on the widget stops and completes.",
             "• Phone calls: on incoming or outgoing calls the app asks Start timer? The phone number is filled in automatically. When the other party hangs up, the timer stops.",
-            "• App calls: WhatsApp is recognised automatically. Zoom and Teams are recorded with their own recording and chosen as channel after the call.",
+            "• App calls: WhatsApp is recognised automatically (notification access under Permissions). The screen is recorded with audio, …-V01_skarm.mp4; Android asks for approval each time. Zoom and Teams are chosen as channel after the call.",
             "• Video: a manual start always uses both cameras, and both are shown live on screen.",
             "• Screenshot: can be taken during the call and is saved with the serial number.",
         ),
@@ -162,7 +162,7 @@ object Manual {
         ),
         "Folders and sharing" to listOf(
             "Every case is saved in Download/Uhmolah/UHM-YYYY-NNNNNN/ with agreement, invoice, audio, video and screenshots.",
-            "• File names: -R01 voice, -V01_dubbel video with both cameras, -V01_bak / -V01_fram one camera, -S01 screenshot, -B01 photo.",
+            "• File names: -R01 voice, -V01_dubbel video with both cameras, -V01_bak / -V01_fram one camera, -V01_skarm screen recording with audio, -S01 screenshot, -B01 photo.",
             "• Share whole case: all files at once to WhatsApp, e-mail (Thunderbird, K-9, Gmail), Quick Share or Files.",
             "• Copy to another folder: pick a folder, for example an SD card or Nextcloud.",
         ),

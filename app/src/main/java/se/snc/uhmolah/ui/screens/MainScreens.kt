@@ -148,13 +148,22 @@ fun RecordingScreen(onFinished: () -> Unit) {
     LaunchedEffect(Unit) { while (true) { delay(1000); now = System.currentTimeMillis() } }
     val r = record
     val seconds = r?.let { (now - it.start.atZone(ZoneId.systemDefault()).toInstant().toEpochMilli()).coerceAtLeast(0) / 1000 } ?: 0L
-    val bill = Billing.calculate(seconds)
+    val info = r?.infoSeconds?.toLong() ?: 0L
+    val inInfo = seconds < info
+    val std = Billing.calculate(seconds, info, se.snc.uhmolah.domain.Rate.STANDARD.pricePerMinute)
+    val crit = Billing.calculate(seconds, info, se.snc.uhmolah.domain.Rate.CRITICAL.pricePerMinute)
 
     Column(
         Modifier.fillMaxSize().background(c.ground).padding(20.dp),
         verticalArrangement = Arrangement.spacedBy(14.dp),
     ) {
-        Text(stringResource(R.string.recording_now), color = c.warn, fontWeight = FontWeight.ExtraBold)
+        // Informationstid: nedräkning tills inspelning och debitering startar.
+        if (inInfo) {
+            UhmCard(highlight = true) {
+                Text(stringResource(R.string.info_period_left, info - seconds), color = c.accentInk, fontWeight = FontWeight.ExtraBold, fontSize = 18.sp)
+                Label(stringResource(R.string.info_period_tell))
+            }
+        } else Text(stringResource(R.string.recording_now), color = c.warn, fontWeight = FontWeight.ExtraBold)
         r?.phoneNumber?.let {
             UhmCard {
                 Text(it, fontFamily = FontFamily.Monospace, color = c.ink, fontSize = 15.sp)
@@ -175,8 +184,8 @@ fun RecordingScreen(onFinished: () -> Unit) {
         )
         if (r?.source != Source.DUAL_VIDEO) SineWaves(Modifier.fillMaxWidth().height(60.dp), c.gold)
         Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-            UhmCard(Modifier.weight(1f)) { Label(stringResource(R.string.to_invoice)); Text(Billing.formatSek(bill.amountSek), color = c.accentInk, fontSize = 22.sp, fontWeight = FontWeight.ExtraBold) }
-            UhmCard(Modifier.weight(1f)) { Label(stringResource(R.string.rate_from_min2)); Text("200 kr/min", color = c.ink, fontSize = 22.sp, fontWeight = FontWeight.ExtraBold) }
+            UhmCard(Modifier.weight(1f)) { Label("9 kr/min"); Text(Billing.formatSek(std.amountSek), color = c.ink, fontSize = 20.sp, fontWeight = FontWeight.ExtraBold) }
+            UhmCard(Modifier.weight(1f)) { Label("200 kr/min"); Text(Billing.formatSek(crit.amountSek), color = c.accentInk, fontSize = 20.sp, fontWeight = FontWeight.ExtraBold) }
         }
         Spacer(Modifier.weight(1f))
         GoldButton(stringResource(R.string.stop_and_finish)) { RecorderService.stop(ctx); onFinished() }

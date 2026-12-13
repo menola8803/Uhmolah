@@ -80,8 +80,13 @@ class RecorderService : LifecycleService() {
             ACTION_SCREENSHOT -> {
                 val data: Intent? = intent.getParcelableExtra(EXTRA_PROJECTION_DATA, Intent::class.java)
                 val code = intent.getIntExtra(EXTRA_PROJECTION_CODE, 0)
-                if (intent.getStringExtra(EXTRA_MODE) == MODE_AUDIO) startMixed(code, data)
-                else if (data != null) takeScreenshot(code, data)
+                when (intent.getStringExtra(EXTRA_MODE)) {
+                    MODE_AUDIO -> startMixed(code, data)
+                    // Skärminspelning nekad: spela in ljud (mikrofon) i stället.
+                    MODE_SCREEN -> if (data != null) startScreen(code, data) else startMixed(code, null)
+                    else -> if (data != null) takeScreenshot(code, data)
+                }
+                return START_NOT_STICKY
             }
         }
         return START_NOT_STICKY
@@ -105,10 +110,11 @@ class RecorderService : LifecycleService() {
         when {
             // Manuell start i appen: alltid båda kamerorna (sökare på inspelningsskärmen). Widgeten följer Inställningar.
             usesCamera -> afterInfo(record) { video = VideoRecorder(this, this, storage, serial, forceDual = manual).also { LiveCamera.recorder.value = it; it.start() } }
-            // Media och appsamtal: mikrofon + internt ljud. Användaren godkänner ljudfångsten först.
+            // Appsamtal (WhatsApp, Zoom, Teams): skärminspelning med ljud. Media: mikrofon + internt ljud.
+            // Användaren godkänner skärm-/ljudfångsten först (Android kräver det varje gång).
             source == Source.MEDIA || source == Source.APP_CALL -> startActivity(
                 Intent(this, CaptureActivity::class.java)
-                    .putExtra(EXTRA_MODE, MODE_AUDIO)
+                    .putExtra(EXTRA_MODE, if (source == Source.APP_CALL) MODE_SCREEN else MODE_AUDIO)
                     .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
             )
             else -> afterInfo(record) { startAudio(record) }
@@ -171,10 +177,48 @@ class RecorderService : LifecycleService() {
         RecordingSession.update { it.copy(files = it.files + name) }
     }
 
+    private var screen: ScreenRecorder? = null
+
+    /** Skärminspelning med ljud för appsamtal: …-V01_skarm.mp4. Startar när informationstiden har gått. */
+    private fun startScreen(resultCode: Int, data: Intent) {
+        val record = RecordingSession.current.value ?: return
+        if (screen != null) return
+        goForeground(fgsTypes or ServiceInfo.FOREGROUND_SERVICE_TYPE_MEDIA_PROJECTION, getString(R.string.notif_recording, record.serial.toString()))
+        val projection = getSystemService(MediaProjectionManager::class.java).getMediaProjection(resultCode, data) ?: return
+        val name = "${record.serial.fileId(FileKind.VIDEO, 1)}_skarm.mp4"
+        val uri = storage.createFile(record.serial, name, "video/mp4")
+        val fd = storage.openForWrite(uri)
+        val metrics = resources.displayMetrics
+        val (maxH, hevc, avc) = when (se.snc.uhmolah.AppSettings(this).videoQuality) {
+            se.snc.uhmolah.VideoQualityChoice.EFFICIENT_1080 -> Triple(1920, 2_500_000, 4_000_000)
+            se.snc.uhmolah.VideoQualityChoice.SAVE_720 -> Triple(1280, 1_200_000, 2_000_000)
+            se.snc.uhmolah.VideoQualityChoice.LOW_480 -> Triple(854, 600_000, 1_000_000)
+            se.snc.uhmolah.VideoQualityChoice.BEST_1080 -> Triple(1920, 8_000_000, 8_000_000)
+        }
+        val voice = checkSelfPermission(CAPTURE_VOICE_OUTPUT) == android.content.pm.PackageManager.PERMISSION_GRANTED
+        val rec = ScreenRecorder(projection, fd.fileDescriptor, voice, maxH, hevc, avc, metrics.widthPixels, metrics.heightPixels, metrics.densityDpi)
+        screen = rec; screenFd = fd; screenUri = uri
+        afterInfo(record) {
+            if (screen === rec) {
+                rec.start()
+                RecordingSession.update { it.copy(files = it.files + name) }
+            }
+        }
+    }
+    private var screenFd: ParcelFileDescriptor? = null
+    private var screenUri: Uri? = null
+
     private fun stopAndFinish() {
         val current = RecordingSession.current.value ?: run { stopSelf(); return }
         handler.removeCallbacksAndMessages(null)
         runCatching { mixed?.stop() }; mixed = null
+        screen?.let { s ->
+            val started = RecordingSession.current.value?.files?.any { it.endsWith("_skarm.mp4") } == true
+            if (started) runCatching { s.stop() }
+            screenFd?.close(); screenFd = null
+            screenUri?.let { if (started) storage.publish(it) }; screenUri = null
+        }
+        screen = null
         runCatching { recorder?.stop() }
         recorder?.release(); recorder = null
         recorderFd?.close(); recorderFd = null
@@ -269,6 +313,7 @@ class RecorderService : LifecycleService() {
         const val EXTRA_MODE = "mode"
         const val EXTRA_MANUAL = "manual"
         const val MODE_AUDIO = "audio"
+        const val MODE_SCREEN = "screen"
         private const val CAPTURE_VOICE_OUTPUT = "android.permission.CAPTURE_VOICE_COMMUNICATION_OUTPUT"
 
         fun startIntent(context: Context, source: Source, phone: String? = null) =

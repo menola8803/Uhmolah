@@ -297,4 +297,6 @@
     <string name="default_invoice_sub">Fakturan som skapas för varje ärende, i samma stil som avtalet.</string>
     <string name="default_invoice_note">Exempel med påhittade uppgifter. Fakturan följer appens språk.</string>
     <string name="open_edit">Öppna och redigera</string>
+    <string name="info_period_left">Informationstid: %1$d s kvar</string>
+    <string name="info_period_tell">Informera motparten att samtalet spelas in. Inspelning och debitering startar sedan. Taxan väljs efter samtalet (exkl. moms).</string>
 </resources>

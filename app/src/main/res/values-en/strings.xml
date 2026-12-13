@@ -296,4 +296,6 @@
     <string name="default_invoice_sub">The invoice created for every case, in the same style as the agreement.</string>
     <string name="default_invoice_note">Example with made-up details. The invoice follows the app language.</string>
     <string name="open_edit">Open and edit</string>
+    <string name="info_period_left">Information period: %1$d s left</string>
+    <string name="info_period_tell">Tell the other party the call is recorded. Recording and billing start after. The rate is chosen after the call (excl. VAT).</string>
 </resources>

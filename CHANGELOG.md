@@ -17,6 +17,11 @@ Varje avsnitt visas i appen under Uppdateringar. Skriv bara vad som är nytt ell
 - Bankuppgifter med IBAN, BIC/SWIFT, bank, clearing och kontonummer i avtal och faktura
 - Avtalet alltid på engelska (Agreement_UHM-…)
 - Ljust och mörkt tema i alla skärmar, även signering
+- Efter samtalet: granska, uppgifter, OK, avtal klart och justera
+- Informationstiden räknas ned; inspelningen startar när den har gått
+- Timern stoppas automatiskt när telefon- eller WhatsApp-samtalet avslutas
+- Skärminspelning med ljud för appsamtal
+- Fakturan på appens språk i avtalets stil; standardavtal och standardfaktura att öppna och redigera
 - Informationstid (0–60 s, inställbar) innan inspelning och debitering startar; därefter debiteras varje påbörjad minut
 - Taxa väljs efter samtalet: 9 kr/min (standard) eller 200 kr/min (kritiskt läge), exkl. moms
 - Faktura skapas automatiskt för varje ärende, med 25 % moms

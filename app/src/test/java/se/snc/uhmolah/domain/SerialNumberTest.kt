@@ -11,7 +11,8 @@ class SerialNumberTest {
     @Test fun format() {
         val s = SerialNumber(2026, 124)
         assertEquals("UHM-2026-000124", s.toString())
-        assertEquals("Case-UHM-2026-000124", s.caseFolderName)
+        assertEquals("UHM-2026-000124", s.caseFolderName)
+        assertEquals("Case-UHM-2026-000124", s.legacyFolderName)
         assertEquals("UHM-2026-000124-B01", s.fileId(FileKind.PHOTO, 1))
         assertEquals("UHM-2026-000124-V02", s.fileId(FileKind.VIDEO, 2))
         assertEquals("UHM-2026-000124-R01", s.fileId(FileKind.VOICE, 1))

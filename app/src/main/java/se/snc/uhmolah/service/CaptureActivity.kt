@@ -23,7 +23,7 @@ class CaptureActivity : Activity() {
         val mode = intent.getStringExtra(RecorderService.EXTRA_MODE)
         val granted = requestCode == REQUEST && resultCode == RESULT_OK && data != null
         // Ljudläge skickas alltid vidare: nekat betyder att bara mikrofonen spelas in.
-        if (granted || mode == RecorderService.MODE_AUDIO) {
+        if (granted || mode == RecorderService.MODE_AUDIO || mode == RecorderService.MODE_SCREEN) {
             startService(
                 Intent(this, RecorderService::class.java)
                     .setAction(RecorderService.ACTION_SCREENSHOT)

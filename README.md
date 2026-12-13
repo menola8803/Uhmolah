@@ -11,7 +11,8 @@ Developed by: Shakoor
 ## Features
 
 - **Timer and serial number:** every case gets a serial number, `UHM-YYYY-NNNNNN`. File names build on it: `-S01` screenshot, `-B01` photo, `-V01` video, `-R01` voice.
-- **Sources:** microphone, media on the phone, phone calls, app calls (WhatsApp, Zoom, Teams) and video with the front and back camera at once.
+- **Sources:** microphone, media on the phone, phone calls, app calls (WhatsApp, Zoom, Teams; recorded as screen recording with audio, `-V01_skarm.mp4`) and video with the front and back camera at once.
+- **Hang up = stop:** when a phone or WhatsApp call ends, the timer stops and the case is completed (WhatsApp needs notification access).
 - **Floating widget:** double-tap starts recording, a single tap stops and completes the documents. The widget can be dragged.
 - **Incoming/outgoing calls:** the app asks "Start timer?". The phone number is filled in automatically, and a screenshot can be taken.
 - **Information period:** the first 0–60 seconds (set in Settings, default 60) are free. During this time you tell the other party that the call is recorded. When the period ends, recording and billing start. When the other party hangs up, the timer stops automatically.
@@ -36,9 +37,10 @@ Every call or recording gets its own serial number, and all files are saved in a
 Download/Uhmolah/UHM-2026-000004/
   Agreement_UHM-2026-000004.docx   agreement (always in English)
   Agreement_UHM-2026-000004.pdf
-  Faktura_UHM-2026-000004.pdf      invoice
+  Faktura_UHM-2026-000004.pdf      invoice in the app language (Invoice_… in English)
   UHM-2026-000004-R01.ogg          voice
   UHM-2026-000004-V01_dubbel.mp4   video, front and back camera in one video
+  UHM-2026-000004-V01_skarm.mp4    screen recording with audio (app calls)
   UHM-2026-000004-S01.png          screenshot
 ```
 
