@@ -16,6 +16,15 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.input.pointer.positionChanged
+import androidx.compose.foundation.gestures.calculatePan
+import androidx.compose.foundation.gestures.calculateZoom
+import androidx.compose.foundation.gestures.awaitFirstDown
+import androidx.compose.foundation.gestures.awaitEachGesture
+import androidx.compose.foundation.gestures.detectTapGestures
+import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.draw.clipToBounds
 import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
@@ -60,7 +69,45 @@ private fun DocPreview(record: CaseRecord, company: Company, invoice: Boolean, m
             }
         }
     }
-    Column(modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+    // Nyp med två fingrar för att zooma (1–5×), dra för att flytta när inzoomat, dubbeltryck växlar 1× / 2,5×.
+    var scale by remember { mutableStateOf(1f) }
+    var offset by remember { mutableStateOf(androidx.compose.ui.geometry.Offset.Zero) }
+    Column(
+        modifier.fillMaxWidth().clipToBounds()
+            .pointerInput(Unit) {
+                detectTapGestures(onDoubleTap = { tap ->
+                    if (scale > 1f) { scale = 1f; offset = androidx.compose.ui.geometry.Offset.Zero }
+                    else {
+                        scale = 2.5f
+                        // Zooma mot platsen man trycker på
+                        val cx = size.width / 2f; val cy = size.height / 2f
+                        val maxX = size.width * (scale - 1) / 2f; val maxY = size.height * (scale - 1) / 2f
+                        offset = androidx.compose.ui.geometry.Offset(
+                            ((cx - tap.x) * (scale - 1)).coerceIn(-maxX, maxX), ((cy - tap.y) * (scale - 1)).coerceIn(-maxY, maxY))
+                    }
+                })
+            }
+            .pointerInput(Unit) {
+                awaitEachGesture {
+                    awaitFirstDown(requireUnconsumed = false)
+                    do {
+                        val event = awaitPointerEvent()
+                        val fingers = event.changes.count { it.pressed }
+                        // Ett finger utan zoom: låt sidan scrolla som vanligt
+                        if (fingers >= 2 || scale > 1f) {
+                            scale = (scale * event.calculateZoom()).coerceIn(1f, 5f)
+                            val pan = event.calculatePan()
+                            val maxX = size.width * (scale - 1) / 2f; val maxY = size.height * (scale - 1) / 2f
+                            offset = if (scale == 1f) androidx.compose.ui.geometry.Offset.Zero else androidx.compose.ui.geometry.Offset(
+                                (offset.x + pan.x).coerceIn(-maxX, maxX), (offset.y + pan.y).coerceIn(-maxY, maxY))
+                            event.changes.forEach { if (it.positionChanged()) it.consume() }
+                        }
+                    } while (event.changes.any { it.pressed })
+                }
+            }
+            .graphicsLayer { scaleX = scale; scaleY = scale; translationX = offset.x; translationY = offset.y },
+        verticalArrangement = Arrangement.spacedBy(10.dp),
+    ) {
         pages.forEach { page ->
             Image(page.asImageBitmap(), contentDescription = null, contentScale = ContentScale.FillWidth,
                 modifier = Modifier.fillMaxWidth().aspectRatio(595f / 842f).border(1.dp, c.line))

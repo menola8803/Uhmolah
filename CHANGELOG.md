@@ -2,6 +2,10 @@
 
 Varje avsnitt visas i appen under Uppdateringar. Skriv bara vad som är nytt eller förbättrat för användaren.
 
+## 1.1.5
+
+- Zoom i avtal och faktura: nyp med två fingrar (upp till 5×), dra för att flytta, dubbeltryck för att zooma in eller ut
+
 ## 1.1.4
 
 - Arkiv och Inställningar på startsidan har samma knappstil som övriga knappar
