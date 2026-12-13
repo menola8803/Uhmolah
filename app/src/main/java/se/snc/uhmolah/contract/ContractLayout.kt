@@ -40,7 +40,7 @@ class ContractLayout(
 
     init { layout() }
 
-    private fun newPage() { pages += mutableListOf(); y = TOP }
+    private fun newPage() { pages.add(mutableListOf()); y = TOP }
     private fun op(block: (Canvas) -> Unit) { pages.last() += block }
     private fun ensure(h: Float) { if (y + h > BOTTOM) newPage() }
 
@@ -50,12 +50,12 @@ class ContractLayout(
         val lines = mutableListOf<MutableList<Pair<String, Boolean>>>(mutableListOf())
         var w = 0f
         for (s in spans) for ((i, part) in s.text.split("\n").withIndex()) {
-            if (i > 0) { lines += mutableListOf(); w = 0f }
+            if (i > 0) { lines.add(mutableListOf()); w = 0f }
             val tokens = Regex("""\S+\s*|\s+""").findAll(part).map { it.value }.toList()
             for (tok in tokens) {
                 val p = if (s.bold) bold else normal
                 val tw = p.measureText(tok)
-                if (w + p.measureText(tok.trimEnd()) > width && lines.last().isNotEmpty()) { lines += mutableListOf(); w = 0f }
+                if (w + p.measureText(tok.trimEnd()) > width && lines.last().isNotEmpty()) { lines.add(mutableListOf()); w = 0f }
                 val t = if (lines.last().isEmpty()) tok.trimStart() else tok
                 lines.last() += t to s.bold; w += if (t === tok) tw else p.measureText(t)
             }

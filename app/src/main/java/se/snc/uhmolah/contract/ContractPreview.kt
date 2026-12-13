@@ -31,18 +31,27 @@ import se.snc.uhmolah.ui.theme.LocalUhm
  * Sidorna läggs under varandra så att man scrollar genom hela avtalet i den omgivande vyn.
  */
 @Composable
-fun ContractPreview(record: CaseRecord, company: Company, modifier: Modifier = Modifier) {
+fun ContractPreview(record: CaseRecord, company: Company, modifier: Modifier = Modifier) = DocPreview(record, company, invoice = false, modifier)
+
+/** Fakturan som sidor (appens språk), med sigillet. */
+@Composable
+fun InvoicePreview(record: CaseRecord, company: Company, modifier: Modifier = Modifier) = DocPreview(record, company, invoice = true, modifier)
+
+@Composable
+private fun DocPreview(record: CaseRecord, company: Company, invoice: Boolean, modifier: Modifier = Modifier) {
     val ctx = LocalContext.current
     val c = LocalUhm.current
     var pages by remember { mutableStateOf<List<Bitmap>>(emptyList()) }
-    LaunchedEffect(record, company) {
+    LaunchedEffect(record, company, invoice) {
         pages = withContext(Dispatchers.Default) {
             val repo = SignatureSealRepository(ctx)
             val settings = repo.load()
             fun bmp(i: DocxWriter.Image?) = i?.let { BitmapFactory.decodeByteArray(it.png, 0, it.png.size) }
             val media = runCatching { CaseStorage(ctx).mediaInfo(record.serial) }.getOrDefault(emptyList())
-            val doc = ContractText.build(record, company, ContractText.LANGUAGE, media)
-            val layout = ContractLayout(doc, bmp(repo.signatureImage()), bmp(repo.sealImage(settings)), settings.sealOverSignature)
+            val lang = if (se.snc.uhmolah.AppSettings(ctx).language == "en") "en" else "sv"
+            val doc = if (invoice) InvoiceWriter.build(record, company, lang) else ContractText.build(record, company, ContractText.LANGUAGE, media)
+            val layout = if (invoice) ContractLayout(doc, null, null) else
+                ContractLayout(doc, bmp(repo.signatureImage()), bmp(repo.sealImage(settings)), settings.sealOverSignature)
             val scale = 2f
             (0 until layout.pageCount).map { i ->
                 Bitmap.createBitmap((595 * scale).toInt(), (842 * scale).toInt(), Bitmap.Config.ARGB_8888).also { b ->

@@ -47,7 +47,11 @@ class CallStateReceiver : BroadcastReceiver() {
                         .setAutoCancel(true).build(),
                 )
             }
-            TelephonyManager.EXTRA_STATE_IDLE -> nm.cancel(Notifications.ID_CALL)
+            TelephonyManager.EXTRA_STATE_IDLE -> {
+                nm.cancel(Notifications.ID_CALL)
+                // Samtalet är slut (motparten eller du lade på): stoppa och slutför ärendet.
+                if (RecordingSession.current.value?.source == Source.PHONE_CALL) RecorderService.stop(context)
+            }
         }
     }
 }

@@ -74,9 +74,10 @@ class MainActivity : AppCompatActivity() {
                                 onSeal = { nav.navigate("signature") },
                             )
                         }
-                        composable("archive") { ArchiveScreen(onBack = { nav.popBackStack() }, onOpen = { nav.navigate("finished") }) }
+                        composable("archive") { ArchiveScreen(onBack = { nav.popBackStack() }, onOpen = { nav.navigate("agreement") }) }
                         composable("permissions") { PermissionsScreen { nav.popBackStack() } }
-                        composable("defaultContract") { DefaultContractScreen { nav.popBackStack() } }
+                        composable("defaultContract") { DefaultContractScreen(invoice = false, onBack = { nav.popBackStack() }, onEdit = { u -> nav.navigate("editor/" + Uri.encode(u)) }) }
+                        composable("defaultInvoice") { DefaultContractScreen(invoice = true, onBack = { nav.popBackStack() }, onEdit = { u -> nav.navigate("editor/" + Uri.encode(u)) }) }
                         composable("editor/{doc}") { entry ->
                             val doc = Uri.decode(entry.arguments?.getString("doc").orEmpty())
                             DocumentEditorScreen(doc) { nav.popBackStack() }
@@ -89,14 +90,28 @@ class MainActivity : AppCompatActivity() {
                             )
                         }
                         composable("recording") { RecordingScreen { nav.navigate("finished") { popUpTo("home") } } }
+                        // Efter samtalet: Granska → Uppgifter → OK → Avtal klart → Justera
                         composable("finished") {
-                            FinishedScreen(
-                                onOpenContract = { nav.navigate("contract") },
-                                onShare = { nav.navigate("share") },
-                                onHome = { if (!nav.popBackStack()) nav.navigate("home") },
-                                onViewInApp = { u -> nav.navigate("editor/" + Uri.encode(u)) },
+                            se.snc.uhmolah.ui.screens.ReviewScreen(
+                                onNext = { nav.navigate("details") },
+                                onHome = { if (!nav.popBackStack("home", false)) nav.navigate("home") },
                             )
                         }
+                        composable("details") {
+                            se.snc.uhmolah.ui.screens.DetailsScreen(
+                                onBack = { nav.popBackStack() },
+                                onDone = { nav.navigate("agreement") { popUpTo("home") } },
+                            )
+                        }
+                        composable("agreement") {
+                            se.snc.uhmolah.ui.screens.AgreementReadyScreen(
+                                onAdjust = { nav.navigate("adjust") },
+                                onShare = { nav.navigate("share") },
+                                onHome = { if (!nav.popBackStack()) nav.navigate("home") },
+                                onPlace = { u -> nav.navigate("editor/" + Uri.encode(u)) },
+                            )
+                        }
+                        composable("adjust") { se.snc.uhmolah.ui.screens.AdjustScreen { nav.popBackStack() } }
                         composable("contract") { ContractScreen(onBack = { nav.popBackStack() }, onShare = { nav.navigate("share") }) }
                         composable("share") { ShareScreen { nav.popBackStack() } }
                         composable("settings") {
@@ -116,6 +131,7 @@ class MainActivity : AppCompatActivity() {
                             TemplatesScreen(
                                 onBack = { nav.popBackStack() },
                                 onDefault = { nav.navigate("defaultContract") },
+                                onDefaultInvoice = { nav.navigate("defaultInvoice") },
                                 onOpenDoc = { d -> nav.navigate("editor/" + Uri.encode(d)) },
                             )
                         }

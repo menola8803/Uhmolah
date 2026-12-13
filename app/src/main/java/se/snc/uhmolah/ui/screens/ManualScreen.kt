@@ -88,7 +88,7 @@ object Manual {
         "Avtal och faktura" to listOf(
             "Avtalet är alltid på engelska, i samma tema och struktur som SNC:s Interaction and Advisory Fee Agreement.",
             "• Innehåll: parter, avgifter, informationstid, betalningsuppgifter (punkt 7.4), registrerad interaktion med kanal, tider, plats, belopp och använda filer med storlek, samt underskrifter.",
-            "• Filer: Agreement_UHM-…docx och .pdf samt Faktura_UHM-…pdf i ärendets mapp.",
+            "• Filer: Agreement_UHM-…docx och .pdf (engelska) samt fakturan på appens språk, Faktura_UHM-…pdf eller Invoice_UHM-…pdf, i ärendets mapp.",
         ),
         "Mappar och delning" to listOf(
             "Varje ärende sparas i Download/Uhmolah/UHM-ÅÅÅÅ-NNNNNN/ med avtal, faktura, ljud, video och skärmbilder.",
@@ -115,7 +115,7 @@ object Manual {
         "Företag och bankuppgifter" to listOf(
             "• Företagsuppgifter: CEO och organisationsnummer skrivs in i avtalet och fakturan.",
             "• Bankuppgifter: kontohavare, bank, clearing och kontonummer, IBAN (kontrolleras direkt), BIC/SWIFT och bankgiro.",
-            "Spara och uppdatera dokument sparar uppgifterna och skriver om avtal och faktura. Ändras de via Justera i ett avtal sparas de även här.",
+            "Spara sparar uppgifterna; de läggs in i nya avtal och fakturor. Ändras de via Justera i ett avtal sparas de även här och det avtalet uppdateras.",
         ),
         "Samtalsinspelning (rootad telefon)" to listOf(
             "Utan systembehörighet får vanliga appar inte spela in samtalsljud. Med modulen Uhmolah (system app) i KernelSU-Next eller Magisk spelas båda parter in digitalt.",
@@ -158,7 +158,7 @@ object Manual {
         "Agreement and invoice" to listOf(
             "The agreement is always in English, with the same theme and structure as SNC's Interaction and Advisory Fee Agreement.",
             "• Contents: parties, fees, information period, payment details (section 7.4), recorded interaction with channel, times, place, amount and files used with sizes, and signatures.",
-            "• Files: Agreement_UHM-…docx and .pdf and Faktura_UHM-…pdf in the case folder.",
+            "• Files: Agreement_UHM-…docx and .pdf (English) and the invoice in the app language, Faktura_UHM-…pdf or Invoice_UHM-…pdf, in the case folder.",
         ),
         "Folders and sharing" to listOf(
             "Every case is saved in Download/Uhmolah/UHM-YYYY-NNNNNN/ with agreement, invoice, audio, video and screenshots.",
@@ -185,7 +185,7 @@ object Manual {
         "Company and bank details" to listOf(
             "• Company details: CEO and company registration number are written into the agreement and invoice.",
             "• Bank details: account holder, bank, clearing and account number, IBAN (checked as you type), BIC/SWIFT and bankgiro.",
-            "Save and update documents stores the details and rewrites agreement and invoice. Changes made via Adjust in an agreement are saved here too.",
+            "Save stores the details; they go into new agreements and invoices. Changes made via Adjust in an agreement are saved here too, and that agreement is updated.",
         ),
         "Call recording (rooted phone)" to listOf(
             "Without system permission, normal apps may not record call audio. With the Uhmolah (system app) module in KernelSU-Next or Magisk, both parties are recorded digitally.",

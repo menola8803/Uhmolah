@@ -142,6 +142,9 @@ object ContractText {
     }
 
     /** Betalningsuppgifter: kontohavare, bank, IBAN, BIC/SWIFT, bankgiro och referens. */
+    /** Betalningsuppgifterna som tabell, även för fakturan. */
+    fun paymentBlock(r: CaseRecord, co: Company, en: Boolean) = paymentTable(r, co, en)
+
     private fun paymentTable(r: CaseRecord, co: Company, en: Boolean) = Block.Table(
         if (en) listOf("Payment details", "") else listOf("Betalningsuppgifter", ""),
         listOfNotNull(

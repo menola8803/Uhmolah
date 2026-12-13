@@ -47,6 +47,21 @@ class RecorderService : LifecycleService() {
     private var mixed: MixedAudioRecorder? = null
     private var fgsTypes = 0
 
+    /** Informationstiden: inspelningen startar först när den har gått (Inställningar › Debitering, 0–60 s). */
+    private val handler = android.os.Handler(android.os.Looper.getMainLooper())
+
+    /** Kör [action] när informationstiden för [record] har gått (direkt om den redan har gått). */
+    private fun afterInfo(record: CaseRecord, action: () -> Unit) {
+        val startsAt = record.start.plusSeconds(record.infoSeconds.toLong())
+        val ms = java.time.Duration.between(LocalDateTime.now(), startsAt).toMillis()
+        if (ms <= 0) action() else handler.postDelayed({
+            if (RecordingSession.current.value?.serial == record.serial) {
+                action()
+                goForeground(fgsTypes, getString(R.string.notif_recording, record.serial.toString()))
+            }
+        }, ms)
+    }
+
     override fun onCreate() {
         super.onCreate()
         storage = CaseStorage(this)
@@ -75,7 +90,8 @@ class RecorderService : LifecycleService() {
     private fun start(source: Source, phone: String?, manual: Boolean = false) {
         if (RecordingSession.isRecording) return
         val serial = SerialStore(this).takeNext()
-        val record = CaseRecord(serial = serial, source = source, start = LocalDateTime.now(), phoneNumber = phone)
+        val record = CaseRecord(serial = serial, source = source, start = LocalDateTime.now(), phoneNumber = phone,
+            infoSeconds = se.snc.uhmolah.AppSettings(this).infoSeconds)
         RecordingSession.start(record)
         Place.lookup(this) { place -> RecordingSession.update { it.copy(place = place) } }
 
@@ -83,19 +99,19 @@ class RecorderService : LifecycleService() {
         goForeground(
             ServiceInfo.FOREGROUND_SERVICE_TYPE_MICROPHONE or
                 (if (usesCamera) ServiceInfo.FOREGROUND_SERVICE_TYPE_CAMERA else 0),
-            getString(R.string.notif_recording, serial.toString()),
+            if (record.infoSeconds > 0) getString(R.string.notif_info_period, record.infoSeconds) else getString(R.string.notif_recording, serial.toString()),
         )
 
         when {
             // Manuell start i appen: alltid båda kamerorna (sökare på inspelningsskärmen). Widgeten följer Inställningar.
-            usesCamera -> video = VideoRecorder(this, this, storage, serial, forceDual = manual).also { LiveCamera.recorder.value = it; it.start() }
+            usesCamera -> afterInfo(record) { video = VideoRecorder(this, this, storage, serial, forceDual = manual).also { LiveCamera.recorder.value = it; it.start() } }
             // Media och appsamtal: mikrofon + internt ljud. Användaren godkänner ljudfångsten först.
             source == Source.MEDIA || source == Source.APP_CALL -> startActivity(
                 Intent(this, CaptureActivity::class.java)
                     .putExtra(EXTRA_MODE, MODE_AUDIO)
                     .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
             )
-            else -> startAudio(record)
+            else -> afterInfo(record) { startAudio(record) }
         }
     }
 
@@ -147,14 +163,18 @@ class RecorderService : LifecycleService() {
         val uri = storage.createFile(record.serial, name, fmt.mime)
         val fd = storage.openForWrite(uri)
         val voice = checkSelfPermission(CAPTURE_VOICE_OUTPUT) == android.content.pm.PackageManager.PERMISSION_GRANTED
-        mixed = MixedAudioRecorder(projection, fd.fileDescriptor, voice, ogg = fmt == se.snc.uhmolah.AudioFormatChoice.OGG_OPUS).also { it.start() }
+        val mix = MixedAudioRecorder(projection, fd.fileDescriptor, voice, ogg = fmt == se.snc.uhmolah.AudioFormatChoice.OGG_OPUS)
+        mixed = mix
+        // Godkännandet sker direkt; själva inspelningen startar när informationstiden har gått.
+        afterInfo(record) { if (mixed === mix) mix.start() }
         recorderFd = fd; recorderUri = uri
         RecordingSession.update { it.copy(files = it.files + name) }
     }
 
     private fun stopAndFinish() {
         val current = RecordingSession.current.value ?: run { stopSelf(); return }
-        mixed?.stop(); mixed = null
+        handler.removeCallbacksAndMessages(null)
+        runCatching { mixed?.stop() }; mixed = null
         runCatching { recorder?.stop() }
         recorder?.release(); recorder = null
         recorderFd?.close(); recorderFd = null

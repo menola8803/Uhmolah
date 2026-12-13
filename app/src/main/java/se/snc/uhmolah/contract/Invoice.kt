@@ -1,113 +1,110 @@
 package se.snc.uhmolah.contract
 
 import android.content.Context
-import android.graphics.Color
-import android.graphics.Paint
+import android.graphics.BitmapFactory
 import android.graphics.pdf.PdfDocument
 import android.net.Uri
 import se.snc.uhmolah.domain.Billing
 import se.snc.uhmolah.domain.CaseRecord
 import se.snc.uhmolah.storage.CaseStorage
-import java.time.LocalDate
 import java.time.format.DateTimeFormatter
 
 /**
- * Faktura för ärendet: Faktura_<serienummer>.pdf i ärendemappen.
- * 200 kr per påbörjad minut exklusive moms; 25 % moms läggs på.
+ * Faktura för ärendet, på appens språk (svenska: Faktura_<serienummer>.pdf, engelska: Invoice_<serienummer>.pdf),
+ * i samma stil som avtalet (sidhuvud, marinblå rubriker, tabeller, sidfot). Ritas med [ContractLayout].
+ * Taxa 9 eller 200 kr per påbörjad minut efter informationstiden, exklusive moms; 25 % moms läggs på.
  */
 class InvoiceWriter(private val context: Context) {
 
-    fun fileName(record: CaseRecord) = "Faktura_${record.serial}.pdf"
+    private val lang get() = se.snc.uhmolah.AppSettings(context).language.let { if (it == "en") "en" else "sv" }
 
-    fun write(record: CaseRecord, company: Company = se.snc.uhmolah.AppSettings(context).company()): Uri {
+    fun fileName(record: CaseRecord) = fileName(context, record)
+
+    /** [demo] = standardfakturan i Download/Demo (Demo-Faktura_… / Demo-Invoice_…). */
+    fun write(record: CaseRecord, company: Company = se.snc.uhmolah.AppSettings(context).company(), demo: Boolean = false): Uri {
         val storage = CaseStorage(context)
-        val uri = storage.createFile(record.serial, fileName(record), "application/pdf")
+        val uri = if (demo) storage.createDemoFile("Demo-" + fileName(record), "application/pdf")
+            else storage.createFile(record.serial, fileName(record), "application/pdf")
+        val repo = SignatureSealRepository(context)
+        val seal = repo.sealImage(repo.load())?.let { BitmapFactory.decodeByteArray(it.png, 0, it.png.size) }
+        val layout = ContractLayout(build(record, company, lang), signature = null, seal = null)
         storage.write(uri) { out ->
             val doc = PdfDocument()
-            val page = doc.startPage(PdfDocument.PageInfo.Builder(595, 842, 1).create())
-            draw(page.canvas, record, company)
-            doc.finishPage(page); doc.writeTo(out); doc.close()
+            for (i in 0 until layout.pageCount) {
+                val page = doc.startPage(PdfDocument.PageInfo.Builder(595, 842, i + 1).create())
+                layout.draw(page.canvas, i)
+                // Sigillet nere till höger på sista sidan
+                if (seal != null && i == layout.pageCount - 1) {
+                    page.canvas.drawBitmap(seal, null, android.graphics.RectF(445f, 690f, 535f, 780f), android.graphics.Paint(android.graphics.Paint.FILTER_BITMAP_FLAG))
+                }
+                doc.finishPage(page)
+            }
+            doc.writeTo(out); doc.close()
         }
         return uri
     }
 
-    private fun draw(c: android.graphics.Canvas, r: CaseRecord, co: Company) {
-        val ink = Color.rgb(0x1B, 0x22, 0x30); val mute = Color.rgb(0x5C, 0x6B, 0x69); val gold = Color.rgb(0x85, 0x59, 0x0C)
-        fun p(size: Float, color: Int = ink, bold: Boolean = false, align: Paint.Align = Paint.Align.LEFT) =
-            Paint(Paint.ANTI_ALIAS_FLAG).apply { textSize = size; this.color = color; isFakeBoldText = bold; textAlign = align }
-        val b = r.billing
-        val date = (r.stop ?: r.start).toLocalDate()
-        val due = date.plusDays(co.paymentDays.toLong())
-        val d = DateTimeFormatter.ISO_LOCAL_DATE
-        fun or(v: String?, ph: String) = v?.takeIf { it.isNotBlank() } ?: ph
+    companion object {
+        fun fileName(context: Context, record: CaseRecord): String =
+            if (se.snc.uhmolah.AppSettings(context).language == "en") "Invoice_${record.serial}.pdf" else "Faktura_${record.serial}.pdf"
 
-        // Rubrik och säljare
-        c.drawText("FAKTURA", 40f, 70f, p(26f, ink, true))
-        c.drawText(co.name.uppercase(), 555f, 52f, p(9f, gold, true, Paint.Align.RIGHT))
-        c.drawText("Org.nr ${co.orgNumber}", 555f, 66f, p(9f, mute, align = Paint.Align.RIGHT))
-        c.drawText("Momsreg.nr ${co.vatNumber}", 555f, 78f, p(9f, mute, align = Paint.Align.RIGHT))
+        private fun or(v: String?, ph: String) = v?.takeIf { it.isNotBlank() } ?: ph
 
-        // Fakturauppgifter
-        var y = 120f
-        listOf(
-            "Fakturanummer" to r.serial.toString(),
-            "Fakturadatum" to date.format(d),
-            "Förfallodatum" to due.format(d),
-            "Betalningsvillkor" to "${co.paymentDays} dagar netto",
-            "Avtal" to "Avtal om arvode – ${r.serial}",
-        ).forEach { (k, v) ->
-            c.drawText(k, 40f, y, p(9.5f, mute)); c.drawText(v, 150f, y, p(9.5f)); y += 15f
+        /** Fakturans innehåll som block (samma byggstenar som avtalet). */
+        fun build(r: CaseRecord, co: Company, lang: String): ContractText.Doc {
+            val en = lang == "en"
+            val b = r.billing
+            val d = DateTimeFormatter.ISO_LOCAL_DATE
+            val date = (r.stop ?: r.start).toLocalDate()
+            val due = date.plusDays(co.paymentDays.toLong())
+            fun sek(v: Long) = if (en) "SEK " + Billing.formatSek(v).removeSuffix(" kr") else Billing.formatSek(v)
+            val rateName = ContractText.rateName(r.rate, en)
+            val channel = r.channel.label(lang)
+            val buyer = listOf(r.counterpartName, r.organisation).filter { it.isNotBlank() }.joinToString(", ")
+            val blocks = listOf(
+                Block.Title(co.name.uppercase(), if (en) "Invoice" else "Faktura",
+                    if (en) "Interaction and advice – ${r.serial}" else "Interaktion och rådgivning – ${r.serial}"),
+                Block.Table(listOf(if (en) "Invoice details" else "Fakturauppgifter", ""), listOf(
+                    listOf(if (en) "Invoice number" else "Fakturanummer", r.serial.toString()),
+                    listOf(if (en) "Invoice date" else "Fakturadatum", date.format(d)),
+                    listOf(if (en) "Due date" else "Förfallodatum", due.format(d)),
+                    listOf(if (en) "Payment terms" else "Betalningsvillkor", if (en) "${co.paymentDays} days net" else "${co.paymentDays} dagar netto"),
+                    listOf(if (en) "Agreement" else "Avtal", ContractText.fileBase(r)),
+                ), listOf(0.34f, 0.66f)),
+                Block.Heading("1.", if (en) "SELLER AND BUYER" else "SÄLJARE OCH KÖPARE"),
+                Block.Table(listOf(if (en) "Party" else "Part", if (en) "Details" else "Uppgifter"), listOf(
+                    listOf(if (en) "Seller" else "Säljare", "${co.name}\n" + (if (en) "Company reg. no. " else "Org.nr ") + co.orgNumber +
+                        "\n" + (if (en) "VAT no. " else "Momsreg.nr ") + co.vatNumber + "\nwww.${co.website}"),
+                    listOf(if (en) "Buyer" else "Köpare", or(buyer, "______________________") +
+                        "\n" + (if (en) "ID no.: " else "Person-/org.nr: ") + or(r.orgNumber, "________________") +
+                        "\n" + (if (en) "Telephone: " else "Telefon: ") + or(r.phoneNumber, "–")),
+                ), listOf(0.29f, 0.71f)),
+                Block.Heading("2.", if (en) "SPECIFICATION" else "SPECIFIKATION"),
+                Block.Table(listOf(if (en) "Item" else "Uppgift", if (en) "Details" else "Detaljer"), listOf(
+                    listOf(if (en) "Date" else "Datum", date.format(d)),
+                    listOf(if (en) "Channel" else "Kanal", channel),
+                    listOf(if (en) "Type of interaction" else "Typ av interaktion", rateName),
+                    listOf("Start / " + (if (en) "stop" else "stopp"), r.start.toLocalTime().withNano(0).toString() + " – " + (r.stop?.toLocalTime()?.withNano(0)?.toString() ?: "–")),
+                    listOf(if (en) "Total time" else "Total tid", Billing.formatDuration(b.totalSeconds)),
+                    listOf(if (en) "Information period" else "Informationstid", "${b.infoSeconds} s " + if (en) "(free of charge)" else "(ingen avgift)"),
+                    listOf(if (en) "Time charged" else "Debiterad tid", "${b.startedMinutes} × ${sek(b.pricePerMinute)}"),
+                ), listOf(0.34f, 0.66f)),
+                Block.Table(listOf(if (en) "Amount" else "Belopp", ""), listOf(
+                    listOf(if (en) "Amount excl. VAT" else "Summa exkl. moms", sek(b.amountSek)),
+                    listOf((if (en) "VAT " else "Moms ") + "${Billing.VAT_PERCENT} %", sek(b.vatSek)),
+                    listOf(if (en) "Total to pay" else "Att betala", sek(b.totalInclVatSek)),
+                ), listOf(0.34f, 0.66f)),
+                Block.Heading("3.", if (en) "PAYMENT" else "BETALNING"),
+                Block.Para(listOf(Span(if (en) "Please pay by the due date and state the invoice number ${r.serial} as reference."
+                    else "Betala senast på förfallodagen och ange fakturanumret ${r.serial} som referens."))),
+                ContractText.paymentBlock(r, co, en),
+            )
+            return ContractText.Doc(
+                blocks,
+                (if (en) "Org. no. " else "Org.nr ") + co.orgNumber + "  |  " + co.website,
+                co.name + " – " + (if (en) "Invoice " else "Faktura ") + r.serial,
+                if (en) "Page" else "Sida", if (en) "of" else "av",
+            )
         }
-
-        // Köpare
-        var by = 120f
-        c.drawText("KÖPARE", 340f, by, p(9f, gold, true)); by += 15f
-        listOf(
-            or(r.counterpartName, "[NAMN]"), or(r.organisation, "[FÖRETAG/INSTITUTION]"),
-            "Org.nr ${or(r.orgNumber, "[ORG.NR]")}", "Tel ${or(r.phoneNumber, "[TELEFON]")}",
-        ).forEach { c.drawText(it, 340f, by, p(9.5f)); by += 14f }
-
-        // Specifikation
-        y = maxOf(y, by) + 30f
-        val line = Paint().apply { color = ink; strokeWidth = 1f }
-        c.drawText("Beskrivning", 40f, y, p(9.5f, ink, true))
-        c.drawText("Antal", 360f, y, p(9.5f, ink, true, Paint.Align.RIGHT))
-        c.drawText("Á-pris", 450f, y, p(9.5f, ink, true, Paint.Align.RIGHT))
-        c.drawText("Belopp", 555f, y, p(9.5f, ink, true, Paint.Align.RIGHT))
-        y += 6f; c.drawLine(40f, y, 555f, y, line); y += 16f
-        val stopTime = r.stop?.toLocalTime()?.withNano(0) ?: "–"
-        c.drawText("Konsulttid enligt avtal ${r.serial}", 40f, y, p(9.5f))
-        c.drawText("${b.startedMinutes} min", 360f, y, p(9.5f, align = Paint.Align.RIGHT))
-        c.drawText(Billing.formatSek(b.pricePerMinute), 450f, y, p(9.5f, align = Paint.Align.RIGHT))
-        c.drawText(Billing.formatSek(b.amountSek), 555f, y, p(9.5f, align = Paint.Align.RIGHT))
-        y += 13f
-        c.drawText("${r.start.toLocalDate()} kl. ${r.start.toLocalTime().withNano(0)}–$stopTime · ${Billing.formatDuration(b.totalSeconds)}, varje påbörjad minut debiteras", 40f, y, p(8.5f, mute))
-        y += 10f; c.drawLine(40f, y, 555f, y, line); y += 22f
-
-        // Summering
-        fun total(k: String, v: String, bold: Boolean = false) {
-            c.drawText(k, 450f, y, p(if (bold) 11f else 9.5f, ink, bold, Paint.Align.RIGHT))
-            c.drawText(v, 555f, y, p(if (bold) 11f else 9.5f, ink, bold, Paint.Align.RIGHT)); y += if (bold) 20f else 15f
-        }
-        total("Summa exkl. moms", Billing.formatSek(b.amountSek))
-        total("Moms ${Billing.VAT_PERCENT} %", Billing.formatSek(b.vatSek))
-        y += 4f; c.drawLine(330f, y - 10f, 555f, y - 10f, line)
-        total("Att betala", Billing.formatSek(b.totalInclVatSek), bold = true)
-
-        // Betalning
-        y += 24f
-        c.drawText("BETALNING", 40f, y, p(9f, gold, true)); y += 15f
-        c.drawText("Kontohavare: ${co.bank.accountHolder.ifBlank { co.name }}", 40f, y, p(9.5f)); y += 14f
-        c.drawText("Bankgiro: ${co.bankgiro}", 40f, y, p(9.5f)); y += 14f
-        if (co.bankName.isNotBlank()) { c.drawText("Bank: ${co.bankName}", 40f, y, p(9.5f)); y += 14f }
-        if (co.bank.clearing.isNotBlank() || co.bank.accountNumber.isNotBlank()) {
-            c.drawText("Clearing / konto: ${listOf(co.bank.clearing, co.bank.accountNumber).filter { it.isNotBlank() }.joinToString(" / ")}", 40f, y, p(9.5f)); y += 14f
-        }
-        c.drawText("IBAN: ${co.ibanFormatted.ifBlank { "[IBAN]" }}", 40f, y, p(9.5f)); y += 14f
-        c.drawText("BIC/SWIFT: ${co.bic.ifBlank { "[BIC]" }}", 40f, y, p(9.5f)); y += 14f
-        c.drawText("Ange fakturanummer ${r.serial} som referens.", 40f, y, p(9.5f)); y += 14f
-        c.drawText("Förfaller ${due.format(d)}.", 40f, y, p(9.5f))
-
-        c.drawText("${co.name} · Org.nr ${co.orgNumber} · ${LocalDate.now().year}", 297f, 815f, p(8f, mute, align = Paint.Align.CENTER))
     }
 }

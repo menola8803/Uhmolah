@@ -2,6 +2,7 @@ package se.snc.uhmolah.ui.screens
 
 import android.graphics.Bitmap
 import android.net.Uri
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.clickable
 import se.snc.uhmolah.contract.CaseSharer
 import androidx.activity.compose.rememberLauncherForActivityResult
@@ -223,7 +224,7 @@ fun SettingsScreen(
                     OutlinedTextField(bank.bankgiro, { bank = bank.copy(bankgiro = it); bankMsg = "" }, label = { Text(stringResource(R.string.bankgiro)) }, singleLine = true, modifier = Modifier.fillMaxWidth())
                     GoldButton(stringResource(R.string.bank_save)) {
                         val n = se.snc.uhmolah.service.BankUpdate.apply(ctx, bank)
-                        bankMsg = ctx.getString(R.string.bank_saved, n)
+                        bankMsg = ctx.getString(R.string.bank_saved)
                     }
                     if (bankMsg.isNotEmpty()) Text("✓ $bankMsg", color = c.ok, fontWeight = FontWeight.Bold, fontSize = 13.sp)
                 }
@@ -397,7 +398,7 @@ fun SignatureSetupScreen(onBack: () -> Unit) {
 }
 
 @Composable
-fun TemplatesScreen(onBack: () -> Unit, onDefault: () -> Unit, onOpenDoc: (String) -> Unit) {
+fun TemplatesScreen(onBack: () -> Unit, onDefault: () -> Unit, onOpenDoc: (String) -> Unit, onDefaultInvoice: () -> Unit = {}) {
     val c = LocalUhm.current
     val ctx = LocalContext.current
     val prefs = remember { ctx.getSharedPreferences("templates", android.content.Context.MODE_PRIVATE) }
@@ -414,15 +415,20 @@ fun TemplatesScreen(onBack: () -> Unit, onDefault: () -> Unit, onOpenDoc: (Strin
         verticalArrangement = Arrangement.spacedBy(12.dp),
     ) {
         Header(stringResource(R.string.documents_templates), crumb = stringResource(R.string.settings), onBack = onBack)
+        // Två standarddokument: avtalet (alltid engelska) och fakturan (appens språk)
         UhmCard(highlight = true) {
             Label(stringResource(R.string.default_contract))
-            Text("SNC – Avtal om arvode", fontWeight = FontWeight.ExtraBold, color = c.ink)
+            Text("Interaction and Advisory Fee Agreement", fontWeight = FontWeight.ExtraBold, color = c.ink)
             Label(stringResource(R.string.default_contract_sub))
-            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                GoldButton(stringResource(R.string.open), Modifier.weight(1f), onClick = onDefault)
-            }
-            Label(stringResource(R.string.demo_folder_note))
+            GoldButton(stringResource(R.string.open_edit), onClick = onDefault)
         }
+        UhmCard(highlight = true) {
+            Label(stringResource(R.string.default_invoice))
+            Text(stringResource(R.string.default_invoice_name), fontWeight = FontWeight.ExtraBold, color = c.ink)
+            Label(stringResource(R.string.default_invoice_sub))
+            GoldButton(stringResource(R.string.open_edit), onClick = onDefaultInvoice)
+        }
+        Label(stringResource(R.string.demo_folder_note))
         GoldButton(stringResource(R.string.fetch_document)) {
             pick.launch(arrayOf(
                 "application/vnd.openxmlformats-officedocument.wordprocessingml.document",

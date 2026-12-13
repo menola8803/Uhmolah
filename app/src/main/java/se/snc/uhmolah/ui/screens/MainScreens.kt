@@ -112,7 +112,7 @@ fun HomeScreen(onStarted: () -> Unit, onSettings: () -> Unit, onArchive: () -> U
                 horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.Center,
             ) {
                 Text("00:00", color = c.ink, fontSize = 48.sp, fontWeight = FontWeight.ExtraBold)
-                Text(stringResource(R.string.min1_info_price), color = c.mute, fontSize = 13.sp)
+                Text(stringResource(R.string.min1_info_price, settings.infoSeconds), color = c.mute, fontSize = 13.sp)
             }
         }
 
@@ -219,12 +219,12 @@ fun FinishedScreen(onOpenContract: () -> Unit, onShare: () -> Unit, onHome: () -
         }
         Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
             GoldButton(stringResource(R.string.open_contract), Modifier.weight(1f)) { open("${se.snc.uhmolah.contract.ContractText.fileBase(r)}.pdf") }
-            GoldButton(stringResource(R.string.open_invoice), Modifier.weight(1f)) { open("Faktura_${r.serial}.pdf") }
+            GoldButton(stringResource(R.string.open_invoice), Modifier.weight(1f)) { open(se.snc.uhmolah.contract.InvoiceWriter.fileName(ctx, r)) }
         }
         UhmCard {
             Text("Download/Uhmolah/${r.serial.caseFolderName}/", fontFamily = FontFamily.Monospace, fontSize = 11.sp, color = c.mute)
             Label(stringResource(R.string.tap_to_open))
-            (listOf("${se.snc.uhmolah.contract.ContractText.fileBase(r)}.pdf", "${se.snc.uhmolah.contract.ContractText.fileBase(r)}.docx", "Faktura_${r.serial}.pdf") + r.files).forEach { name ->
+            (listOf("${se.snc.uhmolah.contract.ContractText.fileBase(r)}.pdf", "${se.snc.uhmolah.contract.ContractText.fileBase(r)}.docx", se.snc.uhmolah.contract.InvoiceWriter.fileName(ctx, r)) + r.files).forEach { name ->
                 Text(
                     "• $name", fontFamily = FontFamily.Monospace, fontSize = 12.sp, color = c.accentInk,
                     modifier = Modifier.fillMaxWidth().clickable { open(name) }.padding(vertical = 6.dp),

@@ -71,6 +71,7 @@ fun createDemoFiles(context: Context, force: Boolean = false): Boolean {
         val e = DocumentExporter(context)
         e.export(demoRecord(), ExportFormat.DOCX, finished = true, demo = true)
         e.export(demoRecord(), ExportFormat.PDF, finished = true, demo = true)
+        se.snc.uhmolah.contract.InvoiceWriter(context).write(demoRecord(), demo = true)
         s.demoCreated = true
     }.isSuccess
 }
@@ -89,6 +90,7 @@ private val PERMS = listOf(
     Perm(R.string.p_location, R.string.p_location_sub, { has(it, Manifest.permission.ACCESS_COARSE_LOCATION) },
         listOf(Manifest.permission.ACCESS_COARSE_LOCATION, Manifest.permission.ACCESS_FINE_LOCATION), null),
     Perm(R.string.p_notifications, R.string.p_notifications_sub, { has(it, Manifest.permission.POST_NOTIFICATIONS) }, listOf(Manifest.permission.POST_NOTIFICATIONS), null),
+    Perm(R.string.p_wa_calls, R.string.p_wa_calls_sub, { se.snc.uhmolah.call.WhatsAppCallListener.isEnabled(it) }, null, Settings.ACTION_NOTIFICATION_LISTENER_SETTINGS),
     Perm(R.string.p_overlay, R.string.p_overlay_sub, { Settings.canDrawOverlays(it) }, null, Settings.ACTION_MANAGE_OVERLAY_PERMISSION),
     Perm(R.string.p_install, R.string.p_install_sub, { it.packageManager.canRequestPackageInstalls() }, null, Settings.ACTION_MANAGE_UNKNOWN_APP_SOURCES),
 )
@@ -133,6 +135,9 @@ fun PermissionsPanel() {
                         GoldButton(stringResource(R.string.allow)) {
                             when {
                                 p.runtime != null -> request.launch(p.runtime.toTypedArray())
+                                p.settingsAction == Settings.ACTION_NOTIFICATION_LISTENER_SETTINGS -> ctx.startActivity(
+                                    Intent(p.settingsAction).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+                                )
                                 p.settingsAction != null -> ctx.startActivity(
                                     Intent(p.settingsAction, Uri.parse("package:${ctx.packageName}")).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
                                 )
@@ -282,8 +287,13 @@ fun ArchiveScreen(onBack: () -> Unit, onOpen: () -> Unit) {
 
 // ---------------- Standardavtalet ----------------
 
+/**
+ * Standarddokument (Dokument och mallar): standardavtalet (engelska) eller standardfakturan (appens språk).
+ * Visas som sidor; Redigera öppnar dokumentet i redigeraren där fält, signatur och sigill placeras.
+ * Fasta uppgifter (företag, bank) ändras i Inställningar och följer med i nya dokument.
+ */
 @Composable
-fun DefaultContractScreen(onBack: () -> Unit) {
+fun DefaultContractScreen(invoice: Boolean = false, onBack: () -> Unit, onEdit: (String) -> Unit = {}) {
     val c = LocalUhm.current
     val ctx = LocalContext.current
     val company = remember { AppSettings(ctx).company() }
@@ -293,12 +303,17 @@ fun DefaultContractScreen(onBack: () -> Unit) {
         Modifier.fillMaxSize().background(c.ground).verticalScroll(rememberScrollState()).padding(16.dp),
         verticalArrangement = Arrangement.spacedBy(10.dp),
     ) {
-        Header(stringResource(R.string.default_contract), crumb = stringResource(R.string.documents_templates), onBack = onBack)
-        Label(stringResource(R.string.default_contract_preview_note))
-        se.snc.uhmolah.contract.ContractPreview(r, company)
-        GoldButton(stringResource(R.string.create_demo)) {
-            status = ctx.getString(if (createDemoFiles(ctx, force = true)) R.string.demo_created else R.string.export_failed, "")
+        Header(stringResource(if (invoice) R.string.default_invoice else R.string.default_contract), crumb = stringResource(R.string.documents_templates), onBack = onBack)
+        Label(stringResource(if (invoice) R.string.default_invoice_note else R.string.default_contract_preview_note))
+        GoldButton(stringResource(R.string.edit_document)) {
+            if (createDemoFiles(ctx, force = true)) {
+                val storage = se.snc.uhmolah.storage.CaseStorage(ctx)
+                val name = if (invoice) "Demo-" + se.snc.uhmolah.contract.InvoiceWriter.fileName(ctx, r)
+                    else "Demo-${se.snc.uhmolah.contract.ContractText.fileBase(r)}.pdf"
+                storage.findDemo(name)?.let { onEdit(it.toString()) } ?: run { status = ctx.getString(R.string.file_missing, name) }
+            } else status = ctx.getString(R.string.export_failed, "")
         }
         if (status.isNotEmpty()) Label(status)
+        if (invoice) se.snc.uhmolah.contract.InvoicePreview(r, company) else se.snc.uhmolah.contract.ContractPreview(r, company)
     }
 }
