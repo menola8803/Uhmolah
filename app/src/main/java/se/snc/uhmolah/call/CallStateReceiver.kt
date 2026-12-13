@@ -33,9 +33,12 @@ class CallStateReceiver : BroadcastReceiver() {
         when (state) {
             TelephonyManager.EXTRA_STATE_RINGING -> {
                 ringing = true
+                // Android skickar beskedet två gånger; numret finns bara i det ena. Uppdatera notisen eller ärendet.
                 if (current == null && AppSettings(context).askOnCalls) prompt(context, number, armed = true)
+                else if (current?.source == Source.PHONE_CALL && !number.isNullOrBlank()) RecorderService.setPhone(context, number)
             }
             TelephonyManager.EXTRA_STATE_OFFHOOK -> {
+                if (current?.source == Source.PHONE_CALL && !number.isNullOrBlank()) RecorderService.setPhone(context, number)
                 if (current?.source == Source.PHONE_CALL && current.waitingForAnswer) RecorderService.answered(context)
                 else if (current == null && !ringing && AppSettings(context).askOnCalls) prompt(context, number, armed = false)
                 ringing = false

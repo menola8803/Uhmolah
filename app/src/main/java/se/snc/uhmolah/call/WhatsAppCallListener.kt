@@ -41,8 +41,12 @@ class WhatsAppCallListener : NotificationListenerService() {
         Notifications.createChannels(ctx)
         val title = sbn.notification.extras.getCharSequence(Notification.EXTRA_TITLE)?.toString()
         // Ringer det fortfarande startar ärendet först när samtalet besvaras.
-        val intent = if (isConnected(sbn)) RecorderService.startIntent(ctx, Source.APP_CALL, null)
-            else RecorderService.armIntent(ctx, Source.APP_CALL, null)
+        // WhatsApp visar kontaktens namn, eller numret om kontakten inte är sparad.
+        val looksLikeNumber = title != null && Regex("""^\+?[0-9 ()\-]{6,}$""").matches(title.trim())
+        val phone = if (looksLikeNumber) title!!.trim() else null
+        val name = if (!looksLikeNumber) title?.trim() else null
+        val intent = if (isConnected(sbn)) RecorderService.startIntent(ctx, Source.APP_CALL, phone, name)
+            else RecorderService.armIntent(ctx, Source.APP_CALL, phone, name)
         val start = PendingIntent.getForegroundService(ctx, 20, intent, PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT)
         getSystemService(NotificationManager::class.java).notify(
             Notifications.ID_CALL,

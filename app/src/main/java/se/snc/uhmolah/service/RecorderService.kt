@@ -112,7 +112,11 @@ class RecorderService : LifecycleService() {
                 intent.getStringExtra(EXTRA_PHONE),
                 manual = intent.getBooleanExtra(EXTRA_MANUAL, false),
                 armed = intent.getBooleanExtra(EXTRA_ARMED, false),
+                name = intent.getStringExtra(EXTRA_NAME),
             )
+            ACTION_SET_PHONE -> intent.getStringExtra(EXTRA_PHONE)?.takeIf { it.isNotBlank() }?.let { p ->
+                RecordingSession.update { if (it.phoneNumber.isNullOrBlank()) it.copy(phoneNumber = p) else it }
+            }
             ACTION_ANSWERED -> answered()
             ACTION_CANCEL -> cancelUnanswered()
             ACTION_STOP -> stopAndFinish()
@@ -131,13 +135,14 @@ class RecorderService : LifecycleService() {
         return START_NOT_STICKY
     }
 
-    private fun start(source: Source, phone: String?, manual: Boolean = false, armed: Boolean = false) {
+    private fun start(source: Source, phone: String?, manual: Boolean = false, armed: Boolean = false, name: String? = null) {
         if (RecordingSession.isRecording) return
         // Notisen kan ta bort sig själv först när tjänsten har tagit över.
         getSystemService(android.app.NotificationManager::class.java).cancel(Notifications.ID_CALL)
         val serial = SerialStore(this).takeNext()
         val record = CaseRecord(serial = serial, source = source, start = LocalDateTime.now(), phoneNumber = phone,
-            waitingForAnswer = armed, infoSeconds = se.snc.uhmolah.AppSettings(this).infoSeconds)
+            waitingForAnswer = armed, infoSeconds = se.snc.uhmolah.AppSettings(this).infoSeconds,
+            counterpartName = name.orEmpty())
         RecordingSession.start(record)
         Place.lookup(this) { place -> RecordingSession.update { it.copy(place = place) } }
 
@@ -255,6 +260,10 @@ class RecorderService : LifecycleService() {
 
     private fun stopAndFinish() {
         val current = RecordingSession.current.value ?: run { stopSelf(); return }
+        // Telefonnummer som saknas (utgående samtal, eller numret kom för sent): senaste samtalet i samtalsloggen.
+        if (current.source == Source.PHONE_CALL && current.phoneNumber.isNullOrBlank()) {
+            CallLogLookup.lastNumber(this, since = current.start.minusMinutes(2))?.let { n -> RecordingSession.update { it.copy(phoneNumber = n) } }
+        }
         handler.removeCallbacksAndMessages(null)
         runCatching { mixed?.stop() }; mixed = null
         screen?.let { s ->
@@ -353,6 +362,8 @@ class RecorderService : LifecycleService() {
         const val ACTION_SCREENSHOT = "se.snc.uhmolah.SCREENSHOT"
         const val EXTRA_SOURCE = "source"
         const val EXTRA_PHONE = "phone"
+        const val EXTRA_NAME = "name"
+        const val ACTION_SET_PHONE = "se.snc.uhmolah.SET_PHONE"
         const val EXTRA_PROJECTION_CODE = "code"
         const val EXTRA_PROJECTION_DATA = "data"
         const val EXTRA_MODE = "mode"
@@ -364,14 +375,18 @@ class RecorderService : LifecycleService() {
         const val ACTION_CANCEL = "se.snc.uhmolah.CANCEL_UNANSWERED"
 
         /** Startar ett ärende medan samtalet ringer; inspelningen börjar när det besvaras. */
-        fun armIntent(context: Context, source: Source, phone: String?) = startIntent(context, source, phone).putExtra(EXTRA_ARMED, true)
+        fun armIntent(context: Context, source: Source, phone: String?, name: String? = null) = startIntent(context, source, phone, name).putExtra(EXTRA_ARMED, true)
         fun answered(context: Context) = context.startService(Intent(context, RecorderService::class.java).setAction(ACTION_ANSWERED))
         fun cancelUnanswered(context: Context) = context.startService(Intent(context, RecorderService::class.java).setAction(ACTION_CANCEL))
         private const val CAPTURE_VOICE_OUTPUT = "android.permission.CAPTURE_VOICE_COMMUNICATION_OUTPUT"
 
-        fun startIntent(context: Context, source: Source, phone: String? = null) =
+        fun startIntent(context: Context, source: Source, phone: String? = null, name: String? = null) =
             Intent(context, RecorderService::class.java).setAction(ACTION_START)
-                .putExtra(EXTRA_SOURCE, source.name).putExtra(EXTRA_PHONE, phone)
+                .putExtra(EXTRA_SOURCE, source.name).putExtra(EXTRA_PHONE, phone).putExtra(EXTRA_NAME, name)
+
+        /** Telefonnumret kom efter att ärendet startades (Android skickar ibland numret i ett andra besked). */
+        fun setPhone(context: Context, phone: String) = context.startService(
+            Intent(context, RecorderService::class.java).setAction(ACTION_SET_PHONE).putExtra(EXTRA_PHONE, phone))
 
         fun stopIntent(context: Context) = Intent(context, RecorderService::class.java).setAction(ACTION_STOP)
 
