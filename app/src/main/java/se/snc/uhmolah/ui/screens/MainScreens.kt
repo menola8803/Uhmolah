@@ -147,6 +147,12 @@ fun RecordingScreen(onFinished: () -> Unit) {
     var now by remember { mutableLongStateOf(System.currentTimeMillis()) }
     LaunchedEffect(Unit) { while (true) { delay(1000); now = System.currentTimeMillis() } }
     val r = record
+    // Stoppas inspelningen utifrån (motparten lade på, widgeten, notisen) går skärmen vidare till Granska.
+    var wasRecording by remember { mutableStateOf(false) }
+    LaunchedEffect(r == null) {
+        if (r != null) wasRecording = true
+        else if (wasRecording) onFinished()
+    }
     val seconds = r?.let { (now - it.start.atZone(ZoneId.systemDefault()).toInstant().toEpochMilli()).coerceAtLeast(0) / 1000 } ?: 0L
     val info = r?.infoSeconds?.toLong() ?: 0L
     val inInfo = seconds < info

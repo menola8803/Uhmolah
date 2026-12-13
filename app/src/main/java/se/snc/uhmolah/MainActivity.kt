@@ -15,6 +15,7 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.safeDrawingPadding
 import androidx.compose.material3.Surface
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -45,6 +46,14 @@ class MainActivity : AppCompatActivity() {
 
     private var startRoute = "splash"
 
+    /** Notisen "Stoppad och slutförd" när appen redan är öppen: gå till Granska. */
+    private val showFinished = kotlinx.coroutines.flow.MutableStateFlow(0)
+
+    override fun onNewIntent(intent: android.content.Intent) {
+        super.onNewIntent(intent)
+        if (intent.action == ACTION_SHOW_FINISHED) showFinished.value++
+    }
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         if (intent?.action == ACTION_SHOW_FINISHED) startRoute = "finished"
@@ -62,6 +71,8 @@ class MainActivity : AppCompatActivity() {
             UhmolahTheme(dark) {
                 Surface(Modifier.fillMaxSize()) {
                     val nav = rememberNavController()
+                    val finishedTick by showFinished.collectAsState()
+                    LaunchedEffect(finishedTick) { if (finishedTick > 0) nav.navigate("finished") { launchSingleTop = true } }
                     NavHost(nav, startDestination = startRoute, modifier = Modifier.safeDrawingPadding()) {
                         composable("splash") {
                             SplashScreen { nav.navigate(if (settings.setupDone) "home" else "setup") { popUpTo("splash") { inclusive = true } } }
