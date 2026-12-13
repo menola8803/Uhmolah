@@ -189,7 +189,11 @@ fun DetailsScreen(onBack: () -> Unit, onDone: () -> Unit) {
         var orgNo by remember(r.serial) { mutableStateOf(r.orgNumber) }
         var name by remember(r.serial) { mutableStateOf(r.counterpartName) }
         var place by remember(r.serial) { mutableStateOf(r.place) }
-        var phone by remember(r.serial) { mutableStateOf(r.phoneNumber.orEmpty()) }
+        // Saknas numret (samtalsloggen skrivs först när samtalet är slut) hämtas det härifrån.
+        var phone by remember(r.serial) { mutableStateOf(r.phoneNumber.orEmpty().ifBlank {
+            if (r.source == se.snc.uhmolah.domain.Source.PHONE_CALL)
+                se.snc.uhmolah.call.CallLogLookup.lastNumber(ctx, r.start.minusMinutes(2)).orEmpty() else ""
+        }) }
         var busy by remember { mutableStateOf(false) }
         OutlinedTextField(orgNo, { orgNo = it }, label = { Text(stringResource(R.string.f_org_or_personal_no)) }, singleLine = true, modifier = Modifier.fillMaxWidth())
         OutlinedTextField(name, { name = it }, label = { Text(stringResource(R.string.f_first_last_name)) }, singleLine = true, modifier = Modifier.fillMaxWidth())

@@ -279,7 +279,8 @@ class RecorderService : LifecycleService() {
         recorderUri?.let(storage::publish); recorderUri = null
         val videoFiles = video?.stop().orEmpty(); video = null; LiveCamera.recorder.value = null
 
-        val finished = current.copy(stop = LocalDateTime.now(), files = current.files + videoFiles)
+        val latest = RecordingSession.current.value ?: current
+        val finished = latest.copy(stop = LocalDateTime.now(), files = latest.files + videoFiles)
         writeCaseDocuments(this, finished)
         CaseArchive(this).save(finished)
         RecordingSession.finish(finished)
