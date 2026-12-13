@@ -90,7 +90,7 @@ class SignatureSealRepository(private val context: Context) {
 
     /** Sigillet färdigt för dokumentet: storlek, rotation och genomskinlighet är inbakade i PNG:en. */
     fun sealImage(settings: SignatureSealSettings = load()): DocxWriter.Image {
-        val source = sealFile.takeIf { it.exists() }?.let { BitmapFactory.decodeFile(it.path) } ?: SealRenderer.defaultSeal(512)
+        val source = sealFile.takeIf { it.exists() }?.let { BitmapFactory.decodeFile(it.path) } ?: SealRenderer.defaultSeal(512, orgNumber = se.snc.uhmolah.AppSettings(context).companyOrgNumber.ifBlank { "559581-2412" })
         val png = SealRenderer.render(source, settings.sealSizePx * 2, settings.sealOpacity, settings.sealRotationDeg)
         return DocxWriter.Image(png, settings.sealSizePx, settings.sealSizePx)
     }
@@ -109,7 +109,11 @@ object SealRenderer {
     }
 
     /** Standardsigill om inget har laddats upp: dubbel ring med företagsnamnet runt om och SNC i mitten. */
-    fun defaultSeal(size: Int): Bitmap {
+    /**
+     * Standardsigill: dubbel ring, företagsnamnet i övre bågen, organisationsnumret i nedre bågen
+     * och SNC i mitten. Används när inget eget sigill (PNG) har laddats upp.
+     */
+    fun defaultSeal(size: Int, company: String = "SCANDINAVIAN NEXUM CONSULTING AB", orgNumber: String = "559581-2412"): Bitmap {
         val bmp = Bitmap.createBitmap(size, size, Bitmap.Config.ARGB_8888)
         val c = Canvas(bmp)
         val gold = Color.rgb(0x85, 0x59, 0x0C)
@@ -117,9 +121,30 @@ object SealRenderer {
         val cx = size / 2f
         c.drawCircle(cx, cx, size * 0.47f, stroke)
         c.drawCircle(cx, cx, size * 0.27f, stroke.apply { strokeWidth = size * 0.012f })
-        val text = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = gold; textSize = size * 0.085f; isFakeBoldText = true; letterSpacing = 0.08f }
-        val arc = Path().apply { addCircle(cx, cx, size * 0.36f, Path.Direction.CW) }
-        c.drawTextOnPath("SCANDINAVIAN NEXUM CONSULTING AB ·", arc, 0f, 0f, text)
+        val text = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = gold; isFakeBoldText = true; letterSpacing = 0.04f }
+        val radius = size * 0.355f
+
+        /** Text på en båge, centrerad, med storlek som anpassas så att den får plats (högst 7,5 % av sigillet). */
+        fun onArc(t: String, start: Float, sweep: Float, outward: Boolean) {
+            val r = RectF(cx - radius, cx - radius, cx + radius, cx + radius)
+            val path = Path().apply { addArc(r, start, sweep) }
+            val len = (Math.PI * radius * kotlin.math.abs(sweep) / 180f).toFloat()
+            text.textSize = size * 0.075f
+            while (text.measureText(t) > len * 0.94f && text.textSize > size * 0.03f) text.textSize *= 0.96f
+            val w = text.measureText(t)
+            // Övre bågen: bokstäverna växer utåt från bågen. Nedre: flyttas ut så att de ligger i samma band.
+            c.drawTextOnPath(t, path, ((len - w) / 2f).coerceAtLeast(0f), if (outward) 0f else text.textSize * 0.75f, text)
+        }
+        // Övre bågen (210°, vänster → höger över toppen): företagsnamnet
+        onArc(company.uppercase(), 165f, 210f, outward = true)
+        // Nedre bågen (130°, vänster → höger under botten): organisationsnumret
+        onArc("ORG. NO. $orgNumber", 155f, -130f, outward = false)
+        // Små punkter i mellanrummen
+        val dot = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = gold }
+        listOf(160.0, 20.0).forEach { deg ->
+            val a = Math.toRadians(deg)
+            c.drawCircle(cx + radius * kotlin.math.cos(a).toFloat(), cx + radius * kotlin.math.sin(a).toFloat() - size * 0.012f, size * 0.012f, dot)
+        }
         val center = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = gold; textSize = size * 0.16f; isFakeBoldText = true; textAlign = Paint.Align.CENTER }
         c.drawText("SNC", cx, cx + size * 0.055f, center)
         return bmp
