@@ -243,4 +243,18 @@
     <string name="account_number">Account number</string>
     <string name="bank_save">Save and update documents</string>
     <string name="bank_saved">Saved. Documents in %1$d cases are updated.</string>
+    <string name="info_period">Information period</string>
+    <string name="info_period_sub">The time at the start of the call when you inform the other party. Recording and billing start when it has passed (0–60 s).</string>
+    <string name="billing">Billing</string>
+    <string name="appearance">Language and appearance</string>
+    <string name="license_missing_short">Missing</string>
+    <string name="not_filled_in">Not filled in</string>
+    <string name="media_summary">.ogg · both cameras · 1080p</string>
+    <string name="signatures_count">3 signatures, seal</string>
+    <string name="call_audio_short">Call audio both parties</string>
+    <string name="signature_n">Signature %1$d</string>
+    <string name="signature_use">Use</string>
+    <string name="signature_sign">Sign</string>
+    <string name="signature_slot_empty">Empty – tap Sign</string>
+    <string name="signature_in_use">IN USE</string>
 </resources>

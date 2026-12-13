@@ -11,7 +11,7 @@ import android.graphics.RectF
 import java.io.ByteArrayOutputStream
 import java.io.File
 
-/** Inställningar för den enda signaturen och det enda sigillet (Inställningar › Signatur & sigill). */
+/** Inställningar för signaturerna och sigillet (Inställningar › Signatur och sigill). Ett dokument får en signatur och ett sigill. */
 data class SignatureSealSettings(
     val strokeWidthPx: Float = 2f,
     val inkColor: Int = INK_BLUE,
@@ -22,16 +22,43 @@ data class SignatureSealSettings(
 )
 
 class SignatureSealRepository(private val context: Context) {
+    companion object { const val SLOTS = 3 }
+
     private val prefs = context.getSharedPreferences("signature_seal", Context.MODE_PRIVATE)
-    private val signatureFile get() = File(context.filesDir, "signature.png")
     private val sealFile get() = File(context.filesDir, "seal_source.png")
 
-    /** Dragen i den sparade signaturen, så att den kan öppnas och ändras igen (som i Sign). */
-    val strokesFile get() = File(context.filesDir, "signature.json")
+    // ---- Tre signaturer: plats 1–3, en av dem är vald och används i dokumenten ----
 
-    fun signatureBitmap(): Bitmap? = signatureFile.takeIf { it.exists() }?.let { BitmapFactory.decodeFile(it.path) }
+    /** Vald signatur (1–3), väljs under Inställningar › Signatur och sigill. */
+    var activeSlot: Int
+        get() = prefs.getInt("activeSlot", 1).coerceIn(1, SLOTS)
+        set(v) = prefs.edit().putInt("activeSlot", v.coerceIn(1, SLOTS)).apply()
 
-    fun deleteSignature() { signatureFile.delete(); strokesFile.delete() }
+    fun signatureFile(slot: Int) = File(context.filesDir, "signature_$slot.png")
+
+    /** Dragen i en sparad signatur, så att den kan öppnas och ändras igen (som i Sign). */
+    fun strokesFile(slot: Int) = File(context.filesDir, "signature_$slot.json")
+
+    /** Dragen i den valda signaturen. */
+    val strokesFile get() = strokesFile(activeSlot)
+
+    fun hasSignature(slot: Int) = signatureFile(slot).exists()
+
+    fun signatureBitmap(slot: Int): Bitmap? = signatureFile(slot).takeIf { it.exists() }?.let { BitmapFactory.decodeFile(it.path) }
+
+    /** Den valda signaturen (den som läggs på dokumenten). */
+    fun signatureBitmap(): Bitmap? = signatureBitmap(activeSlot)
+
+    fun deleteSignature(slot: Int = activeSlot) { signatureFile(slot).delete(); strokesFile(slot).delete() }
+
+    init {
+        // Version 1.0.x hade en enda signatur: flytta den till plats 1.
+        val old = File(context.filesDir, "signature.png")
+        if (old.exists() && !signatureFile(1).exists()) {
+            old.renameTo(signatureFile(1))
+            File(context.filesDir, "signature.json").takeIf { it.exists() }?.renameTo(strokesFile(1))
+        }
+    }
 
     fun load() = SignatureSealSettings(
         strokeWidthPx = prefs.getFloat("stroke", 2f),
@@ -48,14 +75,15 @@ class SignatureSealRepository(private val context: Context) {
         .putFloat("sealRotation", s.sealRotationDeg).putBoolean("sealOver", s.sealOverSignature)
         .apply()
 
-    /** Sparar en ritad signatur (bitmap med genomskinlig bakgrund). Ersätter den tidigare – det finns bara en. */
-    fun saveSignature(bitmap: Bitmap) = signatureFile.outputStream().use { bitmap.compress(Bitmap.CompressFormat.PNG, 100, it) }
+    /** Sparar en ritad signatur (bitmap med genomskinlig bakgrund) på plats [slot]. */
+    fun saveSignature(bitmap: Bitmap, slot: Int = activeSlot) =
+        signatureFile(slot).outputStream().use { bitmap.compress(Bitmap.CompressFormat.PNG, 100, it) }
 
     /** Sparar ett uppladdat sigill (PNG med transparens, som i Sign). Ersätter det tidigare. */
     fun saveSealSource(png: ByteArray) = sealFile.writeBytes(png)
 
     fun signatureImage(): DocxWriter.Image? =
-        signatureFile.takeIf { it.exists() }?.let { f ->
+        signatureFile(activeSlot).takeIf { it.exists() }?.let { f ->
             val bmp = BitmapFactory.decodeFile(f.path) ?: return null
             DocxWriter.Image(f.readBytes(), 200, (200f * bmp.height / bmp.width).toInt().coerceAtLeast(1))
         }

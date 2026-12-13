@@ -2,6 +2,7 @@ package se.snc.uhmolah.ui.screens
 
 import android.graphics.Bitmap
 import android.net.Uri
+import androidx.compose.foundation.clickable
 import se.snc.uhmolah.contract.CaseSharer
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
@@ -101,168 +102,223 @@ fun SettingsScreen(
     var bankMsg by remember { mutableStateOf("") }
     val savedInfo = LicenseKey.parse(savedKey)
     val active = LicenseKey.isValid(savedKey)
+    var infoSec by remember { mutableIntStateOf(settings.infoSeconds) }
+    var section by androidx.compose.runtime.saveable.rememberSaveable { mutableStateOf<String?>(null) }
+    androidx.activity.compose.BackHandler(enabled = section != null) { section = null }
 
     Column(
         Modifier.fillMaxSize().background(c.ground).verticalScroll(rememberScrollState()).padding(20.dp),
         verticalArrangement = Arrangement.spacedBy(12.dp),
     ) {
-        Header(stringResource(R.string.settings), onBack = onBack)
-
-        UhmCard(highlight = active) {
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                Text(stringResource(R.string.license_key), fontWeight = FontWeight.ExtraBold, color = c.ink, modifier = Modifier.weight(1f))
-                if (active) Text(stringResource(R.string.license_active_badge), color = c.ok, fontWeight = FontWeight.ExtraBold, fontSize = 12.sp)
-            }
-            if (active && savedInfo != null) {
-                Label(stringResource(R.string.valid_until, savedInfo.validUntil.toString()))
-            }
-            // Med en giltig nyckel visas inte nyckeln eller fältet; bara status och "Byt nyckel".
-            if (active && !changeKey) {
-                TextButton(onClick = { changeKey = true; key = ""; keyMessage = null }) { Text(stringResource(R.string.change_key) + " ›", color = c.ink) }
-                keyMessage?.let { (ok, text) -> Text((if (ok) "✓ " else "✗ ") + text, color = if (ok) c.ok else c.warn, fontWeight = FontWeight.Bold, fontSize = 13.sp) }
-            } else {
-                OutlinedTextField(
-                    value = key, onValueChange = { key = it.uppercase(); keyMessage = null },
-                    placeholder = { Text("UHM2-…") }, singleLine = false, minLines = 2, maxLines = 5,
-                    keyboardOptions = KeyboardOptions(capitalization = KeyboardCapitalization.Characters),
-                    modifier = Modifier.fillMaxWidth(),
+        val titles = mapOf(
+            "license" to R.string.license_key, "company" to R.string.company_details, "bank" to R.string.bank_details,
+            "billing" to R.string.billing, "media" to R.string.media, "permissions" to R.string.permissions,
+            "appearance" to R.string.appearance, "update" to R.string.manual_update,
+        )
+        Header(
+            section?.let { stringResource(titles[it] ?: R.string.settings) } ?: stringResource(R.string.settings),
+            crumb = if (section != null) stringResource(R.string.settings) else null,
+            onBack = { if (section != null) section = null else onBack() },
+        )
+        when (section) {
+            null -> {
+                // Menyknappar: varje del öppnas för sig, så att man slipper scrolla.
+                val tiles = listOf(
+                    "license" to (stringResource(R.string.license_key) to if (active) stringResource(R.string.license_active_badge) else stringResource(R.string.license_missing_short)),
+                    "company" to (stringResource(R.string.company_details) to settings.companyOrgNumber),
+                    "bank" to (stringResource(R.string.bank_details) to bank.ibanFormatted.ifBlank { stringResource(R.string.not_filled_in) }),
+                    "billing" to (stringResource(R.string.billing) to "$infoSec s · 9 / 200 kr"),
+                    "media" to (stringResource(R.string.media) to stringResource(R.string.media_summary)),
+                    "signature" to (stringResource(R.string.signature_seal) to stringResource(R.string.signatures_count)),
+                    "templates" to (stringResource(R.string.documents_templates) to ""),
+                    "permissions" to (stringResource(R.string.permissions) to if (CallAudio.canRecordBothSides(ctx)) stringResource(R.string.call_audio_short) else ""),
+                    "appearance" to (stringResource(R.string.appearance) to (if (lang == "en") "English" else "Svenska")),
+                    "update" to (stringResource(R.string.manual_update) to "v" + BuildConfig.VERSION_NAME),
                 )
-                GoldButton(stringResource(R.string.confirm_key), enabled = key.isNotBlank()) {
-                    val parsed = LicenseKey.parse(key)
-                    keyMessage = when {
-                        parsed == null && LicenseKey.isOldFormat(key) -> false to ctx.getString(R.string.key_old_format)
-                        parsed == null -> false to ctx.getString(R.string.key_invalid)
-                        !LicenseKey.isValid(key) -> false to ctx.getString(R.string.key_expired, parsed.validUntil.toString())
-                        else -> {
-                            settings.licenseKey = key; savedKey = key; changeKey = false; key = ""
-                            true to ctx.getString(R.string.key_ok, parsed.validUntil.toString())
+                tiles.chunked(2).forEach { row ->
+                    Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                        row.forEach { (id, t) ->
+                            UhmCard(Modifier.weight(1f).clickable {
+                                when (id) { "signature" -> onSignature(); "templates" -> onTemplates(); else -> section = id }
+                            }, highlight = id == "license" && !active) {
+                                Text(t.first, fontWeight = FontWeight.ExtraBold, color = c.ink, fontSize = 15.sp)
+                                if (t.second.isNotBlank()) Text(t.second, color = c.mute, fontSize = 12.sp, maxLines = 1)
+                            }
                         }
+                        if (row.size == 1) Spacer(Modifier.weight(1f))
                     }
                 }
-                keyMessage?.let { (ok, text) ->
-                    Text((if (ok) "✓ " else "✗ ") + text, color = if (ok) c.ok else c.warn, fontWeight = FontWeight.Bold, fontSize = 13.sp)
-                }
-                if (active) TextButton(onClick = { changeKey = false; key = ""; keyMessage = null }) { Text(stringResource(R.string.cancel), color = c.ink) }
+                Text(stringResource(R.string.developed_by), color = c.mute, fontSize = 12.sp, textAlign = TextAlign.Center, modifier = Modifier.fillMaxWidth())
             }
-            if (!active && keyMessage == null) Label(stringResource(R.string.license_missing))
-        }
-
-        UhmCard {
-            Text(stringResource(R.string.company_details), fontWeight = FontWeight.ExtraBold, color = c.ink)
-            OutlinedTextField(ceo, { ceo = it; settings.ceoName = it }, label = { Text(stringResource(R.string.ceo_name)) }, singleLine = true, modifier = Modifier.fillMaxWidth())
-            OutlinedTextField(orgNo, { orgNo = it; settings.companyOrgNumber = it }, label = { Text(stringResource(R.string.company_org_no)) }, singleLine = true, modifier = Modifier.fillMaxWidth())
-        }
-
-        // Bankuppgifter: lagras här och skrivs in i avtalet (.docx/.pdf, punkt 7.4) och fakturan.
-        UhmCard {
-            Text(stringResource(R.string.bank_details), fontWeight = FontWeight.ExtraBold, color = c.ink)
-            Label(stringResource(R.string.bank_details_sub))
-            OutlinedTextField(bank.accountHolder, { bank = bank.copy(accountHolder = it); bankMsg = "" }, label = { Text(stringResource(R.string.account_holder)) }, singleLine = true, modifier = Modifier.fillMaxWidth())
-            OutlinedTextField(bank.bankName, { bank = bank.copy(bankName = it); bankMsg = "" }, label = { Text(stringResource(R.string.bank_name)) }, singleLine = true, modifier = Modifier.fillMaxWidth())
-            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                OutlinedTextField(bank.clearing, { bank = bank.copy(clearing = it); bankMsg = "" }, label = { Text(stringResource(R.string.clearing)) }, singleLine = true,
-                    keyboardOptions = KeyboardOptions(keyboardType = androidx.compose.ui.text.input.KeyboardType.Number), modifier = Modifier.weight(0.4f))
-                OutlinedTextField(bank.accountNumber, { bank = bank.copy(accountNumber = it); bankMsg = "" }, label = { Text(stringResource(R.string.account_number)) }, singleLine = true,
-                    keyboardOptions = KeyboardOptions(keyboardType = androidx.compose.ui.text.input.KeyboardType.Number), modifier = Modifier.weight(0.6f))
-            }
-            OutlinedTextField(bank.iban, { bank = bank.copy(iban = it.uppercase()); bankMsg = "" }, label = { Text("IBAN") }, singleLine = true,
-                placeholder = { Text("SE45 5000 0000 0583 9825 7466") },
-                keyboardOptions = KeyboardOptions(capitalization = KeyboardCapitalization.Characters), modifier = Modifier.fillMaxWidth())
-            if (bank.iban.isNotBlank()) Text(
-                if (se.snc.uhmolah.domain.Iban.isValid(bank.iban)) "✓ " + stringResource(R.string.iban_ok) else "✗ " + stringResource(R.string.iban_invalid),
-                color = if (se.snc.uhmolah.domain.Iban.isValid(bank.iban)) c.ok else c.warn, fontSize = 13.sp, fontWeight = FontWeight.Bold)
-            OutlinedTextField(bank.bic, { bank = bank.copy(bic = it.uppercase()); bankMsg = "" }, label = { Text("BIC/SWIFT") }, singleLine = true,
-                keyboardOptions = KeyboardOptions(capitalization = KeyboardCapitalization.Characters), modifier = Modifier.fillMaxWidth())
-            OutlinedTextField(bank.bankgiro, { bank = bank.copy(bankgiro = it); bankMsg = "" }, label = { Text(stringResource(R.string.bankgiro)) }, singleLine = true, modifier = Modifier.fillMaxWidth())
-            GoldButton(stringResource(R.string.bank_save)) {
-                val n = se.snc.uhmolah.service.BankUpdate.apply(ctx, bank)
-                bankMsg = ctx.getString(R.string.bank_saved, n)
-            }
-            if (bankMsg.isNotEmpty()) Text("✓ $bankMsg", color = c.ok, fontWeight = FontWeight.Bold, fontSize = 13.sp)
-        }
-
-        UhmCard {
-            TextButton(onClick = onPermissions) { Text(stringResource(R.string.permissions) + " ›", color = c.ink) }
-        }
-
-        UhmCard {
-            RowKV(stringResource(R.string.rate_per_minute), "9 kr / 200 kr")
-            RowKV(stringResource(R.string.serial_prefix), "UHM-${LocalDate.now().year}-")
-            RowKV(stringResource(R.string.case_folder), "Download/Uhmolah/UHM-${LocalDate.now().year}-000001")
-            RowKV(stringResource(R.string.demo_folder), "/Download/Demo")
-            TextButton(onClick = onSignature) { Text(stringResource(R.string.signature_seal) + " ›", color = c.ink) }
-            TextButton(onClick = onTemplates) { Text(stringResource(R.string.documents_templates) + " ›", color = c.ink) }
-        }
-
-        UhmCard(highlight = CallAudio.canRecordBothSides(ctx)) {
-            Text(stringResource(R.string.system_mode), fontWeight = FontWeight.ExtraBold, color = c.ink)
-            Label(stringResource(if (CallAudio.canRecordBothSides(ctx)) R.string.call_audio_both else R.string.system_mode_off))
-            if (!CallAudio.isTargetDevice()) Label(stringResource(R.string.not_target_device))
-        }
-
-        Label(stringResource(R.string.language))
-        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            Choice("Svenska", lang == "sv", Modifier.weight(1f)) { lang = "sv"; settings.language = "sv" }
-            Choice("English", lang == "en", Modifier.weight(1f)) { lang = "en"; settings.language = "en" }
-        }
-
-        // Media: ljudformat och videokvalitet (förklaras i manualen)
-        UhmCard {
-            Text(stringResource(R.string.media), fontWeight = FontWeight.ExtraBold, color = c.ink)
-            Label(stringResource(R.string.audio_format))
-            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                Choice(stringResource(R.string.audio_ogg), audioFmt == se.snc.uhmolah.AudioFormatChoice.OGG_OPUS, Modifier.weight(1f)) {
-                    audioFmt = se.snc.uhmolah.AudioFormatChoice.OGG_OPUS; settings.audioFormat = audioFmt }
-                Choice(stringResource(R.string.audio_m4a), audioFmt == se.snc.uhmolah.AudioFormatChoice.M4A_AAC, Modifier.weight(1f)) {
-                    audioFmt = se.snc.uhmolah.AudioFormatChoice.M4A_AAC; settings.audioFormat = audioFmt }
-            }
-            Label(stringResource(if (audioFmt == se.snc.uhmolah.AudioFormatChoice.OGG_OPUS) R.string.audio_ogg_sub else R.string.audio_m4a_sub))
-            Label(stringResource(R.string.camera_choice))
-            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                listOf(se.snc.uhmolah.CameraChoice.BOTH to R.string.camera_both, se.snc.uhmolah.CameraChoice.BACK to R.string.camera_back,
-                    se.snc.uhmolah.CameraChoice.FRONT to R.string.camera_front).forEach { (k, label) ->
-                    Choice(stringResource(label), camera == k, Modifier.weight(1f)) { camera = k; settings.cameraChoice = k }
+            "license" -> {
+                UhmCard(highlight = active) {
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        Text(stringResource(R.string.license_key), fontWeight = FontWeight.ExtraBold, color = c.ink, modifier = Modifier.weight(1f))
+                        if (active) Text(stringResource(R.string.license_active_badge), color = c.ok, fontWeight = FontWeight.ExtraBold, fontSize = 12.sp)
+                    }
+                    if (active && savedInfo != null) {
+                        Label(stringResource(R.string.valid_until, savedInfo.validUntil.toString()))
+                    }
+                    // Med en giltig nyckel visas inte nyckeln eller fältet; bara status och "Byt nyckel".
+                    if (active && !changeKey) {
+                        TextButton(onClick = { changeKey = true; key = ""; keyMessage = null }) { Text(stringResource(R.string.change_key) + " ›", color = c.ink) }
+                        keyMessage?.let { (ok, text) -> Text((if (ok) "✓ " else "✗ ") + text, color = if (ok) c.ok else c.warn, fontWeight = FontWeight.Bold, fontSize = 13.sp) }
+                    } else {
+                        OutlinedTextField(
+                            value = key, onValueChange = { key = it.uppercase(); keyMessage = null },
+                            placeholder = { Text("UHM2-…") }, singleLine = false, minLines = 2, maxLines = 5,
+                            keyboardOptions = KeyboardOptions(capitalization = KeyboardCapitalization.Characters),
+                            modifier = Modifier.fillMaxWidth(),
+                        )
+                        GoldButton(stringResource(R.string.confirm_key), enabled = key.isNotBlank()) {
+                            val parsed = LicenseKey.parse(key)
+                            keyMessage = when {
+                                parsed == null && LicenseKey.isOldFormat(key) -> false to ctx.getString(R.string.key_old_format)
+                                parsed == null -> false to ctx.getString(R.string.key_invalid)
+                                !LicenseKey.isValid(key) -> false to ctx.getString(R.string.key_expired, parsed.validUntil.toString())
+                                else -> {
+                                    settings.licenseKey = key; savedKey = key; changeKey = false; key = ""
+                                    true to ctx.getString(R.string.key_ok, parsed.validUntil.toString())
+                                }
+                            }
+                        }
+                        keyMessage?.let { (ok, text) ->
+                            Text((if (ok) "✓ " else "✗ ") + text, color = if (ok) c.ok else c.warn, fontWeight = FontWeight.Bold, fontSize = 13.sp)
+                        }
+                        if (active) TextButton(onClick = { changeKey = false; key = ""; keyMessage = null }) { Text(stringResource(R.string.cancel), color = c.ink) }
+                    }
+                    if (!active && keyMessage == null) Label(stringResource(R.string.license_missing))
                 }
             }
-            Label(stringResource(R.string.camera_choice_sub))
-            Label(stringResource(R.string.video_quality))
-            listOf(
-                se.snc.uhmolah.VideoQualityChoice.EFFICIENT_1080 to R.string.video_efficient,
-                se.snc.uhmolah.VideoQualityChoice.SAVE_720 to R.string.video_save,
-                se.snc.uhmolah.VideoQualityChoice.LOW_480 to R.string.video_low,
-                se.snc.uhmolah.VideoQualityChoice.BEST_1080 to R.string.video_best,
-            ).forEach { (q, label) ->
-                Choice(stringResource(label), videoQ == q, Modifier.fillMaxWidth()) { videoQ = q; settings.videoQuality = q }
-            }
-            Label(stringResource(when (videoQ) {
-                se.snc.uhmolah.VideoQualityChoice.EFFICIENT_1080 -> R.string.video_efficient_sub
-                se.snc.uhmolah.VideoQualityChoice.SAVE_720 -> R.string.video_save_sub
-                se.snc.uhmolah.VideoQualityChoice.LOW_480 -> R.string.video_low_sub
-                se.snc.uhmolah.VideoQualityChoice.BEST_1080 -> R.string.video_best_sub
-            }))
-        }
-
-        Label(stringResource(R.string.theme))
-        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            listOf(ThemeChoice.LIGHT to R.string.theme_light, ThemeChoice.DARK to R.string.theme_dark, ThemeChoice.SYSTEM to R.string.theme_system)
-                .forEach { (t, label) ->
-                    Choice(stringResource(label), theme == t, Modifier.weight(1f)) { theme = t; settings.theme = t; onThemeChanged(t) }
+            "company" -> {
+                UhmCard {
+                    Text(stringResource(R.string.company_details), fontWeight = FontWeight.ExtraBold, color = c.ink)
+                    OutlinedTextField(ceo, { ceo = it; settings.ceoName = it }, label = { Text(stringResource(R.string.ceo_name)) }, singleLine = true, modifier = Modifier.fillMaxWidth())
+                    OutlinedTextField(orgNo, { orgNo = it; settings.companyOrgNumber = it }, label = { Text(stringResource(R.string.company_org_no)) }, singleLine = true, modifier = Modifier.fillMaxWidth())
                 }
-        }
+            }
+            "bank" -> {
+                // Bankuppgifter: lagras här och skrivs in i avtalet (.docx/.pdf, punkt 7.4) och fakturan.
+                UhmCard {
+                    Text(stringResource(R.string.bank_details), fontWeight = FontWeight.ExtraBold, color = c.ink)
+                    Label(stringResource(R.string.bank_details_sub))
+                    OutlinedTextField(bank.accountHolder, { bank = bank.copy(accountHolder = it); bankMsg = "" }, label = { Text(stringResource(R.string.account_holder)) }, singleLine = true, modifier = Modifier.fillMaxWidth())
+                    OutlinedTextField(bank.bankName, { bank = bank.copy(bankName = it); bankMsg = "" }, label = { Text(stringResource(R.string.bank_name)) }, singleLine = true, modifier = Modifier.fillMaxWidth())
+                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                        OutlinedTextField(bank.clearing, { bank = bank.copy(clearing = it); bankMsg = "" }, label = { Text(stringResource(R.string.clearing)) }, singleLine = true,
+                            keyboardOptions = KeyboardOptions(keyboardType = androidx.compose.ui.text.input.KeyboardType.Number), modifier = Modifier.weight(0.4f))
+                        OutlinedTextField(bank.accountNumber, { bank = bank.copy(accountNumber = it); bankMsg = "" }, label = { Text(stringResource(R.string.account_number)) }, singleLine = true,
+                            keyboardOptions = KeyboardOptions(keyboardType = androidx.compose.ui.text.input.KeyboardType.Number), modifier = Modifier.weight(0.6f))
+                    }
+                    OutlinedTextField(bank.iban, { bank = bank.copy(iban = it.uppercase()); bankMsg = "" }, label = { Text("IBAN") }, singleLine = true,
+                        placeholder = { Text("SE45 5000 0000 0583 9825 7466") },
+                        keyboardOptions = KeyboardOptions(capitalization = KeyboardCapitalization.Characters), modifier = Modifier.fillMaxWidth())
+                    if (bank.iban.isNotBlank()) Text(
+                        if (se.snc.uhmolah.domain.Iban.isValid(bank.iban)) "✓ " + stringResource(R.string.iban_ok) else "✗ " + stringResource(R.string.iban_invalid),
+                        color = if (se.snc.uhmolah.domain.Iban.isValid(bank.iban)) c.ok else c.warn, fontSize = 13.sp, fontWeight = FontWeight.Bold)
+                    OutlinedTextField(bank.bic, { bank = bank.copy(bic = it.uppercase()); bankMsg = "" }, label = { Text("BIC/SWIFT") }, singleLine = true,
+                        keyboardOptions = KeyboardOptions(capitalization = KeyboardCapitalization.Characters), modifier = Modifier.fillMaxWidth())
+                    OutlinedTextField(bank.bankgiro, { bank = bank.copy(bankgiro = it); bankMsg = "" }, label = { Text(stringResource(R.string.bankgiro)) }, singleLine = true, modifier = Modifier.fillMaxWidth())
+                    GoldButton(stringResource(R.string.bank_save)) {
+                        val n = se.snc.uhmolah.service.BankUpdate.apply(ctx, bank)
+                        bankMsg = ctx.getString(R.string.bank_saved, n)
+                    }
+                    if (bankMsg.isNotEmpty()) Text("✓ $bankMsg", color = c.ok, fontWeight = FontWeight.Bold, fontSize = 13.sp)
+                }
+            }
+            "billing" -> {
+                UhmCard {
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        Text(stringResource(R.string.info_period), fontWeight = FontWeight.ExtraBold, color = c.ink, modifier = Modifier.weight(1f))
+                        Text("$infoSec s", color = c.accentInk, fontWeight = FontWeight.ExtraBold)
+                    }
+                    Slider(value = infoSec.toFloat(), onValueChange = { infoSec = it.toInt(); settings.infoSeconds = infoSec },
+                        valueRange = 0f..60f, steps = 11)
+                    Label(stringResource(R.string.info_period_sub))
+                }
+                UhmCard {
+                    RowKV(stringResource(R.string.rate_per_minute), "9 kr / 200 kr")
+                    RowKV(stringResource(R.string.serial_prefix), "UHM-${LocalDate.now().year}-")
+                    RowKV(stringResource(R.string.case_folder), "Download/Uhmolah/UHM-${LocalDate.now().year}-000001")
+                    RowKV(stringResource(R.string.demo_folder), "/Download/Demo")
+                }
+            }
+            "media" -> {
+                // Media: ljudformat och videokvalitet (förklaras i manualen)
+                UhmCard {
+                    Text(stringResource(R.string.media), fontWeight = FontWeight.ExtraBold, color = c.ink)
+                    Label(stringResource(R.string.audio_format))
+                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                        Choice(stringResource(R.string.audio_ogg), audioFmt == se.snc.uhmolah.AudioFormatChoice.OGG_OPUS, Modifier.weight(1f)) {
+                            audioFmt = se.snc.uhmolah.AudioFormatChoice.OGG_OPUS; settings.audioFormat = audioFmt }
+                        Choice(stringResource(R.string.audio_m4a), audioFmt == se.snc.uhmolah.AudioFormatChoice.M4A_AAC, Modifier.weight(1f)) {
+                            audioFmt = se.snc.uhmolah.AudioFormatChoice.M4A_AAC; settings.audioFormat = audioFmt }
+                    }
+                    Label(stringResource(if (audioFmt == se.snc.uhmolah.AudioFormatChoice.OGG_OPUS) R.string.audio_ogg_sub else R.string.audio_m4a_sub))
+                    Label(stringResource(R.string.camera_choice))
+                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                        listOf(se.snc.uhmolah.CameraChoice.BOTH to R.string.camera_both, se.snc.uhmolah.CameraChoice.BACK to R.string.camera_back,
+                            se.snc.uhmolah.CameraChoice.FRONT to R.string.camera_front).forEach { (k, label) ->
+                            Choice(stringResource(label), camera == k, Modifier.weight(1f)) { camera = k; settings.cameraChoice = k }
+                        }
+                    }
+                    Label(stringResource(R.string.camera_choice_sub))
+                    Label(stringResource(R.string.video_quality))
+                    listOf(
+                        se.snc.uhmolah.VideoQualityChoice.EFFICIENT_1080 to R.string.video_efficient,
+                        se.snc.uhmolah.VideoQualityChoice.SAVE_720 to R.string.video_save,
+                        se.snc.uhmolah.VideoQualityChoice.LOW_480 to R.string.video_low,
+                        se.snc.uhmolah.VideoQualityChoice.BEST_1080 to R.string.video_best,
+                    ).forEach { (q, label) ->
+                        Choice(stringResource(label), videoQ == q, Modifier.fillMaxWidth()) { videoQ = q; settings.videoQuality = q }
+                    }
+                    Label(stringResource(when (videoQ) {
+                        se.snc.uhmolah.VideoQualityChoice.EFFICIENT_1080 -> R.string.video_efficient_sub
+                        se.snc.uhmolah.VideoQualityChoice.SAVE_720 -> R.string.video_save_sub
+                        se.snc.uhmolah.VideoQualityChoice.LOW_480 -> R.string.video_low_sub
+                        se.snc.uhmolah.VideoQualityChoice.BEST_1080 -> R.string.video_best_sub
+                    }))
+                }
+            }
+            "permissions" -> {
+                UhmCard(highlight = CallAudio.canRecordBothSides(ctx)) {
+                    Text(stringResource(R.string.system_mode), fontWeight = FontWeight.ExtraBold, color = c.ink)
+                    Label(stringResource(if (CallAudio.canRecordBothSides(ctx)) R.string.call_audio_both else R.string.system_mode_off))
+                    if (!CallAudio.isTargetDevice()) Label(stringResource(R.string.not_target_device))
+                }
+                GoldButton(stringResource(R.string.permissions) + " ›", onClick = onPermissions)
+            }
+            "appearance" -> {
+                Label(stringResource(R.string.language))
+                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    Choice("Svenska", lang == "sv", Modifier.weight(1f)) { lang = "sv"; settings.language = "sv" }
+                    Choice("English", lang == "en", Modifier.weight(1f)) { lang = "en"; settings.language = "en" }
+                }
 
-        Label(stringResource(R.string.icon_color))
-        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            Choice(stringResource(R.string.icon_dark), icon == IconChoice.DARK, Modifier.weight(1f)) { icon = IconChoice.DARK; AppIcon.set(ctx, icon) }
-            Choice(stringResource(R.string.icon_light), icon == IconChoice.LIGHT, Modifier.weight(1f)) { icon = IconChoice.LIGHT; AppIcon.set(ctx, icon) }
-        }
-        Label(stringResource(R.string.icon_color_sub))
+                Label(stringResource(R.string.theme))
+                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    listOf(ThemeChoice.LIGHT to R.string.theme_light, ThemeChoice.DARK to R.string.theme_dark, ThemeChoice.SYSTEM to R.string.theme_system)
+                        .forEach { (t, label) ->
+                            Choice(stringResource(label), theme == t, Modifier.weight(1f)) { theme = t; settings.theme = t; onThemeChanged(t) }
+                        }
+                }
 
-        UhmCard {
-            Text(stringResource(R.string.manual_update), fontWeight = FontWeight.ExtraBold, color = c.ink)
-            Label(stringResource(R.string.version_installed, BuildConfig.VERSION_NAME))
-            GoldButton(stringResource(R.string.check_update), onClick = onUpdates)
+                Label(stringResource(R.string.icon_color))
+                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    Choice(stringResource(R.string.icon_dark), icon == IconChoice.DARK, Modifier.weight(1f)) { icon = IconChoice.DARK; AppIcon.set(ctx, icon) }
+                    Choice(stringResource(R.string.icon_light), icon == IconChoice.LIGHT, Modifier.weight(1f)) { icon = IconChoice.LIGHT; AppIcon.set(ctx, icon) }
+                }
+                Label(stringResource(R.string.icon_color_sub))
+            }
+            "update" -> {
+                UhmCard {
+                    Text(stringResource(R.string.manual_update), fontWeight = FontWeight.ExtraBold, color = c.ink)
+                    Label(stringResource(R.string.version_installed, BuildConfig.VERSION_NAME))
+                    GoldButton(stringResource(R.string.check_update), onClick = onUpdates)
+                }
+            }
+            else -> {}
         }
-        Text(stringResource(R.string.developed_by), color = c.mute, fontSize = 12.sp, textAlign = TextAlign.Center, modifier = Modifier.fillMaxWidth())
     }
 }
 
@@ -288,22 +344,35 @@ fun SignatureSetupScreen(onBack: () -> Unit) {
             key(sigVersion, s) { se.snc.uhmolah.ui.SignatureBlock(caption = AppSettings(ctx).company().let { "${it.name} · ${it.ceoName}" }) }
         }
 
-        UhmCard {
-            Text(stringResource(R.string.signature), fontWeight = FontWeight.ExtraBold, color = c.ink)
-            val sig = remember(sigVersion) { repo.signatureBitmap() }
-            Box(
-                Modifier.fillMaxWidth().height(140.dp).background(c.paper).border(1.dp, c.line),
-                contentAlignment = Alignment.Center,
-            ) {
-                if (sig != null) androidx.compose.foundation.Image(sig.asImageBitmap(), contentDescription = stringResource(R.string.signature), modifier = Modifier.fillMaxSize().padding(12.dp))
-                else Label(stringResource(R.string.no_signature_yet))
+        // Tre signaturer: välj vilken som används i dokumenten. Signera öppnar helskärm med menyn på sidan.
+        var active by remember { mutableIntStateOf(repo.activeSlot) }
+        (1..SignatureSealRepository.SLOTS).forEach { slot ->
+            val sig = remember(sigVersion, slot) { repo.signatureBitmap(slot) }
+            UhmCard(highlight = active == slot) {
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Text(stringResource(R.string.signature_n, slot), fontWeight = FontWeight.ExtraBold, color = c.ink, modifier = Modifier.weight(1f))
+                    if (active == slot) Text(stringResource(R.string.signature_in_use), color = c.ok, fontWeight = FontWeight.ExtraBold, fontSize = 12.sp)
+                }
+                Box(
+                    Modifier.fillMaxWidth().height(110.dp).background(c.paper).border(1.dp, c.line).clickable(enabled = sig != null) {
+                        repo.activeSlot = slot; active = slot; sigVersion++
+                    },
+                    contentAlignment = Alignment.Center,
+                ) {
+                    if (sig != null) androidx.compose.foundation.Image(sig.asImageBitmap(), contentDescription = stringResource(R.string.signature_n, slot), modifier = Modifier.fillMaxSize().padding(10.dp))
+                    else Label(stringResource(R.string.signature_slot_empty))
+                }
+                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    if (sig != null && active != slot) PlainButton(stringResource(R.string.signature_use), Modifier.weight(1f)) { repo.activeSlot = slot; active = slot; sigVersion++ }
+                    GoldButton(stringResource(if (sig == null) R.string.signature_sign else R.string.edit_signature), Modifier.weight(1f)) {
+                        signLauncher.launch(android.content.Intent(ctx, se.snc.uhmolah.contract.SignActivity::class.java)
+                            .putExtra(se.snc.uhmolah.contract.SignActivity.EXTRA_SLOT, slot))
+                    }
+                }
+                if (sig != null) TextButton(onClick = { repo.deleteSignature(slot); sigVersion++ }) { Text(stringResource(R.string.delete_signature), color = c.warn) }
             }
-            GoldButton(stringResource(if (sig == null) R.string.sign_landscape else R.string.edit_signature)) {
-                signLauncher.launch(android.content.Intent(ctx, se.snc.uhmolah.contract.SignActivity::class.java))
-            }
-            if (sig != null) PlainButton(stringResource(R.string.delete_signature)) { repo.deleteSignature(); sigVersion++ }
-            Label(stringResource(R.string.sign_landscape_sub))
         }
+        Label(stringResource(R.string.sign_landscape_sub))
 
         UhmCard {
             Row(verticalAlignment = Alignment.CenterVertically) {

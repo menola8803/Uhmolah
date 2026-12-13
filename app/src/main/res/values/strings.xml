@@ -244,4 +244,18 @@
     <string name="account_number">Kontonummer</string>
     <string name="bank_save">Spara och uppdatera dokument</string>
     <string name="bank_saved">Sparat. Dokumenten i %1$d ärenden är uppdaterade.</string>
+    <string name="info_period">Informationstid</string>
+    <string name="info_period_sub">Tiden i början av samtalet då du informerar motparten. Inspelning och debitering startar när den har gått (0–60 s).</string>
+    <string name="billing">Debitering</string>
+    <string name="appearance">Språk och utseende</string>
+    <string name="license_missing_short">Saknas</string>
+    <string name="not_filled_in">Inte ifyllt</string>
+    <string name="media_summary">.ogg · båda kamerorna · 1080p</string>
+    <string name="signatures_count">3 signaturer, sigill</string>
+    <string name="call_audio_short">Samtalsljud båda parter</string>
+    <string name="signature_n">Signatur %1$d</string>
+    <string name="signature_use">Använd</string>
+    <string name="signature_sign">Signera</string>
+    <string name="signature_slot_empty">Tom – tryck Signera</string>
+    <string name="signature_in_use">ANVÄNDS</string>
 </resources>
