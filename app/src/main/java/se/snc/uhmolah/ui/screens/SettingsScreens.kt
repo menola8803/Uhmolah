@@ -330,25 +330,7 @@ fun SettingsScreen(
                 }
             }
             "permissions" -> {
-                UhmCard(highlight = CallAudio.canRecordBothSides(ctx)) {
-                    Text(stringResource(R.string.system_mode), fontWeight = FontWeight.ExtraBold, color = c.ink)
-                    Label(stringResource(if (CallAudio.canRecordBothSides(ctx)) R.string.call_audio_both else R.string.system_mode_off))
-                    if (!CallAudio.isTargetDevice()) Label(stringResource(R.string.not_target_device))
-                    // Steg för steg: var stannar rotmodulen?
-                    val chk = remember { CallAudio.check(ctx) }
-                    listOf(
-                        chk.apkInSystem to R.string.module_check_mounted,
-                        chk.runsAsSystemApp to R.string.module_check_system_app,
-                        chk.permissionGranted to R.string.module_check_permission,
-                    ).forEach { (ok, label) ->
-                        Text((if (ok) "✓ " else "✗ ") + stringResource(label), color = if (ok) c.ok else c.warn, fontWeight = FontWeight.Bold, fontSize = 13.sp)
-                    }
-                    when {
-                        !chk.apkInSystem -> Label(stringResource(R.string.module_hint_not_mounted))
-                        !chk.runsAsSystemApp -> Label(stringResource(R.string.module_hint_reboot))
-                        !chk.permissionGranted -> Label(stringResource(R.string.module_hint_permission))
-                    }
-                }
+                SystemModeCard()
                 GoldButton(stringResource(R.string.permissions) + " ›", onClick = onPermissions)
             }
             "appearance" -> {
@@ -686,5 +668,31 @@ fun UpdateScreen(onBack: () -> Unit) {
             }
         }
         Text(stringResource(R.string.developed_by), color = c.mute, fontSize = 12.sp, textAlign = TextAlign.Center, modifier = Modifier.fillMaxWidth())
+    }
+}
+
+/** Samtalsljud från båda parter: rotmodulens tre kontroller med råd. Visas i Behörigheter. */
+@Composable
+fun SystemModeCard() {
+    val c = LocalUhm.current
+    val ctx = LocalContext.current
+    UhmCard(highlight = CallAudio.canRecordBothSides(ctx)) {
+        Text(stringResource(R.string.system_mode), fontWeight = FontWeight.ExtraBold, color = c.ink)
+        Label(stringResource(if (CallAudio.canRecordBothSides(ctx)) R.string.call_audio_both else R.string.system_mode_off))
+        if (!CallAudio.isTargetDevice()) Label(stringResource(R.string.not_target_device))
+        // Steg för steg: var stannar rotmodulen?
+        val chk = remember { CallAudio.check(ctx) }
+        listOf(
+            chk.apkInSystem to R.string.module_check_mounted,
+            chk.runsAsSystemApp to R.string.module_check_system_app,
+            chk.permissionGranted to R.string.module_check_permission,
+        ).forEach { (ok, label) ->
+            Text((if (ok) "✓ " else "✗ ") + stringResource(label), color = if (ok) c.ok else c.warn, fontWeight = FontWeight.Bold, fontSize = 13.sp)
+        }
+        when {
+            !chk.apkInSystem -> Label(stringResource(R.string.module_hint_not_mounted))
+            !chk.runsAsSystemApp -> Label(stringResource(R.string.module_hint_reboot))
+            !chk.permissionGranted -> Label(stringResource(R.string.module_hint_permission))
+        }
     }
 }

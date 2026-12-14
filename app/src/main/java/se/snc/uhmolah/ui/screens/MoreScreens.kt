@@ -159,6 +159,8 @@ fun PermissionsScreen(onBack: () -> Unit) {
         verticalArrangement = Arrangement.spacedBy(12.dp),
     ) {
         Header(stringResource(R.string.permissions), crumb = stringResource(R.string.settings), onBack = onBack)
+        // Samtalsljud (rotmodulen) överst, så att kontrollerna syns direkt.
+        SystemModeCard()
         PermissionsPanel()
     }
 }
