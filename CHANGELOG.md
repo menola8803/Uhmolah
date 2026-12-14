@@ -2,6 +2,14 @@
 
 Varje avsnitt visas i appen under Uppdateringar, på svenska eller engelska efter appens språk. Svenska först, sedan rubriken ### English och samma punkter på engelska. Manualen i appen (ManualScreen.kt) och README uppdateras i samma version som funktionen.
 
+## 1.1.11
+
+- Behörigheter: telefonen visas som OnePlus 13R och varningen om fel enhet försvinner på OnePlus 13R
+
+### English
+
+- Permissions: the phone is shown as OnePlus 13R and the wrong-device warning disappears on OnePlus 13R
+
 ## 1.1.10
 
 - WhatsApp utan frågan om skärmdelning: rotmodulen tillåter Uhmolah att spela in skärm och ljud direkt (uppdatera modulen och starta om). Ny kontroll under Behörigheter

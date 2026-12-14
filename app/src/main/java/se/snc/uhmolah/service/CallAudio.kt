@@ -17,9 +17,8 @@ object CallAudio {
         val oneplus13r = Build.DEVICE.equals("giulia", ignoreCase = true) ||
             Build.MODEL.uppercase() in setOf("CPH2691", "CPH2645", "CPH2647") || Build.MODEL.contains("13R", ignoreCase = true)
         // LineageOS: egenskapen ro.lineage.version finns (Build.DISPLAY innehåller inte alltid "lineage").
-        val lineage = sysProp("ro.lineage.version").isNotBlank() || sysProp("ro.lineage.build.version").isNotBlank() ||
-            Build.DISPLAY.contains("lineage", ignoreCase = true) || Build.FINGERPRINT.contains("lineage", ignoreCase = true)
-        return oneplus13r && lineage
+        // Varningen gäller bara annan telefon. LineageOS-egenskaperna går inte alltid att läsa för appar.
+        return oneplus13r
     }
 
     /** Läser en systemegenskap med getprop (dolda API:er är spärrade för appar). */
@@ -31,7 +30,15 @@ object CallAudio {
     /** Visas i kortet: modell, kodnamn och LineageOS-version, så att det syns vad appen ser. */
     fun deviceText(): String {
         val ver = sysProp("ro.lineage.version").ifBlank { sysProp("ro.lineage.build.version") }
-        return "${Build.MANUFACTURER} ${Build.MODEL} (${Build.DEVICE}) · " + (if (ver.isNotBlank()) "LineageOS $ver" else "Android ${Build.VERSION.RELEASE}")
+        val lineageFiles = java.io.File("/system/framework/org.lineageos.platform.jar").exists() ||
+            java.io.File("/system/framework/lineage-sdk.jar").exists()
+        val os = when {
+            ver.isNotBlank() -> "LineageOS $ver"
+            lineageFiles -> "LineageOS · Android ${Build.VERSION.RELEASE}"
+            else -> "Android ${Build.VERSION.RELEASE}"
+        }
+        val model = if (Build.MODEL.uppercase() in setOf("CPH2691", "CPH2645", "CPH2647")) "OnePlus 13R (${Build.MODEL})" else "${Build.MANUFACTURER} ${Build.MODEL}"
+        return "$model · $os"
     }
 
     /** Kontroll i Inställningar › Behörigheter: var stannar installationen av rotmodulen? */
