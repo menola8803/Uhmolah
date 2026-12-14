@@ -68,9 +68,9 @@
     <string name="source">Källa</string>
     <string name="src_app_call">Appsamtal · WA, Zoom, Teams</string>
     <string name="src_call">Telefonsamtal</string>
-    <string name="src_media">Media i mobilen</string>
-    <string name="src_mic">Mikrofon</string>
-    <string name="src_video">Video · båda kamerorna</string>
+    <string name="src_media">Skärminspelning</string>
+    <string name="src_mic">Röstinspelning</string>
+    <string name="src_video">Videoinspelning</string>
     <string name="start">Start</string>
     <string name="start_timer">Starta timer</string>
     <string name="started_at">Start %1$s</string>
@@ -357,4 +357,7 @@
     <string name="info_message_saved">Meddelandet ”%1$s” har sparats</string>
     <string name="info_message_removed">Meddelandet ”%1$s” har tagits bort</string>
     <string name="saved_case">Sparat. Avtal och faktura finns i Download/Uhmolah/%1$s/</string>
+    <string name="src_mic_sub">Röstinspelning: spelar in med mikrofonen (.ogg eller .m4a).</string>
+    <string name="src_video_sub">Videoinspelning: fram- och bakkameran samtidigt i en film, med ljud.</string>
+    <string name="src_media_sub">Skärminspelning: spelar in det som visas och hörs i mobilen, t.ex. ett videosamtal eller en video som spelas upp.</string>
 </resources>

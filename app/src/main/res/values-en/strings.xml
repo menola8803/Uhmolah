@@ -67,9 +67,9 @@
     <string name="source">Source</string>
     <string name="src_app_call">App call · WA, Zoom, Teams</string>
     <string name="src_call">Phone call</string>
-    <string name="src_media">Media on phone</string>
-    <string name="src_mic">Microphone</string>
-    <string name="src_video">Video · both cameras</string>
+    <string name="src_media">Screen recording</string>
+    <string name="src_mic">Voice recording</string>
+    <string name="src_video">Video recording</string>
     <string name="start">Start</string>
     <string name="start_timer">Start timer</string>
     <string name="started_at">Started %1$s</string>
@@ -356,4 +356,7 @@
     <string name="info_message_saved">The message “%1$s” has been saved</string>
     <string name="info_message_removed">The message “%1$s” has been removed</string>
     <string name="saved_case">Saved. The agreement and invoice are in Download/Uhmolah/%1$s/</string>
+    <string name="src_mic_sub">Voice recording: records with the microphone (.ogg or .m4a).</string>
+    <string name="src_video_sub">Video recording: the front and back camera at the same time in one film, with sound.</string>
+    <string name="src_media_sub">Screen recording: records what is shown and heard on the phone, e.g. a video call or a video being played.</string>
 </resources>

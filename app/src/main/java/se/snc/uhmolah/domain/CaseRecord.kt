@@ -17,7 +17,7 @@ enum class Channel(val sv: String, val en: String) {
     TEAMS("Teams", "Teams"),
     VOICE_MANUAL("Röstinspelning (manuell)", "Voice recording (manual)"),
     VIDEO_MANUAL("Videoinspelning (manuell)", "Video recording (manual)"),
-    MEDIA("Media i mobilen", "Media on the phone");
+    MEDIA("Skärminspelning (bild och ljud från mobilen)", "Screen recording (picture and sound from the phone)");
 
     fun label(lang: String) = if (lang == "en") en else sv
 

@@ -109,8 +109,8 @@ object ContractText {
     private fun channel(s: Source, en: Boolean) = when (s) {
         Source.PHONE_CALL -> if (en) "Telephone call" else "Telefonsamtal"
         Source.APP_CALL -> if (en) "App call (WhatsApp)" else "Appsamtal (WhatsApp)"
-        Source.MICROPHONE -> if (en) "Microphone" else "Mikrofon"
-        Source.MEDIA -> if (en) "Media on the phone" else "Media i mobilen"
+        Source.MICROPHONE -> if (en) "Voice recording (microphone)" else "Röstinspelning (mikrofon)"
+        Source.MEDIA -> if (en) "Screen recording (picture and sound from the phone)" else "Skärminspelning (bild och ljud från mobilen)"
         Source.DUAL_VIDEO -> if (en) "Video, front and back camera" else "Video, fram- och bakkamera"
     }
 

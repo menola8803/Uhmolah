@@ -122,18 +122,22 @@ fun HomeScreen(onStarted: () -> Unit, onSettings: () -> Unit, onArchive: () -> U
         }
 
         Label(stringResource(R.string.source))
+        // Tre inspelningssätt med ikon: röst (mikrofon), video (båda kamerorna) och skärm (bild och ljud från mobilen).
         val options = listOf(
-            Source.MICROPHONE to R.string.src_mic, Source.DUAL_VIDEO to R.string.src_video,
-            Source.MEDIA to R.string.src_media,
+            Triple(Source.MICROPHONE, R.string.src_mic, se.snc.uhmolah.ui.SourceIcon.MIC),
+            Triple(Source.DUAL_VIDEO, R.string.src_video, se.snc.uhmolah.ui.SourceIcon.VIDEO),
+            Triple(Source.MEDIA, R.string.src_media, se.snc.uhmolah.ui.SourceIcon.SCREEN),
         )
-        options.chunked(2).forEach { row ->
-            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                row.forEach { (s, label) ->
-                    Choice(stringResource(label), source == s, Modifier.weight(1f)) { source = s; settings.source = s }
-                }
-                if (row.size == 1) Spacer(Modifier.weight(1f))
+        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            options.forEach { (s, label, icon) ->
+                Choice(stringResource(label), source == s, Modifier.weight(1f).heightIn(min = 92.dp), icon = icon) { source = s; settings.source = s }
             }
         }
+        Text(stringResource(when (source) {
+            Source.DUAL_VIDEO -> R.string.src_video_sub
+            Source.MEDIA -> R.string.src_media_sub
+            else -> R.string.src_mic_sub
+        }), color = c.mute, fontSize = 12.sp)
 
 
         GoldButton(stringResource(R.string.start_timer)) {

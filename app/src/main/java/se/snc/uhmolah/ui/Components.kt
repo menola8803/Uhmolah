@@ -126,7 +126,7 @@ fun PlainButton(text: String, modifier: Modifier = Modifier, onClick: () -> Unit
 
 /** Valbar ruta (källa, tema, språk, format). */
 @Composable
-fun Choice(text: String, selected: Boolean, modifier: Modifier = Modifier, singleLine: Boolean = false, onClick: () -> Unit) {
+fun Choice(text: String, selected: Boolean, modifier: Modifier = Modifier, singleLine: Boolean = false, icon: SourceIcon? = null, onClick: () -> Unit) {
     val c = LocalUhm.current
     OutlinedButton(
         onClick = onClick, modifier = modifier.heightIn(min = 48.dp),
@@ -140,6 +140,7 @@ fun Choice(text: String, selected: Boolean, modifier: Modifier = Modifier, singl
     ) {
         // Alif-stil: valt alternativ i guld med ett kort streck under texten.
         Column(horizontalAlignment = Alignment.CenterHorizontally) {
+            if (icon != null) SourceIconView(icon, androidx.compose.material3.LocalContentColor.current, Modifier.padding(bottom = 4.dp).size(26.dp))
             // En rad, centrerad (t.ex. filändelserna docx, odt, pdf … får inte brytas mitt i ordet)
             Text(text, fontWeight = if (selected) FontWeight.ExtraBold else FontWeight.Medium, fontSize = 13.sp,
                 maxLines = if (singleLine) 1 else 2, softWrap = !singleLine, textAlign = androidx.compose.ui.text.style.TextAlign.Center)
@@ -250,3 +251,47 @@ fun androidx.compose.ui.Modifier.sideScrollbar(
     drawRoundRect(track, androidx.compose.ui.geometry.Offset(x, inset), androidx.compose.ui.geometry.Size(w, trackH), r)
     drawRoundRect(thumb, androidx.compose.ui.geometry.Offset(x, y), androidx.compose.ui.geometry.Size(w, thumbH), r)
 })
+
+/** Små linjeikoner för inspelningssätten (ritas i knappens textfärg). */
+enum class SourceIcon { MIC, VIDEO, SCREEN }
+
+@Composable
+fun SourceIconView(icon: SourceIcon, color: androidx.compose.ui.graphics.Color, modifier: Modifier = Modifier.size(26.dp)) {
+    androidx.compose.foundation.Canvas(modifier) {
+        val w = size.width; val h = size.height
+        val sw = 2.dp.toPx()
+        val st = androidx.compose.ui.graphics.drawscope.Stroke(width = sw, cap = androidx.compose.ui.graphics.StrokeCap.Round)
+        fun line(x1: Float, y1: Float, x2: Float, y2: Float) =
+            drawLine(color, androidx.compose.ui.geometry.Offset(x1 * w, y1 * h), androidx.compose.ui.geometry.Offset(x2 * w, y2 * h), sw, androidx.compose.ui.graphics.StrokeCap.Round)
+        when (icon) {
+            SourceIcon.MIC -> {
+                // Mikrofon: kapsel, båge, fot
+                drawRoundRect(color, androidx.compose.ui.geometry.Offset(0.36f * w, 0.06f * h), androidx.compose.ui.geometry.Size(0.28f * w, 0.50f * h),
+                    androidx.compose.ui.geometry.CornerRadius(0.14f * w), style = st)
+                drawArc(color, 0f, 180f, false, androidx.compose.ui.geometry.Offset(0.22f * w, 0.24f * h), androidx.compose.ui.geometry.Size(0.56f * w, 0.48f * h), style = st)
+                line(0.5f, 0.72f, 0.5f, 0.90f); line(0.34f, 0.92f, 0.66f, 0.92f)
+            }
+            SourceIcon.VIDEO -> {
+                // Videokamera: hus och objektiv
+                drawRoundRect(color, androidx.compose.ui.geometry.Offset(0.06f * w, 0.26f * h), androidx.compose.ui.geometry.Size(0.60f * w, 0.48f * h),
+                    androidx.compose.ui.geometry.CornerRadius(0.08f * w), style = st)
+                val p = androidx.compose.ui.graphics.Path().apply {
+                    moveTo(0.66f * w, 0.44f * h); lineTo(0.94f * w, 0.28f * h); lineTo(0.94f * w, 0.72f * h); lineTo(0.66f * w, 0.56f * h)
+                }
+                drawPath(p, color, style = androidx.compose.ui.graphics.drawscope.Stroke(width = sw, join = androidx.compose.ui.graphics.StrokeJoin.Round))
+                drawCircle(color, 0.035f * w, androidx.compose.ui.geometry.Offset(0.18f * w, 0.38f * h))
+            }
+            SourceIcon.SCREEN -> {
+                // Mobilskärm med spela-triangel och ljudvåg
+                drawRoundRect(color, androidx.compose.ui.geometry.Offset(0.24f * w, 0.04f * h), androidx.compose.ui.geometry.Size(0.46f * w, 0.92f * h),
+                    androidx.compose.ui.geometry.CornerRadius(0.08f * w), style = st)
+                line(0.42f, 0.86f, 0.52f, 0.86f)
+                val tri = androidx.compose.ui.graphics.Path().apply {
+                    moveTo(0.40f * w, 0.34f * h); lineTo(0.56f * w, 0.45f * h); lineTo(0.40f * w, 0.56f * h); close()
+                }
+                drawPath(tri, color)
+                drawArc(color, -50f, 100f, false, androidx.compose.ui.geometry.Offset(0.66f * w, 0.32f * h), androidx.compose.ui.geometry.Size(0.22f * w, 0.26f * h), style = st)
+            }
+        }
+    }
+}

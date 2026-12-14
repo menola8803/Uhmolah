@@ -6,6 +6,7 @@ Varje avsnitt visas i appen under Uppdateringar, på svenska eller engelska efte
 
 - Hela texten för informationsmeddelandet visas i Inställningar, i en ruta som kan scrollas, med en scrollist på sidan (även på inspelningsskärmen)
 - Spara-knapp i varje meny i Inställningar (Företagsuppgifter, Bankuppgifter, Debitering, Media, Utseende, Signatur och sigill) med bekräftelse att det har sparats, och en varning när ändringar inte är sparade
+- Startsidan: Röstinspelning, Videoinspelning och Skärminspelning (tidigare Mikrofon, Video och Media i mobilen) med en ikon på varje knapp och en förklaring under
 - Alla knappar har samma stil som Alif: mörk yta, tunn guldkant och guldtext; valt alternativ i guld med ett streck under, och tillbaka-knappen i en guldram
 - Bekräftelse när en signatur, sigillbild, ett informationsmeddelande eller ett ärendes dokument har sparats
 
@@ -13,6 +14,7 @@ Varje avsnitt visas i appen under Uppdateringar, på svenska eller engelska efte
 
 - The full text of the information message is shown in Settings, in a box that can be scrolled, with a scrollbar on the side (also on the recording screen)
 - Save button in every menu in Settings (Company details, Bank details, Billing, Media, Appearance, Signature and seal) with a confirmation that it has been saved, and a warning when changes are not saved
+- Start page: Voice recording, Video recording and Screen recording (previously Microphone, Video and Media on phone) with an icon on each button and an explanation below
 - All buttons share the Alif style: dark surface, thin gold border and gold text; the selected option in gold with a line underneath, and the back button in a gold frame
 - Confirmation when a signature, seal image, information message or a case's documents have been saved
 

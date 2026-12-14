@@ -11,7 +11,7 @@ Developed by: Shakoor
 ## Features
 
 - **Timer and serial number:** every case gets a serial number, `UHM-YYYY-NNNNNN`. File names build on it: `-S01` screenshot, `-B01` photo, `-V01` video, `-R01` voice.
-- **Sources:** microphone, media on the phone, phone calls, app calls (WhatsApp, Zoom, Teams; recorded as screen recording with audio, `-V01_skarm.mp4`) and video with the front and back camera at once.
+- **Recording methods on the start page (with icons):** voice recording (microphone), video recording (front and back camera in one film) and screen recording (picture and sound from the phone). Also phone calls, app calls (WhatsApp, Zoom, Teams; recorded as screen recording with audio, `-V01_skarm.mp4`) and video with the front and back camera at once.
 - **Hang up = stop:** when a phone or WhatsApp call ends, the timer stops and the case is completed (WhatsApp needs notification access).
 - **Calls are started before you answer:** when a phone or WhatsApp call rings, a notification with *Start timer* / *Start recording* appears on top of the call screen. The timer, information period and recording start when you answer; an unanswered call leaves no case. The phone number is filled in automatically.
 - **Voice, dual video and media** are started in the app.
@@ -98,7 +98,7 @@ The app works as a normal app, but as a **system app** it can record more:
 |---|---|---|
 | Phone call | Microphone (turn on the speaker) | Both parties digitally from the call |
 | WhatsApp call | Usually silent: Android blocks other apps while WhatsApp uses the microphone | Other party digitally from WhatsApp's audio; your voice from the microphone |
-| Media on the phone | Microphone + internal audio | Microphone + internal audio |
+| Screen recording | Microphone + internal audio | Microphone + internal audio |
 | Zoom, Teams | Record with Zoom's or Teams' own recording | Same |
 | Microphone | Microphone | Microphone |
 
