@@ -13,12 +13,15 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
@@ -160,8 +163,23 @@ private fun MediaPlayers(r: CaseRecord, withDocuments: Boolean = false) {
         }
     }
     var playing by remember { mutableStateOf<String?>(null) }
+    // Filen som ligger i spelaren (spelar eller pausad), och var i filen man är.
+    var loaded by remember { mutableStateOf<String?>(null) }
+    var posMs by remember { mutableIntStateOf(0) }
     val player = remember { arrayOfNulls<MediaPlayer>(1) }
     DisposableEffect(Unit) { onDispose { player[0]?.release(); player[0] = null } }
+    LaunchedEffect(playing) {
+        while (playing != null) { posMs = runCatching { player[0]?.currentPosition ?: 0 }.getOrDefault(0); kotlinx.coroutines.delay(200) }
+    }
+    fun load(f: se.snc.uhmolah.storage.CaseStorage.CaseFile): MediaPlayer? {
+        if (loaded != f.name || player[0] == null) {
+            player[0]?.release()
+            player[0] = MediaPlayer.create(ctx, f.uri)?.apply { setOnCompletionListener { playing = null; posMs = 0; seekTo(0) } }
+            loaded = if (player[0] != null) f.name else null
+            posMs = 0
+        }
+        return player[0]
+    }
     if (files.isEmpty()) {
         Text("● " + stringResource(R.string.no_recording_files), color = c.warn, fontWeight = FontWeight.Bold, fontSize = 13.sp)
         r.audioError?.let { Label(stringResource(R.string.audio_failed, it)) }
@@ -176,9 +194,11 @@ private fun MediaPlayers(r: CaseRecord, withDocuments: Boolean = false) {
                         if (kind == MediaKind.VOICE) {
                             if (playing == f.name) { player[0]?.pause(); playing = null }
                             else {
-                                player[0]?.release()
-                                player[0] = MediaPlayer.create(ctx, f.uri)?.apply { setOnCompletionListener { playing = null }; start() }
-                                playing = if (player[0] != null) f.name else null
+                                // Fortsätter där man pausade eller spolade.
+                                if (playing != null && playing != f.name) player[0]?.pause()
+                                val mp = load(f)
+                                mp?.start()
+                                playing = if (mp != null) f.name else null
                             }
                         } else {
                             val view = Intent(Intent.ACTION_VIEW).setDataAndType(f.uri, f.mime)
@@ -192,6 +212,29 @@ private fun MediaPlayers(r: CaseRecord, withDocuments: Boolean = false) {
                     Text(f.name, color = c.ink, fontFamily = FontFamily.Monospace, fontSize = 12.sp)
                     Label("${kind.label(if (AppSettings(ctx).language == "en") "en" else "sv")} · " +
                         se.snc.uhmolah.domain.MediaFileInfo(f.name, kind, f.sizeBytes).sizeText(AppSettings(ctx).language))
+                }
+            }
+            if (kind == MediaKind.VOICE && r.audioPeak == 0)
+                Text("● " + stringResource(R.string.audio_silent_file), color = c.warn, fontWeight = FontWeight.Bold, fontSize = 12.sp)
+            // Spola i ljudfilen: dra i reglaget. Tiden visas som nu / total.
+            if (kind == MediaKind.VOICE) {
+                val durMs = remember(f.uri) {
+                    runCatching {
+                        val mmr = android.media.MediaMetadataRetriever()
+                        try { mmr.setDataSource(ctx, f.uri); mmr.extractMetadata(android.media.MediaMetadataRetriever.METADATA_KEY_DURATION)?.toInt() ?: 0 }
+                        finally { mmr.release() }
+                    }.getOrDefault(0)
+                }
+                val here = if (loaded == f.name) posMs else 0
+                if (durMs > 0) {
+                    androidx.compose.material3.Slider(
+                        value = here.coerceIn(0, durMs).toFloat(),
+                        onValueChange = { v -> load(f)?.seekTo(v.toInt()); posMs = v.toInt() },
+                        valueRange = 0f..durMs.toFloat(),
+                        colors = androidx.compose.material3.SliderDefaults.colors(thumbColor = c.gold, activeTrackColor = c.gold, inactiveTrackColor = c.line),
+                    )
+                    fun mmss(ms: Int) = "%d:%02d".format(ms / 60000, (ms / 1000) % 60)
+                    Row { Label(mmss(here)); Spacer(Modifier.weight(1f)); Label(mmss(durMs)) }
                 }
             }
         }

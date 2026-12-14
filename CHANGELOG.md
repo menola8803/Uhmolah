@@ -2,6 +2,16 @@
 
 Varje avsnitt visas i appen under Uppdateringar, på svenska eller engelska efter appens språk. Svenska först, sedan rubriken ### English och samma punkter på engelska. Manualen i appen (ManualScreen.kt) och README uppdateras i samma version som funktionen.
 
+## 1.1.8
+
+- Spola i ljudfiler: reglage med tid (nu / total) under varje ljudfil i Filer i ärendet; paus fortsätter där man var
+- Tyst inspelning upptäcks: varning efter 10 sekunder utan ljudnivå, och filen markeras Tyst inspelning
+
+### English
+
+- Seek in audio files: a slider with time (now / total) under each audio file in Files in the case; pause resumes where you were
+- Silent recording is detected: a warning after 10 seconds without sound level, and the file is marked Silent recording
+
 ## 1.1.7
 
 - Hela texten för informationsmeddelandet visas i Inställningar, i en ruta som kan scrollas, med en scrollist på sidan (även på inspelningsskärmen)

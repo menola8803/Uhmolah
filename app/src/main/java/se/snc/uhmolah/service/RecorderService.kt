@@ -211,9 +211,33 @@ class RecorderService : LifecycleService() {
         }
         recorderFd = fd; recorderUri = uri
         RecordingSession.update { it.copy(files = it.files + name) }
+        watchLevel()
         // Utan rotmodulen ger Android ofta bara tystnad från mikrofonen under ett telefonsamtal.
         if (record.source == Source.PHONE_CALL && !CallAudio.canRecordBothSides(this))
             notifyAudioProblem(getString(R.string.audio_call_without_module))
+    }
+
+    /**
+     * Ljudnivån under inspelningen. Är den noll i 10 sekunder får man en varning direkt (tyst inspelning,
+     * t.ex. telefonsamtal utan rotmodulen). Högsta nivån sparas i ärendet.
+     */
+    private var levelPeak = 0
+    private var levelChecks = 0
+    private val levelTick = object : Runnable {
+        override fun run() {
+            val rec = recorder ?: return
+            val amp = runCatching { rec.maxAmplitude }.getOrDefault(0)
+            if (amp > levelPeak) { levelPeak = amp; RecordingSession.update { it.copy(audioPeak = amp) } }
+            levelChecks++
+            if (levelChecks == 10 && levelPeak == 0) notifyAudioProblem(getString(R.string.audio_silent))
+            handler.postDelayed(this, 1000)
+        }
+    }
+
+    private fun watchLevel() {
+        levelPeak = 0; levelChecks = 0
+        RecordingSession.update { it.copy(audioPeak = 0) }
+        handler.removeCallbacks(levelTick); handler.postDelayed(levelTick, 1000)
     }
 
     private fun sourceName(src: Int) = when (src) {

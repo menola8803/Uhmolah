@@ -382,4 +382,6 @@
     <string name="module_hint_not_mounted">Modulen är installerad men dess filer läggs inte in i systemet. KernelSU-Next kräver en metamodul för det: installera t.ex. meta-overlayfs (eller meta-magic_mount) i KernelSU-Next, starta om telefonen och kontrollera igen.</string>
     <string name="module_hint_reboot">Filerna finns men Uhmolah körs inte som systemapp. Starta om telefonen. Hjälper det inte: avinstallera Uhmolah-appen (inte modulen) och starta om, så används systemkopian; installera sedan uppdateringar som vanligt.</string>
     <string name="module_hint_permission">Uhmolah är systemapp men behörigheten saknas. Kontrollera att modulen har filen privapp-permissions-se.snc.uhmolah.xml och att modulens version är samma som appens, och starta om.</string>
+    <string name="audio_silent">Inget ljud når inspelningen (nivå 0 i 10 s). Vid telefonsamtal betyder det oftast att rotmodulen inte är aktiv: se Inställningar › Behörigheter.</string>
+    <string name="audio_silent_file">Tyst inspelning: ingen ljudnivå uppmättes. Se Inställningar › Behörigheter.</string>
 </resources>

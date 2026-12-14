@@ -381,4 +381,6 @@
     <string name="module_hint_not_mounted">The module is installed but its files are not placed in the system. KernelSU-Next needs a metamodule for that: install e.g. meta-overlayfs (or meta-magic_mount) in KernelSU-Next, reboot the phone and check again.</string>
     <string name="module_hint_reboot">The files are there but Uhmolah does not run as a system app. Reboot the phone. If that does not help: uninstall the Uhmolah app (not the module) and reboot, so the system copy is used; then install updates as usual.</string>
     <string name="module_hint_permission">Uhmolah is a system app but the permission is missing. Check that the module contains privapp-permissions-se.snc.uhmolah.xml and that the module version matches the app, then reboot.</string>
+    <string name="audio_silent">No sound reaches the recording (level 0 for 10 s). On phone calls this usually means the root module is not active: see Settings › Permissions.</string>
+    <string name="audio_silent_file">Silent recording: no sound level was measured. See Settings › Permissions.</string>
 </resources>

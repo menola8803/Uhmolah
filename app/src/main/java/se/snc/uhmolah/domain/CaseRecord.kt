@@ -59,6 +59,8 @@ data class CaseRecord(
     /** Ljudkällan som användes (VOICE_CALL, VOICE_COMMUNICATION eller MIC), och fel om ingen kunde starta. */
     val audioSource: String? = null,
     val audioError: String? = null,
+    /** Högsta ljudnivån under inspelningen (0 = tyst), null om okänd. */
+    val audioPeak: Int? = null,
 ) {
     val totalSeconds: Long
         get() = stop?.let { java.time.Duration.between(start, it).seconds.coerceAtLeast(0) } ?: 0
