@@ -310,7 +310,7 @@
     <string name="floating_widget">Flytande widget</string>
     <string name="floating_widget_sub">Röd knapp ovanpå andra appar: dubbeltryck startar, ett tryck stoppar. Av som standard.</string>
     <string name="info_message">Informationsmeddelande</string>
-    <string name="info_message_sub">Inspelat meddelande på engelska (manlig röst, 39 s) som informerar motparten under informationstiden. Starta det för hand på inspelningsskärmen, eller automatiskt när samtalet besvaras. Gäller telefon och WhatsApp. Motparten hör det via högtalaren, eftersom Android inte låter appar spela ljud direkt i samtalet. Flera språk kan läggas till, och texten kan ändras.</string>
+    <string name="info_message_sub">Inspelat meddelande på engelska (manlig röst, 39 s) som informerar motparten under informationstiden. Starta det för hand på inspelningsskärmen, eller automatiskt när samtalet besvaras. Gäller telefon och WhatsApp. Motparten hör det via högtalaren, eftersom Android inte låter appar spela ljud direkt i samtalet. Standardmeddelandet finns alltid; egna meddelanden på andra språk kan läggas till med egen text och ljudfil.</string>
     <string name="info_message_text">”Hi,\n\nBefore we continue, please note that, by directive of Claes Shakoor Sundman, the CEO of Scandinavian Nexum Consulting, this call is being recorded in short time.\n\nOur interaction and advisory fee agreement applies. After this information period, every commenced minute is charged at nine Swedish kronor, or two hundred Swedish kronor in critical situations, excluding twenty-five percent VAT.\n\nYou will receive an agreement and an invoice, payable within thirty days. If you do not accept these terms, please end the call now.\n\nBy continuing, you accept the terms.\n\nThank you.”</string>
     <string name="info_message_format">Format</string>
     <string name="info_message_auto">Spela automatiskt vid samtal</string>
@@ -326,6 +326,23 @@
     <string name="info_message_name">Namn, t.ex. Svenska eller Arabiska</string>
     <string name="info_message_text_label">Text (visas och läses upp)</string>
     <string name="info_message_reset">Återställ texten</string>
-    <string name="info_message_add">+ Lägg till språk (ljudfil)</string>
+    <string name="info_message_add">+ Lägg till meddelande</string>
     <string name="info_message_add_sub">Välj en inspelning på telefonen (.ogg, .mp3, .m4a eller .wav), skriv sedan namn och text och tryck Spara. Det valda meddelandet spelas under informationstiden.</string>
+    <string name="info_message_follow">Följ appens språk</string>
+    <string name="info_message_follow_sub">Meddelandet på appens språk spelas (svenska eller engelska). Finns inget på det språket spelas standardmeddelandet. Stäng av för att välja själv.</string>
+    <string name="info_message_locked">Standard, finns alltid</string>
+    <string name="change">Ändra</string>
+    <string name="lang_english">Engelska</string>
+    <string name="lang_swedish">Svenska</string>
+    <string name="lang_other">Annat</string>
+    <string name="info_message_new">Nytt meddelande</string>
+    <string name="info_message_edit">Ändra meddelande</string>
+    <string name="info_message_lang">Språk</string>
+    <string name="info_message_audio">Ljudfil</string>
+    <string name="info_message_no_audio">Ingen ljudfil vald</string>
+    <string name="info_message_pick">♪ Välj ljudfil</string>
+    <string name="info_message_record">● Spela in</string>
+    <string name="info_message_record_stop">■ Stoppa inspelning</string>
+    <string name="info_message_record_failed">Inspelningen kunde inte starta. Kontrollera mikrofonbehörigheten.</string>
+    <string name="info_message_need_audio">Välj eller spela in en ljudfil först.</string>
 </resources>
