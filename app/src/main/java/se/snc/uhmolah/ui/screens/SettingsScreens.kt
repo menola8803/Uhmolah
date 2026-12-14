@@ -385,6 +385,7 @@ fun SettingsScreen(
                             android.content.res.Configuration(ctx.resources.configuration).apply { setLocale(java.util.Locale.forLanguageTag(lang)) })) }
                     }
                 }
+            }
             "update" -> {
                 UhmCard {
                     Text(stringResource(R.string.manual_update), fontWeight = FontWeight.ExtraBold, color = c.ink)
