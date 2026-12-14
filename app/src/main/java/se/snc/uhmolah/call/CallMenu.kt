@@ -76,6 +76,9 @@ object CallMenu {
 
     private fun dp(c: Context, v: Int) = TypedValue.applyDimension(TypedValue.COMPLEX_UNIT_DIP, v.toFloat(), c.resources.displayMetrics).toInt()
 
+    private const val PREFS = "call_menu"
+    private const val KEY_Y = "y"
+
     private val GOLD = Color.rgb(0xE8, 0xB0, 0x4A)
     private val SURFACE = Color.rgb(0x16, 0x22, 0x24)
     private val INK = Color.rgb(0xE9, 0xEE, 0xEE)
@@ -126,7 +129,9 @@ object CallMenu {
             PixelFormat.TRANSLUCENT,
         ).apply {
             gravity = Gravity.TOP or Gravity.CENTER_HORIZONTAL
-            x = 0; y = (c.resources.displayMetrics.heightPixels * 0.16f).toInt()
+            // Senast sparade läge (där man drog panelen), annars en bit ner från toppen.
+            x = 0; y = c.getSharedPreferences(PREFS, Context.MODE_PRIVATE).getInt(KEY_Y, (c.resources.displayMetrics.heightPixels * 0.16f).toInt())
+                .coerceIn(0, c.resources.displayMetrics.heightPixels - dp(c, 160))
         }
         // Dra i panelen för att flytta den uppåt eller nedåt.
         var startY = 0; var touchY = 0f
@@ -134,6 +139,10 @@ object CallMenu {
             when (ev.action) {
                 MotionEvent.ACTION_DOWN -> { startY = p.y; touchY = ev.rawY; true }
                 MotionEvent.ACTION_MOVE -> { p.y = (startY + (ev.rawY - touchY)).toInt().coerceAtLeast(0); runCatching { wm.updateViewLayout(root, p) }; true }
+                MotionEvent.ACTION_UP, MotionEvent.ACTION_CANCEL -> {
+                    // Läget sparas och används nästa gång menyn visas.
+                    c.getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit().putInt(KEY_Y, p.y).apply(); false
+                }
                 else -> false
             }
         }

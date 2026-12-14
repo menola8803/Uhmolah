@@ -4,10 +4,12 @@ Varje avsnitt visas i appen under Uppdateringar, på svenska eller engelska efte
 
 ## 1.1.11
 
+- Samtalsmenyn kommer ihåg var du drog den och visas på samma ställe nästa samtal
 - Behörigheter: telefonen visas som OnePlus 13R och varningen om fel enhet försvinner på OnePlus 13R
 
 ### English
 
+- The call menu remembers where you dragged it and appears in the same place on the next call
 - Permissions: the phone is shown as OnePlus 13R and the wrong-device warning disappears on OnePlus 13R
 
 ## 1.1.10
