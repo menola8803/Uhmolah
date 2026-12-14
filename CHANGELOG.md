@@ -6,6 +6,7 @@ Varje avsnitt visas i appen under Uppdateringar, på svenska eller engelska efte
 
 - Hela texten för informationsmeddelandet visas i Inställningar, i en ruta som kan scrollas, med en scrollist på sidan (även på inspelningsskärmen)
 - Spara-knapp i varje meny i Inställningar (Företagsuppgifter, Bankuppgifter, Debitering, Media, Utseende, Signatur och sigill) med bekräftelse att det har sparats, och en varning när ändringar inte är sparade
+- Inställningar › Behörigheter visar tre kontroller för rotmodulen (filer i systemet, systemapp, behörighet) med råd, t.ex. att KernelSU-Next behöver en metamodul
 - Samtalsmeny ovanpå telefonappen när du ringer upp eller det ringer: ● Starta timer, ▶ Info och ■ Stoppa, med ärendenummer och tid; kan flyttas och göras liten, försvinner när samtalet är slut
 - Utgående samtal: notisen Starta timer ligger kvar under samtalet och öppnar appen med menyn (informationsmeddelande och stopp); inspelningsnotisen har knappen ▶ Informationsmeddelande och öppnar menyn
 - Ljud vid telefonsamtal: flera ljudkällor provas, fel visas i stället för att ljudet uteblir tyst, och varning när rotmodulen saknas
@@ -19,6 +20,7 @@ Varje avsnitt visas i appen under Uppdateringar, på svenska eller engelska efte
 
 - The full text of the information message is shown in Settings, in a box that can be scrolled, with a scrollbar on the side (also on the recording screen)
 - Save button in every menu in Settings (Company details, Bank details, Billing, Media, Appearance, Signature and seal) with a confirmation that it has been saved, and a warning when changes are not saved
+- Settings › Permissions shows three checks for the root module (files in the system, system app, permission) with advice, e.g. that KernelSU-Next needs a metamodule
 - Call menu on top of the phone app when you dial or it rings: ● Start timer, ▶ Info and ■ Stop, with case number and time; can be moved and made small, disappears when the call ends
 - Outgoing calls: the Start timer notification stays during the call and opens the app with the menu (information message and stop); the recording notification has a ▶ Information message button and opens the menu
 - Audio on phone calls: several audio sources are tried, errors are shown instead of a silent missing recording, and a warning when the root module is missing

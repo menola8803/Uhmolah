@@ -376,4 +376,10 @@
     <string name="call_menu_info_stop">■ Info</string>
     <string name="call_menu_stop">■ Stoppa</string>
     <string name="call_menu_notif">Samtalsmenyn visas</string>
+    <string name="module_check_mounted">Modulens filer syns i systemet (/system/priv-app/Uhmolah)</string>
+    <string name="module_check_system_app">Uhmolah körs som systemapp</string>
+    <string name="module_check_permission">Behörighet för samtalsljud (båda parter)</string>
+    <string name="module_hint_not_mounted">Modulen är installerad men dess filer läggs inte in i systemet. KernelSU-Next kräver en metamodul för det: installera t.ex. meta-overlayfs (eller meta-magic_mount) i KernelSU-Next, starta om telefonen och kontrollera igen.</string>
+    <string name="module_hint_reboot">Filerna finns men Uhmolah körs inte som systemapp. Starta om telefonen. Hjälper det inte: avinstallera Uhmolah-appen (inte modulen) och starta om, så används systemkopian; installera sedan uppdateringar som vanligt.</string>
+    <string name="module_hint_permission">Uhmolah är systemapp men behörigheten saknas. Kontrollera att modulen har filen privapp-permissions-se.snc.uhmolah.xml och att modulens version är samma som appens, och starta om.</string>
 </resources>

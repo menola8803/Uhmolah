@@ -375,4 +375,10 @@
     <string name="call_menu_info_stop">■ Info</string>
     <string name="call_menu_stop">■ Stop</string>
     <string name="call_menu_notif">The call menu is shown</string>
+    <string name="module_check_mounted">The module files are visible in the system (/system/priv-app/Uhmolah)</string>
+    <string name="module_check_system_app">Uhmolah runs as a system app</string>
+    <string name="module_check_permission">Call audio permission (both parties)</string>
+    <string name="module_hint_not_mounted">The module is installed but its files are not placed in the system. KernelSU-Next needs a metamodule for that: install e.g. meta-overlayfs (or meta-magic_mount) in KernelSU-Next, reboot the phone and check again.</string>
+    <string name="module_hint_reboot">The files are there but Uhmolah does not run as a system app. Reboot the phone. If that does not help: uninstall the Uhmolah app (not the module) and reboot, so the system copy is used; then install updates as usual.</string>
+    <string name="module_hint_permission">Uhmolah is a system app but the permission is missing. Check that the module contains privapp-permissions-se.snc.uhmolah.xml and that the module version matches the app, then reboot.</string>
 </resources>
