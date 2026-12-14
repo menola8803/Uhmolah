@@ -42,7 +42,9 @@ object CallAudio {
         val system = (info.flags and android.content.pm.ApplicationInfo.FLAG_SYSTEM) != 0 ||
             (info.flags and android.content.pm.ApplicationInfo.FLAG_UPDATED_SYSTEM_APP) != 0
         return Check(
-            apkInSystem = java.io.File("/system/priv-app/Uhmolah/Uhmolah.apk").exists(),
+            // Filen syns inte alltid för appen (KernelSU döljer monteringen för vanliga appar), men är
+            // Uhmolah systemapp har systemet hittat modulens kopia.
+            apkInSystem = java.io.File("/system/priv-app/Uhmolah/Uhmolah.apk").exists() || system,
             runsAsSystemApp = system,
             permissionGranted = canRecordBothSides(context),
         )
