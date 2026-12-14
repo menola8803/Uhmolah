@@ -118,7 +118,9 @@ object CallMenu {
         root.addView(row)
 
         // Fast bredd (94 % av skärmen) och centrerad, så att panelen inte klipps i högerkanten.
-        // Placeras under numret i telefonappen och ovanför knapparna (Ljud av, Knappsats, Högtalare).
+        // Placeras mitt i luckan mellan landet under numret och knapparna (Ljud av, Knappsats, Högtalare).
+        // Uppmätt på OnePlus 13R (1264 × 2780): landet slutar vid ca 720 px, knapparna börjar vid 1312 px,
+        // panelen är ca 300 px hög → överkant ca 865 px på skärmen = 26 % under statusfältet.
         val metrics = c.resources.displayMetrics
         val p = WindowManager.LayoutParams(
             (metrics.widthPixels * 0.94f).toInt(), WindowManager.LayoutParams.WRAP_CONTENT,
@@ -127,7 +129,7 @@ object CallMenu {
             PixelFormat.TRANSLUCENT,
         ).apply {
             gravity = Gravity.TOP or Gravity.CENTER_HORIZONTAL
-            x = 0; y = (metrics.heightPixels * 0.30f).toInt()
+            x = 0; y = (metrics.heightPixels * 0.26f).toInt()
         }
         // Dra i panelen för att flytta den uppåt eller nedåt.
         var startY = 0; var touchY = 0f
