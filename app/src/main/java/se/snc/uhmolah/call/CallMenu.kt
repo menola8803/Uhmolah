@@ -117,15 +117,17 @@ object CallMenu {
         row.addView(goldButton(c, c.getString(R.string.call_menu_stop)) { RecorderService.stop(c); handler.postDelayed({ refresh(c) }, 300) }.apply { tag = "stop" }, LinearLayout.LayoutParams(0, -2, 1f))
         root.addView(row)
 
+        // Fast bredd (94 % av skärmen) och centrerad, så att panelen inte klipps i högerkanten.
+        // Placeras under numret i telefonappen och ovanför knapparna (Ljud av, Knappsats, Högtalare).
+        val metrics = c.resources.displayMetrics
         val p = WindowManager.LayoutParams(
-            WindowManager.LayoutParams.MATCH_PARENT, WindowManager.LayoutParams.WRAP_CONTENT,
+            (metrics.widthPixels * 0.94f).toInt(), WindowManager.LayoutParams.WRAP_CONTENT,
             WindowManager.LayoutParams.TYPE_APPLICATION_OVERLAY,
-            WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE or WindowManager.LayoutParams.FLAG_LAYOUT_NO_LIMITS,
+            WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE,
             PixelFormat.TRANSLUCENT,
         ).apply {
-            gravity = Gravity.TOP or Gravity.START
-            x = 0; y = (c.resources.displayMetrics.heightPixels * 0.16f).toInt()
-            horizontalMargin = 0.03f
+            gravity = Gravity.TOP or Gravity.CENTER_HORIZONTAL
+            x = 0; y = (metrics.heightPixels * 0.30f).toInt()
         }
         // Dra i panelen för att flytta den uppåt eller nedåt.
         var startY = 0; var touchY = 0f

@@ -224,7 +224,8 @@ fun DetailsScreen(onBack: () -> Unit, onDone: () -> Unit) {
         OutlinedTextField(orgNo, { orgNo = it }, label = { Text(stringResource(R.string.f_org_or_personal_no)) }, singleLine = true, modifier = Modifier.fillMaxWidth())
         OutlinedTextField(name, { name = it }, label = { Text(stringResource(R.string.f_first_last_name)) }, singleLine = true, modifier = Modifier.fillMaxWidth())
         OutlinedTextField(place, { place = it }, label = { Text(stringResource(R.string.f_calling_from)) }, singleLine = true, modifier = Modifier.fillMaxWidth())
-        OutlinedTextField(phone, { phone = it }, label = { Text(stringResource(R.string.f_phone)) }, singleLine = true, modifier = Modifier.fillMaxWidth())
+        OutlinedTextField(phone, { phone = it.filter { ch -> ch.isDigit() || ch in "+ -()" } }, label = { Text(stringResource(R.string.f_phone)) }, singleLine = true,
+            keyboardOptions = androidx.compose.foundation.text.KeyboardOptions(keyboardType = androidx.compose.ui.text.input.KeyboardType.Phone), modifier = Modifier.fillMaxWidth())
         UhmCard {
             RowKV(stringResource(R.string.case_serial), r.serial.toString())
             RowKV(stringResource(R.string.channel), channelLabel(r.channel))
@@ -316,7 +317,8 @@ fun AdjustScreen(onBack: () -> Unit) {
             OutlinedTextField(name, { name = it }, label = { Text(stringResource(R.string.f_first_last_name)) }, singleLine = true, modifier = Modifier.fillMaxWidth())
             OutlinedTextField(company, { company = it }, label = { Text(stringResource(R.string.f_org)) }, singleLine = true, modifier = Modifier.fillMaxWidth())
             OutlinedTextField(orgNo, { orgNo = it }, label = { Text(stringResource(R.string.f_org_or_personal_no)) }, singleLine = true, modifier = Modifier.fillMaxWidth())
-            OutlinedTextField(phone, { phone = it }, label = { Text(stringResource(R.string.f_phone)) }, singleLine = true, modifier = Modifier.fillMaxWidth())
+            OutlinedTextField(phone, { phone = it.filter { ch -> ch.isDigit() || ch in "+ -()" } }, label = { Text(stringResource(R.string.f_phone)) }, singleLine = true,
+            keyboardOptions = androidx.compose.foundation.text.KeyboardOptions(keyboardType = androidx.compose.ui.text.input.KeyboardType.Phone), modifier = Modifier.fillMaxWidth())
             OutlinedTextField(place, { place = it }, label = { Text(stringResource(R.string.f_calling_from)) }, singleLine = true, modifier = Modifier.fillMaxWidth())
         }
         UhmCard {

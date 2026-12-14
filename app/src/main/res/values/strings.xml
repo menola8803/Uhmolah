@@ -367,7 +367,7 @@
     <string name="case_files_sub">Inspelningar och dokument som hör till ärendet (%1$s). Tryck ▶ för att spela upp eller ▤ för att öppna.</string>
     <string name="document_file">Dokument</string>
     <string name="call_menu_title">Uhmolah · %1$s</string>
-    <string name="call_menu_ready">Samtal pågår. Starta timern här.</string>
+    <string name="call_menu_ready">Utgående samtal. Starta timern här.</string>
     <string name="call_menu_ready_incoming">Det ringer. Starta timern före svar.</string>
     <string name="call_menu_waiting">%1$s · väntar på svar</string>
     <string name="call_menu_running">%1$s · %2$s</string>

@@ -107,7 +107,7 @@ object Manual {
         ),
         "Avtal och faktura" to listOf(
             "Avtalet är alltid på engelska, i samma tema och struktur som SNC:s Interaction and Advisory Fee Agreement.",
-            "• Innehåll: parter, avgifter, informationstid, betalningsuppgifter (punkt 7.4), registrerad interaktion med kanal, tider, plats, belopp och använda filer med storlek, samt underskrifter.",
+            "• Innehåll: parter, avgifter, informationstid, betalningsuppgifter (punkt 7.4), registrerad interaktion med kanal, tider, plats, belopp, använda filer med storlek och skapade filer (avtal och faktura), samt underskrifter.",
             "• Filer: Agreement_UHM-…docx och .pdf (engelska) samt fakturan på appens språk, Faktura_UHM-…pdf eller Invoice_UHM-…pdf, i ärendets mapp.",
         ),
         "Mappar och delning" to listOf(
@@ -198,7 +198,7 @@ object Manual {
         ),
         "Agreement and invoice" to listOf(
             "The agreement is always in English, with the same theme and structure as SNC's Interaction and Advisory Fee Agreement.",
-            "• Contents: parties, fees, information period, payment details (section 7.4), recorded interaction with channel, times, place, amount and files used with sizes, and signatures.",
+            "• Contents: parties, fees, information period, payment details (section 7.4), recorded interaction with channel, times, place, amount, files used with sizes and files created (agreement and invoice), and signatures.",
             "• Files: Agreement_UHM-…docx and .pdf (English) and the invoice in the app language, Faktura_UHM-…pdf or Invoice_UHM-…pdf, in the case folder.",
         ),
         "Folders and sharing" to listOf(

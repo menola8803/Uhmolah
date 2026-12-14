@@ -366,7 +366,7 @@
     <string name="case_files_sub">Recordings and documents that belong to the case (%1$s). Tap ▶ to play or ▤ to open.</string>
     <string name="document_file">Document</string>
     <string name="call_menu_title">Uhmolah · %1$s</string>
-    <string name="call_menu_ready">Call in progress. Start the timer here.</string>
+    <string name="call_menu_ready">Outgoing call. Start the timer here.</string>
     <string name="call_menu_ready_incoming">Ringing. Start the timer before answering.</string>
     <string name="call_menu_waiting">%1$s · waiting for answer</string>
     <string name="call_menu_running">%1$s · %2$s</string>

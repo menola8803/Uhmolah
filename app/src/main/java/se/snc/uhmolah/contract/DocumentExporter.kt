@@ -26,7 +26,11 @@ class DocumentExporter(private val context: Context) {
     fun export(record: CaseRecord, format: ExportFormat, finished: Boolean, company: Company = se.snc.uhmolah.AppSettings(context).company(), demo: Boolean = false): Uri {
         // Avtalet är alltid på engelska, som SNC:s originaldokument, oavsett appens språk.
         val lang = ContractText.LANGUAGE
-        val doc = ContractText.build(record, company, lang, if (demo) emptyList() else storage.mediaInfo(record.serial))
+        val doc = ContractText.build(
+            record, company, lang,
+            media = if (demo) emptyList() else storage.mediaInfo(record.serial),
+            created = if (demo) emptyList() else ContractText.createdFiles(record, InvoiceWriter.fileName(context, record)),
+        )
         val draft = if (finished) "" else "_draft"
         val name = "${ContractText.fileBase(record)}$draft.${format.ext}"
         val uri = if (demo) storage.createDemoFile("Demo-$name", CaseStorage.mimeFor(format.ext))
