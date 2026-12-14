@@ -69,6 +69,13 @@ class RecorderService : LifecycleService() {
             else getString(R.string.notif_recording, updated.serial.toString()))
         val actions = pending.toList(); pending.clear()
         actions.forEach { afterInfo(updated, it) }
+        autoInfoMessage(updated)
+    }
+
+    /** Informationsmeddelandet automatiskt vid telefon- och WhatsApp-samtal (Inställningar › Debitering). */
+    private fun autoInfoMessage(r: CaseRecord) {
+        if ((r.source == Source.PHONE_CALL || r.source == Source.APP_CALL) && !r.waitingForAnswer &&
+            se.snc.uhmolah.AppSettings(this).infoMessageAuto) InfoMessagePlayer.play(this)
     }
 
     /** Samtalet besvarades inte: inget ärende, inga filer, inga dokument. */
@@ -76,6 +83,7 @@ class RecorderService : LifecycleService() {
         val r = RecordingSession.current.value ?: run { stopSelf(); return }
         if (!r.waitingForAnswer) return
         handler.removeCallbacksAndMessages(null)
+        InfoMessagePlayer.stop(this)
         pending.clear()
         runCatching { mixed?.stop() }; mixed = null
         screen = null; runCatching { screenFd?.close() }; screenFd = null; screenUri = null
@@ -144,6 +152,7 @@ class RecorderService : LifecycleService() {
             waitingForAnswer = armed, infoSeconds = se.snc.uhmolah.AppSettings(this).infoSeconds,
             counterpartName = name.orEmpty())
         RecordingSession.start(record)
+        autoInfoMessage(record)
         Place.lookup(this) { place -> RecordingSession.update { it.copy(place = place) } }
 
         val usesCamera = source == Source.DUAL_VIDEO
@@ -260,6 +269,7 @@ class RecorderService : LifecycleService() {
 
     private fun stopAndFinish() {
         val current = RecordingSession.current.value ?: run { stopSelf(); return }
+        InfoMessagePlayer.stop(this)
         // Telefonnummer som saknas (utgående samtal, eller numret kom för sent): senaste samtalet i samtalsloggen.
         if (current.source == Source.PHONE_CALL && current.phoneNumber.isNullOrBlank()) {
             CallLogLookup.lastNumber(this, since = current.start.minusMinutes(2))?.let { n -> RecordingSession.update { it.copy(phoneNumber = n) } }

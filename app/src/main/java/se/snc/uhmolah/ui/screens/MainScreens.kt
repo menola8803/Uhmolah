@@ -165,6 +165,13 @@ fun RecordingScreen(onCancelled: () -> Unit = {}, onFinished: () -> Unit) {
         Modifier.fillMaxSize().background(c.ground).padding(20.dp),
         verticalArrangement = Arrangement.spacedBy(14.dp),
     ) {
+        // Informationsmeddelandet för hand vid samtal (eller automatiskt enligt Inställningar › Debitering)
+        if (r != null && (r.source == Source.PHONE_CALL || r.source == Source.APP_CALL) && (inInfo || r.waitingForAnswer)) {
+            val msgPlaying by se.snc.uhmolah.service.InfoMessagePlayer.playing.collectAsState()
+            PlainButton(stringResource(if (msgPlaying) R.string.info_message_stop else R.string.info_message_play)) {
+                se.snc.uhmolah.service.InfoMessagePlayer.toggle(ctx)
+            }
+        }
         // Startat medan det ringer: väntar på att samtalet besvaras.
         if (r?.waitingForAnswer == true) {
             UhmCard(highlight = true) {

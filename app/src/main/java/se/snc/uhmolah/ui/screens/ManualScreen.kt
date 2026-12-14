@@ -80,6 +80,13 @@ object Manual {
             "• Standard: 9 kr per minut. Kritiskt läge: 200 kr per minut. Taxan väljs efter samtalet.",
             "• Moms 25 % läggs på. Exempel: 12 min 30 s med 60 s informationstid = 12 minuter = 108 kr + 27 kr moms = 135 kr.",
         ),
+        "Informationsmeddelande" to listOf(
+            "Ett inspelat meddelande på engelska (manlig röst, 39 s) som berättar för motparten, enligt vd Claes Shakoor Sundmans direktiv, att samtalet spelas in, vilka avgifter som gäller och att avtal och faktura skickas.",
+            "• För hand: tryck ▶ Spela informationsmeddelandet på inspelningsskärmen när samtalet har startat.",
+            "• Automatiskt: slå på Spela automatiskt vid samtal under Inställningar › Debitering. Meddelandet startar när ett telefon- eller WhatsApp-samtal besvaras.",
+            "• Format: .ogg (Opus, standard) eller .mp3. Hela texten visas under Inställningar › Debitering, där du också kan provlyssna.",
+            "• Högtalaren slås på medan meddelandet spelas och återställs sedan. Android låter inte appar spela ljud direkt i samtalet, så motparten hör det via högtalaren.",
+        ),
         "Efter samtalet" to listOf(
             "• Granska: spela upp ljud eller video, kontrollera kanalen och välj 9 eller 200 kr.",
             "• Uppgifter: fyll i org.nr eller personnummer, namn och efternamn samt platsen personen ringer från. Serienummer, telefon, start och stopp fylls i automatiskt.",
@@ -127,7 +134,7 @@ object Manual {
         "Språk, tema och uppdatering" to listOf(
             "• Språk: svenska eller engelska för appen. Avtalet är alltid på engelska.",
             "• Tema: ljust, mörkt (Alif-stil) eller som systemet. Ikonens färg väljs separat.",
-            "• Uppdatering: appen söker bara när du trycker på knappen och visar vad som är nytt i varje version.",
+            "• Uppdatering: appen söker bara när du trycker på knappen och visar vad som är nytt i varje version, på appens språk. Manualen uppdateras med varje version.",
         ),
     )
 
@@ -150,6 +157,13 @@ object Manual {
             "When the information period has passed, recording and billing start. Every commenced minute after that is charged.",
             "• Standard: SEK 9 per minute. Critical situation: SEK 200 per minute. The rate is chosen after the call.",
             "• 25 % VAT is added. Example: 12 min 30 s with 60 s information period = 12 minutes = SEK 108 + SEK 27 VAT = SEK 135.",
+        ),
+        "Information message" to listOf(
+            "A recorded message in English (male voice, 39 s) that tells the other party, by directive of the CEO Claes Shakoor Sundman, that the call is recorded, which fees apply, and that an agreement and an invoice will be sent.",
+            "• By hand: tap ▶ Play the information message on the recording screen once the call has started.",
+            "• Automatically: turn on Play automatically on calls under Settings › Billing. The message starts when a phone or WhatsApp call is answered.",
+            "• Format: .ogg (Opus, default) or .mp3. The full text is shown under Settings › Billing, where you can also preview it.",
+            "• The speaker is turned on while the message plays and restored afterwards. Android does not let apps play audio directly into the call, so the other party hears it through the speaker.",
         ),
         "After the call" to listOf(
             "• Review: play back the audio or video, check the channel and choose SEK 9 or 200.",
@@ -198,7 +212,7 @@ object Manual {
         "Language, theme and updates" to listOf(
             "• Language: Swedish or English for the app. The agreement is always in English.",
             "• Theme: light, dark (Alif style) or follow the system. The icon colour is chosen separately.",
-            "• Updates: the app only checks when you press the button and shows what is new in each version.",
+            "• Updates: the app only checks when you press the button and shows what is new in each version, in the app language. The manual is updated with every version.",
         ),
     )
 }

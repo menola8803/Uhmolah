@@ -74,6 +74,21 @@ class AppSettings(context: Context) {
         get() = prefs.getBoolean("askOnCalls", true)
         set(v) = prefs.edit().putBoolean("askOnCalls", v).apply()
 
+    /** Informationsmeddelandet spelas automatiskt när ett telefon- eller WhatsApp-samtal besvaras. */
+    var infoMessageAuto: Boolean
+        get() = prefs.getBoolean("infoMessageAuto", false)
+        set(v) = prefs.edit().putBoolean("infoMessageAuto", v).apply()
+
+    /** Informationsmeddelandets format: "ogg" (standard) eller "mp3". */
+    var infoMessageFormat: String
+        get() = prefs.getString("infoMessageFormat", "ogg") ?: "ogg"
+        set(v) = prefs.edit().putString("infoMessageFormat", v).apply()
+
+    /** Slå på högtalaren medan meddelandet spelas, så att motparten hör det. */
+    var infoMessageSpeaker: Boolean
+        get() = prefs.getBoolean("infoMessageSpeaker", true)
+        set(v) = prefs.edit().putBoolean("infoMessageSpeaker", v).apply()
+
     var infoSeconds: Int
         get() = prefs.getInt("infoSeconds", 60)
         set(v) = prefs.edit().putInt("infoSeconds", v.coerceIn(0, 60)).apply()

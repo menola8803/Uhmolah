@@ -309,4 +309,15 @@
     <string name="ask_on_calls_sub">Visa Starta timer när telefon eller WhatsApp ringer.</string>
     <string name="floating_widget">Flytande widget</string>
     <string name="floating_widget_sub">Röd knapp ovanpå andra appar: dubbeltryck startar, ett tryck stoppar. Av som standard.</string>
+    <string name="info_message">Informationsmeddelande</string>
+    <string name="info_message_sub">Inspelat meddelande på engelska (manlig röst, 39 s) som informerar motparten under informationstiden. Starta det för hand på inspelningsskärmen, eller automatiskt när samtalet besvaras. Gäller telefon och WhatsApp. Motparten hör det via högtalaren, eftersom Android inte låter appar spela ljud direkt i samtalet.</string>
+    <string name="info_message_text">”Hi,\n\nBefore we continue, please note that, by directive of Claes Shakoor Sundman, the CEO of Scandinavian Nexum Consulting, this call is being recorded in short time.\n\nOur interaction and advisory fee agreement applies. After this information period, every commenced minute is charged at nine Swedish kronor, or two hundred Swedish kronor in critical situations, excluding twenty-five percent VAT.\n\nYou will receive an agreement and an invoice, payable within thirty days. If you do not accept these terms, please end the call now.\n\nBy continuing, you accept the terms.\n\nThank you.”</string>
+    <string name="info_message_format">Format</string>
+    <string name="info_message_auto">Spela automatiskt vid samtal</string>
+    <string name="info_message_auto_sub">Startar när ett telefon- eller WhatsApp-samtal besvaras.</string>
+    <string name="info_message_speaker">Högtalare under meddelandet</string>
+    <string name="info_message_speaker_sub">Slår på högtalaren medan meddelandet spelas och återställer sedan.</string>
+    <string name="info_message_play">▶ Spela informationsmeddelandet</string>
+    <string name="info_message_stop">■ Stoppa meddelandet</string>
+    <string name="info_message_preview">▶ Provlyssna</string>
 </resources>

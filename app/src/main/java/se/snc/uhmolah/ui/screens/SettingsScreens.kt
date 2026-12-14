@@ -99,6 +99,9 @@ fun SettingsScreen(
     var videoQ by remember { mutableStateOf(settings.videoQuality) }
     var camera by remember { mutableStateOf(settings.cameraChoice) }
     var askCalls by remember { mutableStateOf(settings.askOnCalls) }
+    var msgFormat by remember { mutableStateOf(settings.infoMessageFormat) }
+    var msgAuto by remember { mutableStateOf(settings.infoMessageAuto) }
+    var msgSpeaker by remember { mutableStateOf(settings.infoMessageSpeaker) }
     var widgetOn by remember { mutableStateOf(settings.floatingWidget) }
     var ceo by remember { mutableStateOf(settings.ceoName) }
     var orgNo by remember { mutableStateOf(settings.companyOrgNumber) }
@@ -240,6 +243,36 @@ fun SettingsScreen(
                     Slider(value = infoSec.toFloat(), onValueChange = { infoSec = it.toInt(); settings.infoSeconds = infoSec },
                         valueRange = 0f..60f, steps = 11)
                     Label(stringResource(R.string.info_period_sub))
+                }
+                // Informationsmeddelandet: text, förklaring, format, automatiskt, högtalare, provlyssna
+                UhmCard {
+                    Text(stringResource(R.string.info_message), fontWeight = FontWeight.ExtraBold, color = c.ink)
+                    Label(stringResource(R.string.info_message_sub))
+                    Text(stringResource(R.string.info_message_text), color = c.ink, fontSize = 14.sp, lineHeight = 20.sp,
+                        fontStyle = androidx.compose.ui.text.font.FontStyle.Italic)
+                    Label(stringResource(R.string.info_message_format))
+                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                        Choice(".ogg (Opus)", msgFormat == "ogg", Modifier.weight(1f), singleLine = true) { msgFormat = "ogg"; settings.infoMessageFormat = "ogg" }
+                        Choice(".mp3", msgFormat == "mp3", Modifier.weight(1f), singleLine = true) { msgFormat = "mp3"; settings.infoMessageFormat = "mp3" }
+                    }
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        Column(Modifier.weight(1f)) {
+                            Text(stringResource(R.string.info_message_auto), color = c.ink, fontWeight = FontWeight.Bold)
+                            Label(stringResource(R.string.info_message_auto_sub))
+                        }
+                        androidx.compose.material3.Switch(msgAuto, { msgAuto = it; settings.infoMessageAuto = it })
+                    }
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        Column(Modifier.weight(1f)) {
+                            Text(stringResource(R.string.info_message_speaker), color = c.ink, fontWeight = FontWeight.Bold)
+                            Label(stringResource(R.string.info_message_speaker_sub))
+                        }
+                        androidx.compose.material3.Switch(msgSpeaker, { msgSpeaker = it; settings.infoMessageSpeaker = it })
+                    }
+                    val msgPlaying by se.snc.uhmolah.service.InfoMessagePlayer.playing.collectAsState()
+                    PlainButton(stringResource(if (msgPlaying) R.string.info_message_stop else R.string.info_message_preview)) {
+                        se.snc.uhmolah.service.InfoMessagePlayer.toggle(ctx)
+                    }
                 }
                 UhmCard {
                     RowKV(stringResource(R.string.rate_per_minute), "9 kr / 200 kr")

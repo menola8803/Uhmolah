@@ -308,4 +308,15 @@
     <string name="ask_on_calls_sub">Show Start timer when a phone or WhatsApp call rings.</string>
     <string name="floating_widget">Floating widget</string>
     <string name="floating_widget_sub">Red button on top of other apps: double-tap starts, a single tap stops. Off by default.</string>
+    <string name="info_message">Information message</string>
+    <string name="info_message_sub">Recorded message in English (male voice, 39 s) that informs the other party during the information period. Start it by hand on the recording screen, or automatically when the call is answered. Applies to phone and WhatsApp. The other party hears it through the speaker, because Android does not let apps play audio directly into the call.</string>
+    <string name="info_message_text">“Hi,\n\nBefore we continue, please note that, by directive of Claes Shakoor Sundman, the CEO of Scandinavian Nexum Consulting, this call is being recorded in short time.\n\nOur interaction and advisory fee agreement applies. After this information period, every commenced minute is charged at nine Swedish kronor, or two hundred Swedish kronor in critical situations, excluding twenty-five percent VAT.\n\nYou will receive an agreement and an invoice, payable within thirty days. If you do not accept these terms, please end the call now.\n\nBy continuing, you accept the terms.\n\nThank you.”</string>
+    <string name="info_message_format">Format</string>
+    <string name="info_message_auto">Play automatically on calls</string>
+    <string name="info_message_auto_sub">Starts when a phone or WhatsApp call is answered.</string>
+    <string name="info_message_speaker">Speaker during the message</string>
+    <string name="info_message_speaker_sub">Turns on the speaker while the message plays, then restores it.</string>
+    <string name="info_message_play">▶ Play the information message</string>
+    <string name="info_message_stop">■ Stop the message</string>
+    <string name="info_message_preview">▶ Preview</string>
 </resources>
