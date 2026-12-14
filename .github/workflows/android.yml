@@ -113,3 +113,17 @@ jobs:
             Uhmolah-magisk-v${{ steps.ver.outputs.name }}.zip
             module-update.json
             module-changelog.md
+
+      - name: Engelsk text i äldre releaser (från CHANGELOG.md)
+        if: "!contains(github.event.head_commit.message, '[test]')"
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          for tag in $(gh release list --limit 200 --json tagName -q '.[].tagName'); do
+            v="${tag#v}"
+            awk -v v="## $v" '$0==v{f=1;next} /^## /{f=0} f' CHANGELOG.md | sed '/^[[:space:]]*$/d' > notes-old.md
+            grep -q '### English' notes-old.md || continue
+            gh release view "$tag" --json body -q .body | grep -q '### English' && continue
+            echo "Uppdaterar $tag"
+            gh release edit "$tag" --notes-file notes-old.md
+          done
