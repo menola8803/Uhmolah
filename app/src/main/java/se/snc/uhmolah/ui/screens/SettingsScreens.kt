@@ -70,6 +70,7 @@ import se.snc.uhmolah.service.RecordingSession
 import se.snc.uhmolah.storage.CaseStorage
 import se.snc.uhmolah.ui.Choice
 import se.snc.uhmolah.ui.GoldButton
+import se.snc.uhmolah.ui.SaveBar
 import se.snc.uhmolah.ui.Header
 import se.snc.uhmolah.ui.Label
 import se.snc.uhmolah.ui.PlainButton
@@ -107,8 +108,17 @@ fun SettingsScreen(
     val savedInfo = LicenseKey.parse(savedKey)
     val active = LicenseKey.isValid(savedKey)
     var infoSec by remember { mutableIntStateOf(settings.infoSeconds) }
+    val infoDraft = remember { InfoMessageDraft(ctx) }
+    // Senast sparade värden per meny; jämförs med fälten för att visa "inte sparat".
+    var savedCompany by remember { mutableStateOf(settings.ceoName to settings.companyOrgNumber) }
+    var savedBank by remember { mutableStateOf(settings.bank) }
+    var savedInfoSec by remember { mutableIntStateOf(settings.infoSeconds) }
+    var savedMedia by remember { mutableStateOf(listOf<Any>(settings.audioFormat, settings.askOnCalls, settings.floatingWidget, settings.cameraChoice, settings.videoQuality)) }
+    var savedLook by remember { mutableStateOf(Triple(settings.language, settings.theme, AppIcon.current(ctx))) }
+    // Bekräftelse efter Spara (överlever att appen startas om vid byte av språk).
+    var savedMsg by androidx.compose.runtime.saveable.rememberSaveable { mutableStateOf<String?>(null) }
     var section by androidx.compose.runtime.saveable.rememberSaveable { mutableStateOf<String?>(null) }
-    androidx.activity.compose.BackHandler(enabled = section != null) { section = null }
+    androidx.activity.compose.BackHandler(enabled = section != null) { section = null; savedMsg = null }
 
     Column(
         Modifier.fillMaxSize().background(c.ground).verticalScroll(rememberScrollState()).padding(20.dp),
@@ -122,7 +132,7 @@ fun SettingsScreen(
         Header(
             section?.let { stringResource(titles[it] ?: R.string.settings) } ?: stringResource(R.string.settings),
             crumb = if (section != null) stringResource(R.string.settings) else null,
-            onBack = { if (section != null) section = null else onBack() },
+            onBack = { if (section != null) { section = null; savedMsg = null } else onBack() },
         )
         when (section) {
             null -> {
@@ -144,7 +154,7 @@ fun SettingsScreen(
                     Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                         row.forEach { (id, t) ->
                             UhmCard(Modifier.weight(1f).clickable {
-                                when (id) { "signature" -> onSignature(); "templates" -> onTemplates(); "manual" -> onManual(); else -> section = id }
+                                when (id) { "signature" -> onSignature(); "templates" -> onTemplates(); "manual" -> onManual(); else -> { section = id; savedMsg = null } }
                             }, highlight = id == "license" && !active) {
                                 Text(t.first, fontWeight = FontWeight.ExtraBold, color = c.ink, fontSize = 15.sp)
                                 if (t.second.isNotBlank()) Text(t.second, color = c.mute, fontSize = 12.sp, maxLines = 1)
@@ -198,8 +208,12 @@ fun SettingsScreen(
             "company" -> {
                 UhmCard {
                     Text(stringResource(R.string.company_details), fontWeight = FontWeight.ExtraBold, color = c.ink)
-                    OutlinedTextField(ceo, { ceo = it; settings.ceoName = it }, label = { Text(stringResource(R.string.ceo_name)) }, singleLine = true, modifier = Modifier.fillMaxWidth())
-                    OutlinedTextField(orgNo, { orgNo = it; settings.companyOrgNumber = it }, label = { Text(stringResource(R.string.company_org_no)) }, singleLine = true, modifier = Modifier.fillMaxWidth())
+                    OutlinedTextField(ceo, { ceo = it; savedMsg = null }, label = { Text(stringResource(R.string.ceo_name)) }, singleLine = true, modifier = Modifier.fillMaxWidth())
+                    OutlinedTextField(orgNo, { orgNo = it; savedMsg = null }, label = { Text(stringResource(R.string.company_org_no)) }, singleLine = true, modifier = Modifier.fillMaxWidth())
+                    SaveBar(dirty = (ceo to orgNo) != savedCompany, savedText = savedMsg) {
+                        settings.ceoName = ceo; settings.companyOrgNumber = orgNo; savedCompany = ceo to orgNo
+                        savedMsg = ctx.getString(R.string.saved_company)
+                    }
                 }
             }
             "bank" -> {
@@ -224,11 +238,11 @@ fun SettingsScreen(
                     OutlinedTextField(bank.bic, { bank = bank.copy(bic = it.uppercase()); bankMsg = "" }, label = { Text("BIC/SWIFT") }, singleLine = true,
                         keyboardOptions = KeyboardOptions(capitalization = KeyboardCapitalization.Characters), modifier = Modifier.fillMaxWidth())
                     OutlinedTextField(bank.bankgiro, { bank = bank.copy(bankgiro = it); bankMsg = "" }, label = { Text(stringResource(R.string.bankgiro)) }, singleLine = true, modifier = Modifier.fillMaxWidth())
-                    GoldButton(stringResource(R.string.bank_save)) {
-                        val n = se.snc.uhmolah.service.BankUpdate.apply(ctx, bank)
+                    SaveBar(dirty = bank != savedBank, savedText = bankMsg.ifEmpty { null }, label = stringResource(R.string.bank_save)) {
+                        se.snc.uhmolah.service.BankUpdate.apply(ctx, bank)
+                        savedBank = bank
                         bankMsg = ctx.getString(R.string.bank_saved)
                     }
-                    if (bankMsg.isNotEmpty()) Text("✓ $bankMsg", color = c.ok, fontWeight = FontWeight.Bold, fontSize = 13.sp)
                 }
             }
             "billing" -> {
@@ -237,17 +251,22 @@ fun SettingsScreen(
                         Text(stringResource(R.string.info_period), fontWeight = FontWeight.ExtraBold, color = c.ink, modifier = Modifier.weight(1f))
                         Text("$infoSec s", color = c.accentInk, fontWeight = FontWeight.ExtraBold)
                     }
-                    Slider(value = infoSec.toFloat(), onValueChange = { infoSec = it.toInt(); settings.infoSeconds = infoSec },
+                    Slider(value = infoSec.toFloat(), onValueChange = { infoSec = it.toInt(); savedMsg = null },
                         valueRange = 0f..60f, steps = 11)
                     Label(stringResource(R.string.info_period_sub))
                 }
                 // Informationsmeddelanden: standard (låst) och egna, med text och ljudfil; följer appens språk
-                InfoMessageSettings()
+                InfoMessageSettings(infoDraft)
                 UhmCard {
                     RowKV(stringResource(R.string.rate_per_minute), "9 kr / 200 kr")
                     RowKV(stringResource(R.string.serial_prefix), "UHM-${LocalDate.now().year}-")
                     RowKV(stringResource(R.string.case_folder), "Download/Uhmolah/UHM-${LocalDate.now().year}-000001")
                     RowKV(stringResource(R.string.demo_folder), "/Download/Demo")
+                }
+                SaveBar(dirty = infoSec != savedInfoSec || infoDraft.dirty, savedText = savedMsg) {
+                    settings.infoSeconds = infoSec; savedInfoSec = infoSec
+                    infoDraft.save(ctx)
+                    savedMsg = ctx.getString(R.string.saved_billing)
                 }
             }
             "media" -> {
@@ -257,9 +276,9 @@ fun SettingsScreen(
                     Label(stringResource(R.string.audio_format))
                     Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                         Choice(stringResource(R.string.audio_ogg), audioFmt == se.snc.uhmolah.AudioFormatChoice.OGG_OPUS, Modifier.weight(1f)) {
-                            audioFmt = se.snc.uhmolah.AudioFormatChoice.OGG_OPUS; settings.audioFormat = audioFmt }
+                            audioFmt = se.snc.uhmolah.AudioFormatChoice.OGG_OPUS; savedMsg = null }
                         Choice(stringResource(R.string.audio_m4a), audioFmt == se.snc.uhmolah.AudioFormatChoice.M4A_AAC, Modifier.weight(1f)) {
-                            audioFmt = se.snc.uhmolah.AudioFormatChoice.M4A_AAC; settings.audioFormat = audioFmt }
+                            audioFmt = se.snc.uhmolah.AudioFormatChoice.M4A_AAC; savedMsg = null }
                     }
                     Label(stringResource(if (audioFmt == se.snc.uhmolah.AudioFormatChoice.OGG_OPUS) R.string.audio_ogg_sub else R.string.audio_m4a_sub))
                     Row(verticalAlignment = Alignment.CenterVertically) {
@@ -267,25 +286,20 @@ fun SettingsScreen(
                     Text(stringResource(R.string.ask_on_calls), color = c.ink, fontWeight = FontWeight.Bold)
                     Label(stringResource(R.string.ask_on_calls_sub))
                 }
-                androidx.compose.material3.Switch(askCalls, { askCalls = it; settings.askOnCalls = it })
+                androidx.compose.material3.Switch(askCalls, { askCalls = it; savedMsg = null })
             }
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Column(Modifier.weight(1f)) {
                     Text(stringResource(R.string.floating_widget), color = c.ink, fontWeight = FontWeight.Bold)
                     Label(stringResource(R.string.floating_widget_sub))
                 }
-                androidx.compose.material3.Switch(widgetOn, {
-                    widgetOn = it; settings.floatingWidget = it
-                    val svc = android.content.Intent(ctx, se.snc.uhmolah.service.FloatingWidgetService::class.java)
-                    if (it && android.provider.Settings.canDrawOverlays(ctx)) runCatching { ctx.startForegroundService(svc) }
-                    else ctx.stopService(svc)
-                })
+                androidx.compose.material3.Switch(widgetOn, { widgetOn = it; savedMsg = null })
             }
             Label(stringResource(R.string.camera_choice))
                     Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                         listOf(se.snc.uhmolah.CameraChoice.BOTH to R.string.camera_both, se.snc.uhmolah.CameraChoice.BACK to R.string.camera_back,
                             se.snc.uhmolah.CameraChoice.FRONT to R.string.camera_front).forEach { (k, label) ->
-                            Choice(stringResource(label), camera == k, Modifier.weight(1f)) { camera = k; settings.cameraChoice = k }
+                            Choice(stringResource(label), camera == k, Modifier.weight(1f)) { camera = k; savedMsg = null }
                         }
                     }
                     Label(stringResource(R.string.camera_choice_sub))
@@ -296,7 +310,7 @@ fun SettingsScreen(
                         se.snc.uhmolah.VideoQualityChoice.LOW_480 to R.string.video_low,
                         se.snc.uhmolah.VideoQualityChoice.BEST_1080 to R.string.video_best,
                     ).forEach { (q, label) ->
-                        Choice(stringResource(label), videoQ == q, Modifier.fillMaxWidth()) { videoQ = q; settings.videoQuality = q }
+                        Choice(stringResource(label), videoQ == q, Modifier.fillMaxWidth()) { videoQ = q; savedMsg = null }
                     }
                     Label(stringResource(when (videoQ) {
                         se.snc.uhmolah.VideoQualityChoice.EFFICIENT_1080 -> R.string.video_efficient_sub
@@ -304,6 +318,15 @@ fun SettingsScreen(
                         se.snc.uhmolah.VideoQualityChoice.LOW_480 -> R.string.video_low_sub
                         se.snc.uhmolah.VideoQualityChoice.BEST_1080 -> R.string.video_best_sub
                     }))
+                    SaveBar(dirty = listOf<Any>(audioFmt, askCalls, widgetOn, camera, videoQ) != savedMedia, savedText = savedMsg) {
+                        settings.audioFormat = audioFmt; settings.askOnCalls = askCalls; settings.floatingWidget = widgetOn
+                        settings.cameraChoice = camera; settings.videoQuality = videoQ
+                        val svc = android.content.Intent(ctx, se.snc.uhmolah.service.FloatingWidgetService::class.java)
+                        if (widgetOn && android.provider.Settings.canDrawOverlays(ctx)) runCatching { ctx.startForegroundService(svc) }
+                        else ctx.stopService(svc)
+                        savedMedia = listOf(audioFmt, askCalls, widgetOn, camera, videoQ)
+                        savedMsg = ctx.getString(R.string.saved_media)
+                    }
                 }
             }
             "permissions" -> {
@@ -317,25 +340,32 @@ fun SettingsScreen(
             "appearance" -> {
                 Label(stringResource(R.string.language))
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    Choice("Svenska", lang == "sv", Modifier.weight(1f)) { lang = "sv"; settings.language = "sv" }
-                    Choice("English", lang == "en", Modifier.weight(1f)) { lang = "en"; settings.language = "en" }
+                    Choice("Svenska", lang == "sv", Modifier.weight(1f)) { lang = "sv"; savedMsg = null }
+                    Choice("English", lang == "en", Modifier.weight(1f)) { lang = "en"; savedMsg = null }
                 }
 
                 Label(stringResource(R.string.theme))
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     listOf(ThemeChoice.LIGHT to R.string.theme_light, ThemeChoice.DARK to R.string.theme_dark, ThemeChoice.SYSTEM to R.string.theme_system)
                         .forEach { (t, label) ->
-                            Choice(stringResource(label), theme == t, Modifier.weight(1f)) { theme = t; settings.theme = t; onThemeChanged(t) }
+                            Choice(stringResource(label), theme == t, Modifier.weight(1f)) { theme = t; savedMsg = null }
                         }
                 }
 
                 Label(stringResource(R.string.icon_color))
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    Choice(stringResource(R.string.icon_dark), icon == IconChoice.DARK, Modifier.weight(1f)) { icon = IconChoice.DARK; AppIcon.set(ctx, icon) }
-                    Choice(stringResource(R.string.icon_light), icon == IconChoice.LIGHT, Modifier.weight(1f)) { icon = IconChoice.LIGHT; AppIcon.set(ctx, icon) }
+                    Choice(stringResource(R.string.icon_dark), icon == IconChoice.DARK, Modifier.weight(1f)) { icon = IconChoice.DARK; savedMsg = null }
+                    Choice(stringResource(R.string.icon_light), icon == IconChoice.LIGHT, Modifier.weight(1f)) { icon = IconChoice.LIGHT; savedMsg = null }
                 }
                 Label(stringResource(R.string.icon_color_sub))
-            }
+                SaveBar(dirty = Triple(lang, theme, icon) != savedLook, savedText = savedMsg) {
+                    savedLook = Triple(lang, theme, icon)
+                    savedMsg = ctx.getString(R.string.saved_appearance)
+                    settings.theme = theme; onThemeChanged(theme)
+                    if (icon != AppIcon.current(ctx)) AppIcon.set(ctx, icon)
+                    // Språket sist: appen ritas om på det nya språket, och bekräftelsen finns kvar.
+                    if (lang != settings.language) settings.language = lang
+                }
             "update" -> {
                 UhmCard {
                     Text(stringResource(R.string.manual_update), fontWeight = FontWeight.ExtraBold, color = c.ink)
@@ -354,10 +384,23 @@ fun SignatureSetupScreen(onBack: () -> Unit) {
     val ctx = LocalContext.current
     val repo = remember { SignatureSealRepository(ctx) }
     var s by remember { mutableStateOf(repo.load()) }
+    var savedS by remember { mutableStateOf(s) }
     var sigVersion by remember { mutableIntStateOf(0) }
-    val signLauncher = rememberLauncherForActivityResult(ActivityResultContracts.StartActivityForResult()) { sigVersion++ }
+    var active by remember { mutableIntStateOf(repo.activeSlot) }
+    var savedActive by remember { mutableIntStateOf(repo.activeSlot) }
+    var status by remember { mutableStateOf<String?>(null) }
+    var signingSlot by remember { mutableIntStateOf(0) }
+    val signLauncher = rememberLauncherForActivityResult(ActivityResultContracts.StartActivityForResult()) { r ->
+        sigVersion++
+        // Bläck och linje ställs in vid signeringen och sparas där.
+        repo.load().let { l -> s = s.copy(inkColor = l.inkColor, strokeWidthPx = l.strokeWidthPx); savedS = savedS.copy(inkColor = l.inkColor, strokeWidthPx = l.strokeWidthPx) }
+        if (r.resultCode == android.app.Activity.RESULT_OK) status = ctx.getString(R.string.saved_signature_n, signingSlot)
+    }
     val pickSeal = rememberLauncherForActivityResult(ActivityResultContracts.GetContent()) { uri: Uri? ->
-        uri?.let { ctx.contentResolver.openInputStream(it)?.use { input -> repo.saveSealSource(input.readBytes()) } }
+        uri?.let {
+            ctx.contentResolver.openInputStream(it)?.use { input -> repo.saveSealSource(input.readBytes()) }
+            sigVersion++; status = ctx.getString(R.string.saved_seal_image)
+        }
     }
 
     Column(
@@ -367,11 +410,12 @@ fun SignatureSetupScreen(onBack: () -> Unit) {
         Header(stringResource(R.string.signature_seal), crumb = stringResource(R.string.settings), onBack = onBack)
         Label(stringResource(R.string.preview_in_contract))
         Column(Modifier.fillMaxWidth().background(c.paper).border(1.dp, c.line).padding(14.dp)) {
-            key(sigVersion, s) { se.snc.uhmolah.ui.SignatureBlock(caption = AppSettings(ctx).company().let { "${it.name} · ${it.ceoName}" }) }
+            key(sigVersion, s, active) {
+                se.snc.uhmolah.ui.SignatureBlock(caption = AppSettings(ctx).company().let { "${it.name} · ${it.ceoName}" }, previewSettings = s, previewSlot = active)
+            }
         }
 
         // Tre signaturer: välj vilken som används i dokumenten. Signera öppnar helskärm med menyn på sidan.
-        var active by remember { mutableIntStateOf(repo.activeSlot) }
         (1..SignatureSealRepository.SLOTS).forEach { slot ->
             val sig = remember(sigVersion, slot) { repo.signatureBitmap(slot) }
             UhmCard(highlight = active == slot) {
@@ -381,7 +425,7 @@ fun SignatureSetupScreen(onBack: () -> Unit) {
                 }
                 Box(
                     Modifier.fillMaxWidth().height(110.dp).background(c.paper).border(1.dp, c.line).clickable(enabled = sig != null) {
-                        repo.activeSlot = slot; active = slot; sigVersion++
+                        active = slot; status = null
                     },
                     contentAlignment = Alignment.Center,
                 ) {
@@ -389,13 +433,14 @@ fun SignatureSetupScreen(onBack: () -> Unit) {
                     else Label(stringResource(R.string.signature_slot_empty))
                 }
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    if (sig != null && active != slot) PlainButton(stringResource(R.string.signature_use), Modifier.weight(1f)) { repo.activeSlot = slot; active = slot; sigVersion++ }
+                    if (sig != null && active != slot) PlainButton(stringResource(R.string.signature_use), Modifier.weight(1f)) { active = slot; status = null }
                     GoldButton(stringResource(if (sig == null) R.string.signature_sign else R.string.edit_signature), Modifier.weight(1f)) {
+                        signingSlot = slot
                         signLauncher.launch(android.content.Intent(ctx, se.snc.uhmolah.contract.SignActivity::class.java)
                             .putExtra(se.snc.uhmolah.contract.SignActivity.EXTRA_SLOT, slot))
                     }
                 }
-                if (sig != null) TextButton(onClick = { repo.deleteSignature(slot); sigVersion++ }) { Text(stringResource(R.string.delete_signature), color = c.warn) }
+                if (sig != null) TextButton(onClick = { repo.deleteSignature(slot); sigVersion++; status = ctx.getString(R.string.deleted_signature_n, slot) }) { Text(stringResource(R.string.delete_signature), color = c.warn) }
             }
         }
         Label(stringResource(R.string.sign_landscape_sub))
@@ -406,17 +451,25 @@ fun SignatureSetupScreen(onBack: () -> Unit) {
                 TextButton(onClick = { pickSeal.launch("image/png") }) { Text(stringResource(R.string.upload_png), color = c.accentInk) }
             }
             Label(stringResource(R.string.seal_size, s.sealSizePx))
-            Slider(value = s.sealSizePx.toFloat(), onValueChange = { s = s.copy(sealSizePx = it.toInt()); repo.save(s) }, valueRange = 40f..160f)
+            Slider(value = s.sealSizePx.toFloat(), onValueChange = { s = s.copy(sealSizePx = it.toInt()); status = null }, valueRange = 40f..160f)
             Label(stringResource(R.string.seal_opacity, (s.sealOpacity * 100).toInt()))
-            Slider(value = s.sealOpacity, onValueChange = { s = s.copy(sealOpacity = it); repo.save(s) }, valueRange = 0.1f..1f)
+            Slider(value = s.sealOpacity, onValueChange = { s = s.copy(sealOpacity = it); status = null }, valueRange = 0.1f..1f)
             Label(stringResource(R.string.seal_rotation, s.sealRotationDeg.toInt()))
-            Slider(value = s.sealRotationDeg, onValueChange = { s = s.copy(sealRotationDeg = it); repo.save(s) }, valueRange = -45f..45f)
+            Slider(value = s.sealRotationDeg, onValueChange = { s = s.copy(sealRotationDeg = it); status = null }, valueRange = -45f..45f)
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Text(stringResource(R.string.seal_over_signature), color = c.ink, modifier = Modifier.weight(1f))
-                Switch(checked = s.sealOverSignature, onCheckedChange = { s = s.copy(sealOverSignature = it); repo.save(s) })
+                Switch(checked = s.sealOverSignature, onCheckedChange = { s = s.copy(sealOverSignature = it); status = null })
             }
         }
         Label(stringResource(R.string.one_signature_one_seal))
+        SaveBar(dirty = s != savedS || active != savedActive, savedText = status) {
+            repo.load().let { l -> s = s.copy(inkColor = l.inkColor, strokeWidthPx = l.strokeWidthPx) }
+            repo.save(s); savedS = s
+            if (repo.signatureBitmap(active) != null) repo.activeSlot = active
+            savedActive = active
+            sigVersion++
+            status = ctx.getString(R.string.saved_signature_settings)
+        }
     }
 }
 

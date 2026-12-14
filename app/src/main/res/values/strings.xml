@@ -345,4 +345,16 @@
     <string name="info_message_record_stop">■ Stoppa inspelning</string>
     <string name="info_message_record_failed">Inspelningen kunde inte starta. Kontrollera mikrofonbehörigheten.</string>
     <string name="info_message_need_audio">Välj eller spela in en ljudfil först.</string>
+    <string name="not_saved_yet">Ändringarna är inte sparade</string>
+    <string name="saved_company">Företagsuppgifterna har sparats</string>
+    <string name="saved_billing">Debiteringen har sparats</string>
+    <string name="saved_media">Mediainställningarna har sparats</string>
+    <string name="saved_appearance">Utseendet har sparats</string>
+    <string name="saved_signature_settings">Signatur och sigill har sparats</string>
+    <string name="saved_signature_n">Signatur %1$d har sparats</string>
+    <string name="deleted_signature_n">Signatur %1$d har tagits bort</string>
+    <string name="saved_seal_image">Sigillbilden har sparats</string>
+    <string name="info_message_saved">Meddelandet ”%1$s” har sparats</string>
+    <string name="info_message_removed">Meddelandet ”%1$s” har tagits bort</string>
+    <string name="saved_case">Sparat. Avtal och faktura finns i Download/Uhmolah/%1$s/</string>
 </resources>

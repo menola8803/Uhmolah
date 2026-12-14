@@ -65,6 +65,7 @@ object Manual {
             "Vid första start går installationsguiden igenom behörigheter, företagsuppgifter, licensnyckel och signatur med sigill.",
             "• Licensnyckel: klistra in en signerad nyckel (UHM2-…) under Inställningar › Licensnyckel och tryck Bekräfta nyckel.",
             "• Widgeten: tillåt visning över andra appar. Är valet gråmarkerat: Appinfo › ⋮ › Tillåt begränsade inställningar.",
+            "• Spara: varje meny i Inställningar (Företagsuppgifter, Bankuppgifter, Debitering, Media, Utseende, Signatur och sigill) har en Spara-knapp längst ner. Ändringar gäller först när du trycker Spara; då visas en grön bekräftelse (✓ … har sparats). Har något ändrats utan att sparas visas ● Ändringarna är inte sparade.",
         ),
         "Starta och stoppa" to listOf(
             "Välj källa på startsidan och tryck Starta timer, eller dubbeltryck på den flytande widgeten. Ett enkeltryck på widgeten stoppar och slutför.",
@@ -149,6 +150,7 @@ object Manual {
             "On first start, the setup guide walks through permissions, company details, licence key, and signature with seal.",
             "• Licence key: paste a signed key (UHM2-…) under Settings › Licence key and tap Confirm key.",
             "• Widget: allow display over other apps. If the option is greyed out: App info › ⋮ › Allow restricted settings.",
+            "• Save: every menu in Settings (Company details, Bank details, Billing, Media, Appearance, Signature and seal) has a Save button at the bottom. Changes apply only when you tap Save; a green confirmation is then shown (✓ … has been saved). If something has changed without being saved, ● The changes are not saved is shown.",
         ),
         "Start and stop" to listOf(
             "Choose a source on the start screen and tap Start timer, or double-tap the floating widget. A single tap on the widget stops and completes.",

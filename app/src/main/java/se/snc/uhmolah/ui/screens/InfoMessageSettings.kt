@@ -55,8 +55,26 @@ import java.util.UUID
  *  - Följ appens språk (standard): meddelandet på appens språk spelas, annars standardmeddelandet.
  *    Stängs det av väljer man själv med Använd.
  */
+/** Osparade val för informationsmeddelandet; skrivs när man trycker Spara i Debitering. */
+class InfoMessageDraft(ctx: android.content.Context) {
+    private val settings = AppSettings(ctx)
+    private val initial = listOf<Any>(ctx.followAppLanguage, ctx.activeInfoMessageId, settings.infoMessageFormat, settings.infoMessageAuto, settings.infoMessageSpeaker)
+    var follow by mutableStateOf(ctx.followAppLanguage)
+    var activeId by mutableStateOf(ctx.activeInfoMessageId)
+    var format by mutableStateOf(settings.infoMessageFormat)
+    var auto by mutableStateOf(settings.infoMessageAuto)
+    var speaker by mutableStateOf(settings.infoMessageSpeaker)
+    private var saved by mutableStateOf(initial)
+    val dirty: Boolean get() = listOf<Any>(follow, activeId, format, auto, speaker) != saved
+    fun save(ctx: android.content.Context) {
+        ctx.followAppLanguage = follow; ctx.activeInfoMessageId = activeId
+        settings.infoMessageFormat = format; settings.infoMessageAuto = auto; settings.infoMessageSpeaker = speaker
+        saved = listOf(follow, activeId, format, auto, speaker)
+    }
+}
+
 @Composable
-fun InfoMessageSettings() {
+fun InfoMessageSettings(draft: InfoMessageDraft) {
     val c = LocalUhm.current
     val ctx = LocalContext.current
     val settings = remember { AppSettings(ctx) }
@@ -64,18 +82,20 @@ fun InfoMessageSettings() {
     androidx.compose.runtime.LaunchedEffect(Unit) {
         kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) { runCatching { InfoMessages.exportAll(ctx.applicationContext) } }
     }
-    var follow by remember { mutableStateOf(ctx.followAppLanguage) }
-    var activeId by remember { mutableStateOf(InfoMessages.active(ctx).id) }
-    var format by remember { mutableStateOf(settings.infoMessageFormat) }
-    var auto by remember { mutableStateOf(settings.infoMessageAuto) }
-    var speaker by remember { mutableStateOf(settings.infoMessageSpeaker) }
     var editing by remember { mutableStateOf<InfoMessage?>(null) }
+    var msgStatus by remember { mutableStateOf<String?>(null) }
     val playing by InfoMessagePlayer.playing.collectAsState()
-    fun refresh() { msgs = InfoMessages.all(ctx); activeId = InfoMessages.active(ctx).id }
+    fun refresh() { msgs = InfoMessages.all(ctx) }
+    // Meddelandet som spelas med de (osparade) valen i menyn.
+    val activeId = if (draft.follow) {
+        val lang = if (settings.language == "en") "en" else "sv"
+        (msgs.firstOrNull { it.lang == lang } ?: msgs.first()).id
+    } else (msgs.firstOrNull { it.id == draft.activeId } ?: msgs.first()).id
 
     editing?.let { e ->
         MessageEditor(e, onCancel = { editing = null }, onSave = { m ->
             InfoMessages.save(ctx, m); editing = null; refresh()
+            msgStatus = ctx.getString(R.string.info_message_saved, m.name)
         })
         return
     }
@@ -88,7 +108,7 @@ fun InfoMessageSettings() {
                 Text(stringResource(R.string.info_message_follow), color = c.ink, fontWeight = FontWeight.Bold)
                 Label(stringResource(R.string.info_message_follow_sub))
             }
-            Switch(follow, { follow = it; ctx.followAppLanguage = it; refresh() })
+            Switch(draft.follow, { draft.follow = it })
         }
     }
 
@@ -115,25 +135,29 @@ fun InfoMessageSettings() {
                 Text(m.text, color = c.ink, fontSize = 13.sp, lineHeight = 18.sp, fontStyle = FontStyle.Italic)
             }
             if (m.builtIn) Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                Choice(".ogg (Opus)", format == "ogg", Modifier.weight(1f), singleLine = true) { format = "ogg"; settings.infoMessageFormat = "ogg" }
-                Choice(".mp3", format == "mp3", Modifier.weight(1f), singleLine = true) { format = "mp3"; settings.infoMessageFormat = "mp3" }
+                Choice(".ogg (Opus)", draft.format == "ogg", Modifier.weight(1f), singleLine = true) { draft.format = "ogg" }
+                Choice(".mp3", draft.format == "mp3", Modifier.weight(1f), singleLine = true) { draft.format = "mp3" }
             }
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                if (!follow && m.id != activeId) PlainButton(stringResource(R.string.signature_use), Modifier.weight(1f)) {
-                    ctx.activeInfoMessageId = m.id; refresh()
+                if (!draft.follow && m.id != activeId) PlainButton(stringResource(R.string.signature_use), Modifier.weight(1f)) {
+                    draft.activeId = m.id
                 }
                 if (!m.builtIn) PlainButton(stringResource(R.string.change), Modifier.weight(1f)) { editing = m }
                 PlainButton(if (playing && m.id == activeId) "■" else "▶", Modifier.weight(1f)) {
                     // Provlyssna: spela just detta meddelande
-                    val prev = ctx.activeInfoMessageId; val prevFollow = ctx.followAppLanguage
-                    ctx.followAppLanguage = false; ctx.activeInfoMessageId = m.id
+                    val prev = ctx.activeInfoMessageId; val prevFollow = ctx.followAppLanguage; val prevFormat = settings.infoMessageFormat
+                    ctx.followAppLanguage = false; ctx.activeInfoMessageId = m.id; settings.infoMessageFormat = draft.format
                     InfoMessagePlayer.toggle(ctx)
-                    ctx.followAppLanguage = prevFollow; ctx.activeInfoMessageId = prev
+                    ctx.followAppLanguage = prevFollow; ctx.activeInfoMessageId = prev; settings.infoMessageFormat = prevFormat
                 }
             }
-            if (!m.builtIn) PlainButton(stringResource(R.string.delete)) { InfoMessages.remove(ctx, m.id); refresh() }
+            if (!m.builtIn) PlainButton(stringResource(R.string.delete)) {
+                InfoMessages.remove(ctx, m.id); if (draft.activeId == m.id) draft.activeId = InfoMessages.BUILT_IN_ID; refresh()
+                msgStatus = ctx.getString(R.string.info_message_removed, m.name)
+            }
         }
     }
+    msgStatus?.let { Text("✓ $it", color = c.ok, fontWeight = FontWeight.Bold, fontSize = 13.sp) }
     GoldButton(stringResource(R.string.info_message_add)) {
         editing = InfoMessage(UUID.randomUUID().toString(), "", "", file = "", lang = if (settings.language == "en") "en" else "sv")
     }
@@ -144,14 +168,14 @@ fun InfoMessageSettings() {
                 Text(stringResource(R.string.info_message_auto), color = c.ink, fontWeight = FontWeight.Bold)
                 Label(stringResource(R.string.info_message_auto_sub))
             }
-            Switch(auto, { auto = it; settings.infoMessageAuto = it })
+            Switch(draft.auto, { draft.auto = it })
         }
         Row(verticalAlignment = Alignment.CenterVertically) {
             Column(Modifier.weight(1f)) {
                 Text(stringResource(R.string.info_message_speaker), color = c.ink, fontWeight = FontWeight.Bold)
                 Label(stringResource(R.string.info_message_speaker_sub))
             }
-            Switch(speaker, { speaker = it; settings.infoMessageSpeaker = it })
+            Switch(draft.speaker, { draft.speaker = it })
         }
     }
 }

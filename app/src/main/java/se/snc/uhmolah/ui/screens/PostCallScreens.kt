@@ -213,6 +213,7 @@ fun DetailsScreen(onBack: () -> Unit, onDone: () -> Unit) {
             scope.launch {
                 withContext(Dispatchers.IO) { saveCase(ctx, updated, rewrite = true) }
                 busy = false
+                android.widget.Toast.makeText(ctx, "✓ " + ctx.getString(R.string.saved_case, updated.serial.caseFolderName), android.widget.Toast.LENGTH_LONG).show()
                 onDone()
             }
         }
@@ -326,6 +327,7 @@ fun AdjustScreen(onBack: () -> Unit) {
             scope.launch {
                 withContext(Dispatchers.IO) { saveCase(ctx, updated, rewrite = true) }
                 busy = false
+                android.widget.Toast.makeText(ctx, "✓ " + ctx.getString(R.string.saved_case, updated.serial.caseFolderName), android.widget.Toast.LENGTH_LONG).show()
                 onBack()
             }
         }

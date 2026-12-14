@@ -344,4 +344,16 @@
     <string name="info_message_record_stop">■ Stop recording</string>
     <string name="info_message_record_failed">The recording could not start. Check the microphone permission.</string>
     <string name="info_message_need_audio">Choose or record an audio file first.</string>
+    <string name="not_saved_yet">The changes are not saved</string>
+    <string name="saved_company">The company details have been saved</string>
+    <string name="saved_billing">Billing has been saved</string>
+    <string name="saved_media">The media settings have been saved</string>
+    <string name="saved_appearance">The appearance has been saved</string>
+    <string name="saved_signature_settings">Signature and seal have been saved</string>
+    <string name="saved_signature_n">Signature %1$d has been saved</string>
+    <string name="deleted_signature_n">Signature %1$d has been removed</string>
+    <string name="saved_seal_image">The seal image has been saved</string>
+    <string name="info_message_saved">The message “%1$s” has been saved</string>
+    <string name="info_message_removed">The message “%1$s” has been removed</string>
+    <string name="saved_case">Saved. The agreement and invoice are in Download/Uhmolah/%1$s/</string>
 </resources>

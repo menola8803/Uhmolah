@@ -88,6 +88,20 @@ fun GoldButton(text: String, modifier: Modifier = Modifier, enabled: Boolean = t
     ) { Text(text, fontWeight = FontWeight.ExtraBold, fontSize = 16.sp) }
 }
 
+/**
+ * Spara-knapp för en meny: ändringar sparas först när man trycker Spara.
+ * Under knappen: "✓ Sparat" efter sparning, eller "● Ändringarna är inte sparade" när något har ändrats.
+ */
+@Composable
+fun SaveBar(dirty: Boolean, savedText: String?, label: String = androidx.compose.ui.res.stringResource(se.snc.uhmolah.R.string.save), onSave: () -> Unit) {
+    val c = LocalUhm.current
+    GoldButton(label, onClick = onSave)
+    when {
+        dirty -> Text("● " + androidx.compose.ui.res.stringResource(se.snc.uhmolah.R.string.not_saved_yet), color = c.warn, fontWeight = FontWeight.Bold, fontSize = 13.sp)
+        savedText != null -> Text("✓ $savedText", color = c.ok, fontWeight = FontWeight.Bold, fontSize = 13.sp)
+    }
+}
+
 @Composable
 fun PlainButton(text: String, modifier: Modifier = Modifier, onClick: () -> Unit) {
     val c = LocalUhm.current
@@ -148,14 +162,18 @@ fun RowKV(k: String, v: String, bold: Boolean = false) {
  * Läses om när man kommer tillbaka till skärmen (t.ex. efter att ha signerat).
  */
 @Composable
-fun SignatureBlock(caption: String, counterpartCaption: String? = null) {
+fun SignatureBlock(
+    caption: String, counterpartCaption: String? = null,
+    /** Förhandsvisning av osparade inställningar (sigill och vald signatur) i Inställningar › Signatur. */
+    previewSettings: se.snc.uhmolah.contract.SignatureSealSettings? = null, previewSlot: Int? = null,
+) {
     val c = LocalUhm.current
     val ctx = androidx.compose.ui.platform.LocalContext.current
     val repo = androidx.compose.runtime.remember { se.snc.uhmolah.contract.SignatureSealRepository(ctx) }
     var key by androidx.compose.runtime.remember { androidx.compose.runtime.mutableIntStateOf(0) }
     androidx.lifecycle.compose.LifecycleResumeEffect(Unit) { key++; onPauseOrDispose { } }
-    val sig = androidx.compose.runtime.remember(key) { repo.signatureBitmap() }
-    val settings = androidx.compose.runtime.remember(key) { repo.load() }
+    val sig = androidx.compose.runtime.remember(key, previewSlot) { previewSlot?.let { repo.signatureBitmap(it) } ?: repo.signatureBitmap() }
+    val settings = androidx.compose.runtime.remember(key, previewSettings) { previewSettings ?: repo.load() }
     val seal = androidx.compose.runtime.remember(key) {
         repo.sealImage(settings).let { android.graphics.BitmapFactory.decodeByteArray(it.png, 0, it.png.size) }
     }

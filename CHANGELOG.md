@@ -5,10 +5,14 @@ Varje avsnitt visas i appen under Uppdateringar, på svenska eller engelska efte
 ## 1.1.7
 
 - Hela texten för informationsmeddelandet visas i Inställningar, i en ruta som kan scrollas, med en scrollist på sidan (även på inspelningsskärmen)
+- Spara-knapp i varje meny i Inställningar (Företagsuppgifter, Bankuppgifter, Debitering, Media, Utseende, Signatur och sigill) med bekräftelse att det har sparats, och en varning när ändringar inte är sparade
+- Bekräftelse när en signatur, sigillbild, ett informationsmeddelande eller ett ärendes dokument har sparats
 
 ### English
 
 - The full text of the information message is shown in Settings, in a box that can be scrolled, with a scrollbar on the side (also on the recording screen)
+- Save button in every menu in Settings (Company details, Bank details, Billing, Media, Appearance, Signature and seal) with a confirmation that it has been saved, and a warning when changes are not saved
+- Confirmation when a signature, seal image, information message or a case's documents have been saved
 
 ## 1.1.6
 

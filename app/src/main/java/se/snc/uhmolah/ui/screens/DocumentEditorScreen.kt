@@ -127,6 +127,7 @@ fun DocumentEditorScreen(docUri: String, onBack: () -> Unit) {
     var format by remember { mutableStateOf(ExportFormat.PDF) }
     var finished by remember { mutableStateOf(true) }
     var status by remember { mutableStateOf("") }
+    var statusOk by remember { mutableStateOf(true) }
     var busy by remember { mutableStateOf(false) }
 
     LaunchedEffect(docUri) {
@@ -200,8 +201,8 @@ fun DocumentEditorScreen(docUri: String, onBack: () -> Unit) {
                     withContext(Dispatchers.IO) { DocExporter(ctx).export(pg, items.toList(), record, company, baseName, format, finished) }
                 }
                 busy = false
-                out.onSuccess { status = ctx.getString(R.string.saved_in, "Download/Uhmolah/${record.serial.caseFolderName}/"); after(it) }
-                    .onFailure { status = ctx.getString(R.string.export_failed, it.message ?: "") }
+                out.onSuccess { statusOk = true; status = ctx.getString(R.string.saved_in, "Download/Uhmolah/${record.serial.caseFolderName}/"); after(it) }
+                    .onFailure { statusOk = false; status = ctx.getString(R.string.export_failed, it.message ?: "") }
             }
         }
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -211,7 +212,9 @@ fun DocumentEditorScreen(docUri: String, onBack: () -> Unit) {
             }
         }
         if (busy) Label(stringResource(R.string.working))
-        if (status.isNotEmpty()) Label(status)
+        if (status.isNotEmpty()) {
+            Text((if (statusOk) "✓ " else "✗ ") + status, color = if (statusOk) c.ok else c.warn, fontWeight = FontWeight.Bold, fontSize = 13.sp)
+        }
     }
 }
 
