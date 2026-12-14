@@ -2,6 +2,16 @@
 
 Varje avsnitt visas i appen under Uppdateringar, på svenska eller engelska efter appens språk. Svenska först, sedan rubriken ### English och samma punkter på engelska. Manualen i appen (ManualScreen.kt) och README uppdateras i samma version som funktionen.
 
+## 1.1.10
+
+- WhatsApp utan frågan om skärmdelning: rotmodulen tillåter Uhmolah att spela in skärm och ljud direkt (uppdatera modulen och starta om). Ny kontroll under Behörigheter
+- Förhandsvisningen av dokument: scrollen fastnar inte längre när man har zoomat; vid kanten scrollar sidan vidare, och ett litet oavsiktligt nyp återställs
+
+### English
+
+- WhatsApp without the screen sharing question: the root module lets Uhmolah record screen and audio at once (update the module and reboot). New check under Permissions
+- Document preview: scrolling no longer gets stuck when zoomed; at the edge the page keeps scrolling, and a small accidental pinch is reset
+
 ## 1.1.9
 
 - Samtalsmenyn är centrerad med lika marginal på båda sidor

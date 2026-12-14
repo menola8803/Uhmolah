@@ -384,4 +384,6 @@
     <string name="audio_silent">No sound reaches the recording (level 0 for 10 s). On phone calls this usually means the root module is not active: see Settings › Permissions.</string>
     <string name="audio_silent_file">Silent recording: no sound level was measured. See Settings › Permissions.</string>
     <string name="permissions_tap_hint">Tap a permission to change it in the phone settings.</string>
+    <string name="module_check_screen">Screen recording without asking (WhatsApp calls)</string>
+    <string name="module_hint_screen">Update the Uhmolah module to 1.1.10 in KernelSU-Next and reboot, so you are not asked Share your screen on every WhatsApp call.</string>
 </resources>

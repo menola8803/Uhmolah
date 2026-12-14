@@ -688,6 +688,7 @@ fun SystemModeCard() {
             chk.apkInSystem to R.string.module_check_mounted,
             chk.runsAsSystemApp to R.string.module_check_system_app,
             chk.permissionGranted to R.string.module_check_permission,
+            chk.screenWithoutAsking to R.string.module_check_screen,
         ).forEach { (ok, label) ->
             Text((if (ok) "✓ " else "✗ ") + stringResource(label), color = if (ok) c.ok else c.warn, fontWeight = FontWeight.Bold, fontSize = 13.sp)
         }
@@ -695,6 +696,7 @@ fun SystemModeCard() {
             !chk.apkInSystem -> Label(stringResource(R.string.module_hint_not_mounted))
             !chk.runsAsSystemApp -> Label(stringResource(R.string.module_hint_reboot))
             !chk.permissionGranted -> Label(stringResource(R.string.module_hint_permission))
+            !chk.screenWithoutAsking -> Label(stringResource(R.string.module_hint_screen))
         }
     }
 }

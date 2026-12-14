@@ -35,7 +35,7 @@ object CallAudio {
     }
 
     /** Kontroll i Inställningar › Behörigheter: var stannar installationen av rotmodulen? */
-    data class Check(val apkInSystem: Boolean, val runsAsSystemApp: Boolean, val permissionGranted: Boolean)
+    data class Check(val apkInSystem: Boolean, val runsAsSystemApp: Boolean, val permissionGranted: Boolean, val screenWithoutAsking: Boolean)
 
     fun check(context: Context): Check {
         val info = context.applicationInfo
@@ -47,6 +47,13 @@ object CallAudio {
             apkInSystem = java.io.File("/system/priv-app/Uhmolah/Uhmolah.apk").exists() || system,
             runsAsSystemApp = system,
             permissionGranted = canRecordBothSides(context),
+            screenWithoutAsking = screenWithoutAsking(context),
         )
     }
+
+    /** Rotmodulen tillåter skärminspelning utan frågan (appop PROJECT_MEDIA = allow). */
+    fun screenWithoutAsking(context: Context): Boolean = runCatching {
+        val ops = context.getSystemService(android.app.AppOpsManager::class.java)
+        ops.unsafeCheckOpNoThrow("android:project_media", android.os.Process.myUid(), context.packageName) == android.app.AppOpsManager.MODE_ALLOWED
+    }.getOrDefault(false)
 }

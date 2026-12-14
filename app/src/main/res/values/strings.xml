@@ -385,4 +385,6 @@
     <string name="audio_silent">Inget ljud når inspelningen (nivå 0 i 10 s). Vid telefonsamtal betyder det oftast att rotmodulen inte är aktiv: se Inställningar › Behörigheter.</string>
     <string name="audio_silent_file">Tyst inspelning: ingen ljudnivå uppmättes. Se Inställningar › Behörigheter.</string>
     <string name="permissions_tap_hint">Tryck på en behörighet för att ändra den i telefonens inställningar.</string>
+    <string name="module_check_screen">Skärminspelning utan fråga (WhatsApp-samtal)</string>
+    <string name="module_hint_screen">Uppdatera Uhmolah-modulen till 1.1.10 i KernelSU-Next och starta om, så slipper du frågan Vill du dela skärmen vid varje WhatsApp-samtal.</string>
 </resources>
