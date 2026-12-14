@@ -1,6 +1,7 @@
 package se.snc.uhmolah.ui
 
 import androidx.compose.foundation.BorderStroke
+import androidx.compose.ui.draw.drawWithContent
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -181,3 +182,26 @@ fun SignatureBlock(caption: String, counterpartCaption: String? = null) {
         }
     }
 }
+
+/**
+ * Scrollist på sidan av en ruta som scrollas: ett spår och ett handtag som visar var i texten man är.
+ * Ritas bara när innehållet är högre än rutan.
+ */
+fun androidx.compose.ui.Modifier.sideScrollbar(
+    state: androidx.compose.foundation.ScrollState,
+    thumb: androidx.compose.ui.graphics.Color,
+    track: androidx.compose.ui.graphics.Color,
+): androidx.compose.ui.Modifier = this.then(androidx.compose.ui.Modifier.drawWithContent {
+    drawContent()
+    val max = state.maxValue
+    if (max <= 0 || max == Int.MAX_VALUE) return@drawWithContent
+    val w = 4.dp.toPx(); val inset = 3.dp.toPx()
+    val x = size.width - w - inset
+    val trackH = size.height - inset * 2
+    val total = size.height + max
+    val thumbH = (trackH * size.height / total).coerceAtLeast(24.dp.toPx())
+    val y = inset + (trackH - thumbH) * state.value / max
+    val r = androidx.compose.ui.geometry.CornerRadius(w / 2, w / 2)
+    drawRoundRect(track, androidx.compose.ui.geometry.Offset(x, inset), androidx.compose.ui.geometry.Size(w, trackH), r)
+    drawRoundRect(thumb, androidx.compose.ui.geometry.Offset(x, y), androidx.compose.ui.geometry.Size(w, thumbH), r)
+})

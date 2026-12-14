@@ -40,6 +40,7 @@ import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
+import se.snc.uhmolah.ui.sideScrollbar
 import androidx.compose.ui.unit.sp
 import kotlinx.coroutines.delay
 import se.snc.uhmolah.AppSettings
@@ -176,9 +177,12 @@ fun RecordingScreen(onCancelled: () -> Unit = {}, onFinished: () -> Unit) {
             val msg = remember { se.snc.uhmolah.service.InfoMessages.active(ctx) }
             UhmCard {
                 Label(msg.name)
+                val textScroll = androidx.compose.foundation.rememberScrollState()
                 androidx.compose.foundation.layout.Box(
-                    Modifier.fillMaxWidth().then(Modifier.heightIn(max = 260.dp)).verticalScroll(androidx.compose.foundation.rememberScrollState()),
-                ) { Text(msg.text, color = c.ink, fontSize = 13.sp, lineHeight = 18.sp) }
+                    Modifier.fillMaxWidth().then(Modifier.heightIn(max = 260.dp))
+                        .sideScrollbar(textScroll, thumb = c.gold, track = c.line)
+                        .verticalScroll(textScroll),
+                ) { Text(msg.text, color = c.ink, fontSize = 13.sp, lineHeight = 18.sp, modifier = Modifier.padding(end = 14.dp)) }
             }
         }
         // Startat medan det ringer: väntar på att samtalet besvaras.

@@ -4,11 +4,11 @@ Varje avsnitt visas i appen under Uppdateringar, på svenska eller engelska efte
 
 ## 1.1.7
 
-- Hela texten för informationsmeddelandet visas i Inställningar, i en ruta som kan scrollas (även på inspelningsskärmen)
+- Hela texten för informationsmeddelandet visas i Inställningar, i en ruta som kan scrollas, med en scrollist på sidan (även på inspelningsskärmen)
 
 ### English
 
-- The full text of the information message is shown in Settings, in a box that can be scrolled (also on the recording screen)
+- The full text of the information message is shown in Settings, in a box that can be scrolled, with a scrollbar on the side (also on the recording screen)
 
 ## 1.1.6
 

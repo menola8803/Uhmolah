@@ -43,6 +43,7 @@ import se.snc.uhmolah.ui.GoldButton
 import se.snc.uhmolah.ui.Label
 import se.snc.uhmolah.ui.PlainButton
 import se.snc.uhmolah.ui.UhmCard
+import se.snc.uhmolah.ui.sideScrollbar
 import se.snc.uhmolah.ui.theme.LocalUhm
 import java.io.File
 import java.util.UUID
@@ -102,12 +103,14 @@ fun InfoMessageSettings() {
                     " · " + langLabel(m.lang) + durationText(m)
             )
             // Hela texten i en ruta som kan scrollas.
+            val textScroll = rememberScrollState()
             androidx.compose.foundation.layout.Box(
                 Modifier.fillMaxWidth()
                     .heightIn(max = 220.dp)
                     .border(1.dp, c.line, androidx.compose.foundation.shape.RoundedCornerShape(10.dp))
-                    .verticalScroll(rememberScrollState())
-                    .padding(horizontal = 12.dp, vertical = 10.dp),
+                    .sideScrollbar(textScroll, thumb = c.gold, track = c.line)
+                    .verticalScroll(textScroll)
+                    .padding(start = 12.dp, end = 18.dp, top = 10.dp, bottom = 10.dp),
             ) {
                 Text(m.text, color = c.ink, fontSize = 13.sp, lineHeight = 18.sp, fontStyle = FontStyle.Italic)
             }
