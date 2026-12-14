@@ -89,7 +89,8 @@ object Manual {
             "• + Lägg till meddelande: skriv namn, välj språk (svenska, engelska eller annat), skriv texten i en egen textruta och välj en ljudfil från telefonen eller spela in med mikrofonen. Tryck Spara. Egna meddelanden kan ändras och tas bort.",
             "• Följ appens språk (på som standard): meddelandet på appens språk spelas; finns inget på det språket spelas standardmeddelandet. Stäng av för att välja själv med Använd.",
             "• Texten för det meddelande som spelas visas också på inspelningsskärmen, så att den kan läsas upp.",
-            "• Mappen Download/Uhmolah/Default/ innehåller alla meddelanden: standardmeddelandet (Info_Default_en .ogg, .mp3 och .txt) och dina egna, både valda och inspelade (t.ex. Info_Svenska_sv.ogg och .txt). Tas ett meddelande bort försvinner också filerna där.",
+            "• Mappen Download/Uhmolah/Default/ innehåller alla meddelanden: standardmeddelandet (Info_Default_en .ogg, .mp3 och .txt) och dina egna, både valda och inspelade (t.ex. Info_Svenska_sv.ogg och .txt). Tas ett eget meddelande bort försvinner också dess filer där.",
+            "• Originalfilerna (Info_Default_en .ogg, .mp3 och .txt) finns alltid i Default-mappen. Raderas eller ändras de läggs originalen tillbaka när appen öppnas, när inställningarna visas och innan meddelandet spelas.",
             "• Högtalaren slås på medan meddelandet spelas och återställs sedan. Android låter inte appar spela ljud direkt i samtalet, så motparten hör det via högtalaren.",
         ),
         "Efter samtalet" to listOf(
@@ -172,7 +173,8 @@ object Manual {
             "• + Add message: enter a name, choose the language (Swedish, English or other), write the text in its own text box and choose an audio file from the phone or record with the microphone. Tap Save. Your own messages can be changed and removed.",
             "• Follow the app language (on by default): the message in the app language is played; if there is none in that language, the default message is played. Turn it off to choose yourself with Use.",
             "• The text of the message being played is also shown on the recording screen, so it can be read out.",
-            "• The folder Download/Uhmolah/Default/ contains all messages: the default message (Info_Default_en .ogg, .mp3 and .txt) and your own, both chosen and recorded (e.g. Info_Svenska_sv.ogg and .txt). When a message is removed, its files there are removed too.",
+            "• The folder Download/Uhmolah/Default/ contains all messages: the default message (Info_Default_en .ogg, .mp3 and .txt) and your own, both chosen and recorded (e.g. Info_Svenska_sv.ogg and .txt). When one of your own messages is removed, its files there are removed too.",
+            "• The original files (Info_Default_en .ogg, .mp3 and .txt) are always in the Default folder. If they are deleted or changed, the originals are put back when the app opens, when the settings are shown and before the message is played.",
             "• The speaker is turned on while the message plays and restored afterwards. Android does not let apps play audio directly into the call, so the other party hears it through the speaker.",
         ),
         "After the call" to listOf(

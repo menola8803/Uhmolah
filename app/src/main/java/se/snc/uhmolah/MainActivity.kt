@@ -160,6 +160,8 @@ class MainActivity : AppCompatActivity() {
     override fun onResume() {
         super.onResume()
         se.snc.uhmolah.service.AppVisibility.inForeground = true
+        // Originalfilerna för informationsmeddelandet ska alltid finnas i Download/Uhmolah/Default/.
+        Thread { runCatching { se.snc.uhmolah.service.InfoMessages.ensureOriginals(applicationContext) } }.start()
         // Den flytande widgeten bara om den är påslagen (Inställningar › Media); annars stoppas den.
         if (AppSettings(this).floatingWidget && AndroidSettings.canDrawOverlays(this)) startForegroundService(Intent(this, FloatingWidgetService::class.java))
         else stopService(Intent(this, FloatingWidgetService::class.java))

@@ -101,6 +101,14 @@ class CaseStorage(private val context: Context) {
 
     fun findDefault(fileName: String): Uri? = findIn(defaultPath, fileName)
 
+    /** Storleken på en fil i Default-mappen, eller null om den saknas. */
+    fun defaultSize(fileName: String): Long? {
+        val proj = arrayOf(MediaStore.MediaColumns.SIZE)
+        val sel = "${MediaStore.MediaColumns.DISPLAY_NAME}=? AND ${MediaStore.MediaColumns.RELATIVE_PATH}=?"
+        return context.contentResolver.query(MediaStore.Downloads.EXTERNAL_CONTENT_URI, proj, sel, arrayOf(fileName, defaultPath), null)
+            ?.use { c -> if (c.moveToFirst()) c.getLong(0) else null }
+    }
+
     /** Skriver (eller skriver över) en fil i Default-mappen. */
     fun writeDefault(fileName: String, block: (OutputStream) -> Unit): Uri? = runCatching {
         val uri = findDefault(fileName) ?: createIn(defaultPath, fileName, mimeFor(fileName.substringAfterLast('.')))

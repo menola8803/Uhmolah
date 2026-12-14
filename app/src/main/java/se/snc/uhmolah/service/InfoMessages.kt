@@ -101,18 +101,40 @@ object InfoMessages {
     }
 
     private fun unexport(c: Context, m: InfoMessage) {
+        if (m.builtIn) return // originalfilerna tas aldrig bort
         val st = se.snc.uhmolah.storage.CaseStorage(c)
         val base = exportBase(m)
         listOf("ogg", "mp3", "m4a", "wav", "txt", m.file?.let { File(it).extension } ?: "").filter { it.isNotBlank() }.distinct()
             .forEach { st.deleteDefault("$base.$it") }
     }
 
-    /** Ser till att alla meddelanden finns i Default-mappen (vid start och när inställningarna öppnas). */
-    fun exportAll(c: Context) {
-        all(c).forEach { m ->
-            val base = exportBase(m)
-            if (se.snc.uhmolah.storage.CaseStorage(c).findDefault("$base.txt") == null) runCatching { export(c, m) }
+    /**
+     * Originalfilerna (Info_Default_en .ogg, .mp3 och .txt) ska alltid finnas i Default-mappen.
+     * Saknas en fil, eller har den ändrats (annan storlek), skrivs originalet tillbaka.
+     * Körs vid start, när appen visas igen, när inställningarna öppnas och innan meddelandet spelas.
+     */
+    fun ensureOriginals(c: Context) {
+        val st = se.snc.uhmolah.storage.CaseStorage(c)
+        val base = exportBase(builtIn(c))
+        fun raw(id: Int) = c.resources.openRawResource(id)
+        val text = builtIn(c).text.toByteArray()
+        val files = listOf(
+            Triple("$base.ogg", { c.resources.openRawResourceFd(R.raw.info_message_ogg).use { it.length } }, { o: java.io.OutputStream -> raw(R.raw.info_message_ogg).use { it.copyTo(o) }; Unit }),
+            Triple("$base.mp3", { c.resources.openRawResourceFd(R.raw.info_message_mp3).use { it.length } }, { o: java.io.OutputStream -> raw(R.raw.info_message_mp3).use { it.copyTo(o) }; Unit }),
+            Triple("$base.txt", { text.size.toLong() }, { o: java.io.OutputStream -> o.write(text) }),
+        )
+        for ((name, size, write) in files) runCatching {
+            if (st.defaultSize(name) != size()) st.writeDefault(name, write)
         }
+    }
+
+    /** Originalfilerna och alla egna meddelanden i Default-mappen. */
+    fun exportAll(c: Context) {
+        ensureOriginals(c)
+        all(c).filter { !it.builtIn }.forEach { m ->
+            if (se.snc.uhmolah.storage.CaseStorage(c).findDefault("${exportBase(m)}.txt") == null) runCatching { export(c, m) }
+        }
+    }
     }
 
     /** Kopierar en vald ljudfil in i appen och ger sökvägen. */

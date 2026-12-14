@@ -10,7 +10,7 @@ Varje avsnitt visas i appen under Uppdateringar, på svenska eller engelska efte
 - Informationsmeddelande på engelska enligt vd:ns direktiv: spela för hand på inspelningsskärmen eller automatiskt när samtalet besvaras, som .ogg eller .mp3; text och förklaring under Inställningar › Debitering
 - Standardmeddelandet finns alltid; lägg till egna meddelanden med namn, språk, egen textruta och ljudfil (välj eller spela in)
 - Följ appens språk: meddelandet på appens språk spelas, annars standardmeddelandet
-- Alla meddelanden (ljudfil och text), även inspelade, sparas i Download/Uhmolah/Default/
+- Alla meddelanden (ljudfil och text), även inspelade, sparas i Download/Uhmolah/Default/; originalfilerna finns alltid kvar och läggs tillbaka om de raderas eller ändras
 - Manualen är uppdaterad med informationsmeddelandet
 
 ### English
@@ -21,7 +21,7 @@ Varje avsnitt visas i appen under Uppdateringar, på svenska eller engelska efte
 - Information message in English by directive of the CEO: play it by hand on the recording screen or automatically when the call is answered, as .ogg or .mp3; text and explanation under Settings › Billing
 - The default message is always available; add your own messages with a name, language, own text box and audio file (choose or record)
 - Follow the app language: the message in the app language is played, otherwise the default message
-- All messages (audio file and text), including recorded ones, are saved in Download/Uhmolah/Default/
+- All messages (audio file and text), including recorded ones, are saved in Download/Uhmolah/Default/; the original files always stay and are put back if deleted or changed
 - The manual is updated with the information message
 
 ## 1.1.5

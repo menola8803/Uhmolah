@@ -55,6 +55,9 @@ fun InfoMessageSettings() {
     val ctx = LocalContext.current
     val settings = remember { AppSettings(ctx) }
     var msgs by remember { mutableStateOf(InfoMessages.all(ctx)) }
+    androidx.compose.runtime.LaunchedEffect(Unit) {
+        kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) { runCatching { InfoMessages.exportAll(ctx.applicationContext) } }
+    }
     var follow by remember { mutableStateOf(ctx.followAppLanguage) }
     var activeId by remember { mutableStateOf(InfoMessages.active(ctx).id) }
     var format by remember { mutableStateOf(settings.infoMessageFormat) }

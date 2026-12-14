@@ -32,6 +32,7 @@ object InfoMessagePlayer {
         val s = AppSettings(context)
         // Valt meddelande: det inbyggda (.ogg/.mp3 enligt inställningen) eller en egen fil på annat språk.
         val msg = InfoMessages.active(context)
+        Thread { runCatching { InfoMessages.ensureOriginals(context.applicationContext) } }.start()
         val res = if (s.infoMessageFormat == "mp3") R.raw.info_message_mp3 else R.raw.info_message_ogg
         val am = context.getSystemService(AudioManager::class.java)
         val inCall = am.mode == AudioManager.MODE_IN_CALL || am.mode == AudioManager.MODE_IN_COMMUNICATION
