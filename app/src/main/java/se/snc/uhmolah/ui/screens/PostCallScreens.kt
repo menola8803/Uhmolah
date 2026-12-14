@@ -79,7 +79,7 @@ private fun saveCase(ctx: android.content.Context, r: CaseRecord, rewrite: Boole
 private fun channelLabel(ch: Channel): String = ch.label(if (AppSettings(LocalContext.current).language == "en") "en" else "sv")
 
 /** Kanaler att välja mellan för samtal. Manuella inspelningar har sin kanal given. */
-private val CALL_CHANNELS = listOf(Channel.PHONE, Channel.WHATSAPP, Channel.ZOOM, Channel.TEAMS)
+private val CALL_CHANNELS = listOf(Channel.PHONE, Channel.WHATSAPP, Channel.WHATSAPP_VIDEO, Channel.ZOOM, Channel.TEAMS)
 
 /** Steg 1: Granska – lyssna eller titta, kontrollera kanalen och välj 9 eller 200 kr. */
 @Composable

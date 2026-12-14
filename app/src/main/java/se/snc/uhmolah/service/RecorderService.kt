@@ -337,6 +337,10 @@ class RecorderService : LifecycleService() {
         val current = RecordingSession.current.value ?: run { stopSelf(); return }
         InfoMessagePlayer.stop(this)
         // Telefonnummer som saknas (utgående samtal, eller numret kom för sent): senaste samtalet i samtalsloggen.
+        // WhatsApp: numret från telefonens kontakter (WhatsApp visar bara namnet).
+        if (current.source == Source.APP_CALL && current.phoneNumber.isNullOrBlank()) {
+            se.snc.uhmolah.call.ContactLookup.numberForName(this, current.counterpartName)?.let { n -> RecordingSession.update { it.copy(phoneNumber = n) } }
+        }
         if (current.source == Source.PHONE_CALL && current.phoneNumber.isNullOrBlank()) {
             se.snc.uhmolah.call.CallLogLookup.lastNumber(this, since = current.start.minusMinutes(2))?.let { n -> RecordingSession.update { it.copy(phoneNumber = n) } }
         }

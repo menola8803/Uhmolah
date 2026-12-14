@@ -13,6 +13,7 @@ enum class Source { MICROPHONE, MEDIA, PHONE_CALL, APP_CALL, DUAL_VIDEO }
 enum class Channel(val sv: String, val en: String) {
     PHONE("Telefonsamtal", "Telephone call"),
     WHATSAPP("WhatsApp-samtal", "WhatsApp call"),
+    WHATSAPP_VIDEO("WhatsApp-videosamtal", "WhatsApp video call"),
     ZOOM("Zoom", "Zoom"),
     TEAMS("Teams", "Teams"),
     VOICE_MANUAL("Röstinspelning (manuell)", "Voice recording (manual)"),

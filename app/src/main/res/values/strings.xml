@@ -387,4 +387,6 @@
     <string name="permissions_tap_hint">Tryck på en behörighet för att ändra den i telefonens inställningar.</string>
     <string name="module_check_screen">Skärminspelning utan fråga (WhatsApp-samtal)</string>
     <string name="module_hint_screen">Uppdatera Uhmolah-modulen till 1.1.10 i KernelSU-Next och starta om, så slipper du frågan Vill du dela skärmen vid varje WhatsApp-samtal.</string>
+    <string name="p_contacts">Kontakter</string>
+    <string name="p_contacts_sub">Telefonnumret till en WhatsApp-kontakt skrivs in i avtalet</string>
 </resources>

@@ -7,6 +7,7 @@ Varje avsnitt visas i appen under Uppdateringar, på svenska eller engelska efte
 - Samtalsmenyn kommer ihåg var du drog den och visas på samma ställe nästa samtal
 - Samtalsmenyn visas också vid WhatsApp-samtal (inkommande och uppringda), med kontaktens namn
 - Den flytande widgeten kommer ihåg var du flyttade den
+- WhatsApp: kanalen blir WhatsApp-samtal eller WhatsApp-videosamtal i avtal och faktura, och telefonnumret hämtas från kontakterna (ny behörighet Kontakter)
 - Behörigheter: telefonen visas som OnePlus 13R och varningen om fel enhet försvinner på OnePlus 13R
 
 ### English
@@ -14,6 +15,7 @@ Varje avsnitt visas i appen under Uppdateringar, på svenska eller engelska efte
 - The call menu remembers where you dragged it and appears in the same place on the next call
 - The call menu is also shown on WhatsApp calls (incoming and placed), with the contact's name
 - The floating widget remembers where you moved it
+- WhatsApp: the channel becomes WhatsApp call or WhatsApp video call in the agreement and invoice, and the phone number is taken from the contacts (new permission Contacts)
 - Permissions: the phone is shown as OnePlus 13R and the wrong-device warning disappears on OnePlus 13R
 
 ## 1.1.10

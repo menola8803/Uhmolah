@@ -9,6 +9,7 @@ import android.provider.Settings
 import android.service.notification.NotificationListenerService
 import android.service.notification.StatusBarNotification
 import se.snc.uhmolah.R
+import se.snc.uhmolah.domain.Channel
 import se.snc.uhmolah.domain.Source
 import se.snc.uhmolah.service.Notifications
 import se.snc.uhmolah.service.RecorderService
@@ -39,6 +40,15 @@ class WhatsAppCallListener : NotificationListenerService() {
         return sbn.notification.fullScreenIntent == null
     }
 
+    /** Videosamtal: Androids samtalsnotis säger det, annars texten ("video" på alla språk WhatsApp använder här). */
+    private fun isVideo(sbn: StatusBarNotification): Boolean {
+        val x = sbn.notification.extras
+        if (x.getBoolean("android.callIsVideo", false)) return true
+        val text = listOf(Notification.EXTRA_TEXT, Notification.EXTRA_SUB_TEXT, Notification.EXTRA_TITLE)
+            .joinToString(" ") { x.getCharSequence(it)?.toString().orEmpty() }
+        return text.contains("video", ignoreCase = true)
+    }
+
     override fun onNotificationPosted(sbn: StatusBarNotification) {
         if (!isWhatsAppCall(sbn)) return
         val current = RecordingSession.current.value
@@ -50,6 +60,11 @@ class WhatsAppCallListener : NotificationListenerService() {
                 contactName = if (!isNum) t else null)
         }
         if (current != null) {
+            // Röst- eller videosamtal skrivs in som kanal i avtalet och fakturan.
+            if (current.source == Source.APP_CALL && current.channel in setOf(Channel.WHATSAPP, Channel.WHATSAPP_VIDEO)) {
+                val ch = if (isVideo(sbn)) Channel.WHATSAPP_VIDEO else Channel.WHATSAPP
+                if (current.channel != ch) RecordingSession.update { it.copy(channel = ch) }
+            }
             // Ärendet startades medan det ringde: samtalet är nu besvarat.
             if (current.source == Source.APP_CALL && current.waitingForAnswer && isConnected(sbn)) RecorderService.answered(this)
             return

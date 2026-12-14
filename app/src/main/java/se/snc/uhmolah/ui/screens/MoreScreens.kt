@@ -89,6 +89,7 @@ private val PERMS = listOf(
         listOf(Manifest.permission.READ_PHONE_STATE, Manifest.permission.READ_CALL_LOG), null),
     Perm(R.string.p_location, R.string.p_location_sub, { has(it, Manifest.permission.ACCESS_COARSE_LOCATION) },
         listOf(Manifest.permission.ACCESS_COARSE_LOCATION, Manifest.permission.ACCESS_FINE_LOCATION), null),
+    Perm(R.string.p_contacts, R.string.p_contacts_sub, { has(it, Manifest.permission.READ_CONTACTS) }, listOf(Manifest.permission.READ_CONTACTS), null),
     Perm(R.string.p_notifications, R.string.p_notifications_sub, { has(it, Manifest.permission.POST_NOTIFICATIONS) }, listOf(Manifest.permission.POST_NOTIFICATIONS), null),
     Perm(R.string.p_wa_calls, R.string.p_wa_calls_sub, { se.snc.uhmolah.call.WhatsAppCallListener.isEnabled(it) }, null, Settings.ACTION_NOTIFICATION_LISTENER_SETTINGS),
     Perm(R.string.p_overlay, R.string.p_overlay_sub, { Settings.canDrawOverlays(it) }, null, Settings.ACTION_MANAGE_OVERLAY_PERMISSION),
