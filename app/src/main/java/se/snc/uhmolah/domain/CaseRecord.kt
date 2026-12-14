@@ -61,7 +61,9 @@ data class CaseRecord(
     val audioError: String? = null,
 ) {
     val totalSeconds: Long
-        get() = stop?.let { java.time.Duration.between(start, it).seconds.coerceAtLeast(0) } ?: 0
+        // Räknas på hela sekunder, så att tiden stämmer med start- och stopptiden som visas i avtalet
+        // (10:47:49 → 10:48:02 = 13 s, inte 12 s när bråkdelarna av sekunden skiljer sig).
+        get() = stop?.let { java.time.Duration.between(start.withNano(0), it.withNano(0)).seconds.coerceAtLeast(0) } ?: 0
 
     val billing: Billing.Result get() = Billing.calculate(totalSeconds, infoSeconds.toLong(), rate.pricePerMinute)
 

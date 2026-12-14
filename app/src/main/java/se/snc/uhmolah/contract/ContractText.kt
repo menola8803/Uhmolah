@@ -79,17 +79,47 @@ object ContractText {
     fun title(record: CaseRecord, lang: String = "sv") =
         if (lang == "en") "Interaction and Advisory Fee Agreement – ${record.serial}" else "Avtal om arvode för interaktion och rådgivning – ${record.serial}"
 
-    fun build(r: CaseRecord, co: Company, lang: String = "sv", media: List<se.snc.uhmolah.domain.MediaFileInfo> = emptyList()): Doc {
-        val d = if (lang == "en") english(r, co) else swedish(r, co)
-        return d.withMedia(mediaTable(r, media, lang == "en"))
+    /**
+     * [created] = filerna som appen skapar för ärendet (avtal .docx/.pdf och faktura), se [createdFiles].
+     * De listas i en egen tabell under de använda filerna.
+     */
+    fun build(
+        r: CaseRecord, co: Company, lang: String = "sv",
+        media: List<se.snc.uhmolah.domain.MediaFileInfo> = emptyList(),
+        created: List<String> = emptyList(),
+    ): Doc {
+        val en = lang == "en"
+        val d = if (en) english(r, co) else swedish(r, co)
+        val tables = listOfNotNull(mediaTable(r, media, en), createdTable(created, en))
+        return d.withTables(tables)
     }
 
-    /** Lägger tabellen över inspelade filer direkt efter tabellen i punkt 11. */
-    private fun Doc.withMedia(table: Block.Table): Doc {
+    /** Filerna som skapas för ärendet: Agreement_….docx, Agreement_….pdf och fakturan. */
+    fun createdFiles(r: CaseRecord, invoiceFileName: String) =
+        listOf("${fileBase(r)}.docx", "${fileBase(r)}.pdf", invoiceFileName)
+
+    /** Lägger tabellerna över filer direkt efter tabellen i punkt 11. */
+    private fun Doc.withTables(tables: List<Block>): Doc {
         val i = blocks.indexOfFirst { it is Block.Heading && it.num == "11." }
         if (i < 0) return this
         val at = blocks.drop(i).indexOfFirst { it is Block.Table }.let { if (it < 0) i + 1 else i + it + 1 }
-        return Doc(blocks.take(at) + table + blocks.drop(at), headerRight, footer, pageWord, ofWord)
+        return Doc(blocks.take(at) + tables + blocks.drop(at), headerRight, footer, pageWord, ofWord)
+    }
+
+    /** Skapade filer med typ. Storlek anges inte: avtalet kan inte veta sin egen storlek innan det är skrivet. */
+    private fun createdTable(created: List<String>, en: Boolean): Block.Table? {
+        if (created.isEmpty()) return null
+        fun type(name: String) = when {
+            name.startsWith("Agreement_") && name.endsWith(".docx") -> if (en) "Agreement (Word)" else "Avtal (Word)"
+            name.startsWith("Agreement_") && name.endsWith(".pdf") -> if (en) "Agreement (PDF)" else "Avtal (PDF)"
+            name.startsWith("Invoice_") || name.startsWith("Faktura_") -> if (en) "Invoice (PDF)" else "Faktura (PDF)"
+            else -> name.substringAfterLast('.').uppercase()
+        }
+        return Block.Table(
+            if (en) listOf("File created", "Type") else listOf("Skapad fil", "Typ"),
+            created.map { listOf(it, type(it)) },
+            listOf(0.72f, 0.28f),
+        )
     }
 
     /** Filerna som användes i ärendet och deras storlek. Filnamnet visar om det är röst (R), video (V) eller bild (S/B). */
@@ -126,13 +156,17 @@ object ContractText {
         val rows = listOf(
             (if (en) "Serial number" else "Serienummer") to r.serial.toString(),
             (if (en) "Channel" else "Kanal") to r.channel.label(if (en) "en" else "sv"),
+            (if (en) "Counterparty" else "Motpart") to or(listOf(r.counterpartName, r.organisation).filter { it.isNotBlank() }.joinToString(", "), "–"),
             (if (en) "Telephone" else "Telefon") to or(r.phoneNumber, "–"),
             "Start" to r.start.format(stamp).let { if (en) it.replace("kl.", "at") else it },
             (if (en) "Stop" else "Stopp") to (r.stop?.format(stamp)?.let { if (en) it.replace("kl.", "at") else it } ?: "–"),
             (if (en) "Place" else "Plats") to or(r.place, "–"),
             (if (en) "Total time" else "Total tid") to Billing.formatDuration(b.totalSeconds),
             (if (en) "Information period" else "Informationstid") to "${b.infoSeconds} s " + if (en) "(free of charge)" else "(ingen avgift)",
-            (if (en) "Time charged" else "Debiterad tid") to "${b.startedMinutes} " + if (en) "commenced minutes" else "påbörjade minuter",
+            (if (en) "Time charged" else "Debiterad tid") to "${b.startedMinutes} " + when {
+                en -> if (b.startedMinutes == 1L) "commenced minute" else "commenced minutes"
+                else -> if (b.startedMinutes == 1L) "påbörjad minut" else "påbörjade minuter"
+            },
             (if (en) "Type of interaction" else "Typ av interaktion") to "${rateName(r.rate, en)} – ${sek(b.pricePerMinute, en)} " + if (en) "per minute" else "per minut",
             (if (en) "Amount excl. VAT" else "Summa exkl. moms") to sek(b.amountSek, en),
             (if (en) "VAT" else "Moms") + " ${Billing.VAT_PERCENT} %" to sek(b.vatSek, en),

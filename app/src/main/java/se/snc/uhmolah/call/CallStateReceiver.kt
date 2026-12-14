@@ -37,14 +37,15 @@ class CallStateReceiver : BroadcastReceiver() {
                 // Samtalsmenyn ovanpå telefonappen (Starta timer, informationsmeddelande, stopp).
                 CallMenu.show(context, number, ringingIncoming = current == null || current.waitingForAnswer)
                 // Android skickar beskedet två gånger; numret finns bara i det ena. Uppdatera notisen eller ärendet.
-                if (current == null && AppSettings(context).askOnCalls) prompt(context, number, armed = true)
+                // Notisen behövs bara när samtalsmenyn inte kan visas; annars fanns två "Starta timer".
+                if (current == null && AppSettings(context).askOnCalls && !CallMenu.canShow(context)) prompt(context, number, armed = true)
                 else if (current?.source == Source.PHONE_CALL && !number.isNullOrBlank()) RecorderService.setPhone(context, number)
             }
             TelephonyManager.EXTRA_STATE_OFFHOOK -> {
                 CallMenu.show(context, number ?: current?.phoneNumber, ringingIncoming = false)
                 if (current?.source == Source.PHONE_CALL && !number.isNullOrBlank()) RecorderService.setPhone(context, number)
                 if (current?.source == Source.PHONE_CALL && current.waitingForAnswer) RecorderService.answered(context)
-                else if (current == null && !ringing && AppSettings(context).askOnCalls) prompt(context, number, armed = false)
+                else if (current == null && !ringing && AppSettings(context).askOnCalls && !CallMenu.canShow(context)) prompt(context, number, armed = false)
                 ringing = false
             }
             TelephonyManager.EXTRA_STATE_IDLE -> {

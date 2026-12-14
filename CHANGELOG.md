@@ -2,6 +2,28 @@
 
 Varje avsnitt visas i appen under Uppdateringar, på svenska eller engelska efter appens språk. Svenska först, sedan rubriken ### English och samma punkter på engelska. Manualen i appen (ManualScreen.kt) och README uppdateras i samma version som funktionen.
 
+## 1.1.8
+
+- Avtalet listar nu även filerna som skapades i ärendet (avtal .docx och .pdf samt fakturan) i tabellen Skapad fil under Använd fil
+- Motpartens namn visas i tabellen i punkt 11, intill telefonnumret
+- Total tid räknas på hela sekunder och stämmer med start- och stopptiden i avtalet (10:47:49 → 10:48:02 = 13 s)
+- "1 påbörjad minut" i singular (tidigare "1 påbörjade minuter")
+- Telefonfältet under Uppgifter och Justera öppnar sifferknappsatsen
+- Samtalsmenyn ligger under numret i telefonappen i stället för över det, och klipps inte längre i högerkanten
+- Notisen "Starta timer" visas inte när samtalsmenyn visas, så att det inte finns två Starta timer-knappar
+- Utgående samtal visar "Utgående samtal" i samtalsmenyn i stället för "Samtal pågår" medan det ringer
+
+### English
+
+- The agreement now also lists the files created for the case (agreement .docx and .pdf and the invoice) in a File created table under File used
+- The counterparty's name is shown in the table in section 11, next to the phone number
+- Total time is counted in whole seconds and matches the start and stop times in the agreement (10:47:49 → 10:48:02 = 13 s)
+- "1 commenced minute" in the singular (previously "1 commenced minutes")
+- The phone field under Details and Adjust opens the number keypad
+- The call menu sits below the number in the phone app instead of covering it, and is no longer cut off at the right edge
+- The Start timer notification is not shown when the call menu is shown, so there are no longer two Start timer buttons
+- Outgoing calls show "Outgoing call" in the call menu instead of "Call in progress" while ringing
+
 ## 1.1.7
 
 - Hela texten för informationsmeddelandet visas i Inställningar, i en ruta som kan scrollas, med en scrollist på sidan (även på inspelningsskärmen)

@@ -58,7 +58,8 @@ private fun DocPreview(record: CaseRecord, company: Company, invoice: Boolean, m
             fun bmp(i: DocxWriter.Image?) = i?.let { BitmapFactory.decodeByteArray(it.png, 0, it.png.size) }
             val media = runCatching { CaseStorage(ctx).mediaInfo(record.serial) }.getOrDefault(emptyList())
             val lang = if (se.snc.uhmolah.AppSettings(ctx).language == "en") "en" else "sv"
-            val doc = if (invoice) InvoiceWriter.build(record, company, lang) else ContractText.build(record, company, ContractText.LANGUAGE, media)
+            val doc = if (invoice) InvoiceWriter.build(record, company, lang) else ContractText.build(record, company, ContractText.LANGUAGE, media,
+                ContractText.createdFiles(record, InvoiceWriter.fileName(ctx, record)))
             val layout = if (invoice) ContractLayout(doc, null, null) else
                 ContractLayout(doc, bmp(repo.signatureImage()), bmp(repo.sealImage(settings)), settings.sealOverSignature)
             val scale = 2f
