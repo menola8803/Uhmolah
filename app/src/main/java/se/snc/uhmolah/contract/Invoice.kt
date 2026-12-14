@@ -83,6 +83,7 @@ class InvoiceWriter(private val context: Context) {
                 Block.Table(listOf(if (en) "Item" else "Uppgift", if (en) "Details" else "Detaljer"), listOf(
                     listOf(if (en) "Date" else "Datum", date.format(d)),
                     listOf(if (en) "Channel" else "Kanal", channel),
+                    *listOfNotNull(r.callType(en)?.let { listOf(if (en) "Call type" else "Samtalstyp", it) }).toTypedArray(),
                     listOf(if (en) "Type of interaction" else "Typ av interaktion", rateName),
                     listOf("Start / " + (if (en) "stop" else "stopp"), r.start.toLocalTime().withNano(0).toString() + " – " + (r.stop?.toLocalTime()?.withNano(0)?.toString() ?: "–")),
                     listOf(if (en) "Total time" else "Total tid", Billing.formatDuration(b.totalSeconds)),

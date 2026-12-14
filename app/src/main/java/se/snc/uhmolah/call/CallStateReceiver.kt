@@ -34,6 +34,7 @@ class CallStateReceiver : BroadcastReceiver() {
         when (state) {
             TelephonyManager.EXTRA_STATE_RINGING -> {
                 ringing = true
+                CallInfo.phoneIncoming = true
                 // Samtalsmenyn ovanpå telefonappen (Starta timer, informationsmeddelande, stopp).
                 CallMenu.show(context, number, ringingIncoming = current == null || current.waitingForAnswer)
                 // Android skickar beskedet två gånger; numret finns bara i det ena. Uppdatera notisen eller ärendet.
@@ -41,6 +42,7 @@ class CallStateReceiver : BroadcastReceiver() {
                 else if (current?.source == Source.PHONE_CALL && !number.isNullOrBlank()) RecorderService.setPhone(context, number)
             }
             TelephonyManager.EXTRA_STATE_OFFHOOK -> {
+                if (!ringing && CallInfo.phoneIncoming == null) CallInfo.phoneIncoming = false
                 CallMenu.show(context, number ?: current?.phoneNumber, ringingIncoming = false)
                 if (current?.source == Source.PHONE_CALL && !number.isNullOrBlank()) RecorderService.setPhone(context, number)
                 if (current?.source == Source.PHONE_CALL && current.waitingForAnswer) RecorderService.answered(context)
@@ -49,6 +51,7 @@ class CallStateReceiver : BroadcastReceiver() {
             }
             TelephonyManager.EXTRA_STATE_IDLE -> {
                 ringing = false
+                CallInfo.phoneIncoming = null
                 nm.cancel(Notifications.ID_CALL)
                 CallMenu.hide(context)
                 if (current?.source == Source.PHONE_CALL) {

@@ -126,6 +126,7 @@ object ContractText {
         val rows = listOf(
             (if (en) "Serial number" else "Serienummer") to r.serial.toString(),
             (if (en) "Channel" else "Kanal") to r.channel.label(if (en) "en" else "sv"),
+            *listOfNotNull(r.callType(en)?.let { (if (en) "Call type" else "Samtalstyp") to it }).toTypedArray(),
             (if (en) "Telephone" else "Telefon") to or(r.phoneNumber, "–"),
             "Start" to r.start.format(stamp).let { if (en) it.replace("kl.", "at") else it },
             (if (en) "Stop" else "Stopp") to (r.stop?.format(stamp)?.let { if (en) it.replace("kl.", "at") else it } ?: "–"),

@@ -62,7 +62,19 @@ data class CaseRecord(
     val audioError: String? = null,
     /** Högsta ljudnivån under inspelningen (0 = tyst), null om okänd. */
     val audioPeak: Int? = null,
+    /** Samtal: true = inkommande, false = utgående (uppringt), null = ej samtal/okänt. */
+    val incoming: Boolean? = null,
 ) {
+    /** Samtalstyp i avtal och faktura, t.ex. "Inkommande röstsamtal" / "Outgoing video call". Null om inget samtal. */
+    fun callType(en: Boolean): String? {
+        if (source != Source.PHONE_CALL && source != Source.APP_CALL) return null
+        val video = channel == Channel.WHATSAPP_VIDEO
+        val dir = when (incoming) { true -> if (en) "Incoming" else "Inkommande"; false -> if (en) "Outgoing" else "Utgående"; null -> null }
+        val kind = if (en) (if (video) "video call" else "voice call") else (if (video) "videosamtal" else "röstsamtal")
+        val via = when (channel) { Channel.PHONE -> if (en) " (mobile network)" else " (mobilnätet)"; Channel.WHATSAPP, Channel.WHATSAPP_VIDEO -> " (WhatsApp)"; else -> "" }
+        return (if (dir != null) "$dir $kind" else kind.replaceFirstChar { it.uppercase() }) + via
+    }
+
     val totalSeconds: Long
         get() = stop?.let { java.time.Duration.between(start, it).seconds.coerceAtLeast(0) } ?: 0
 

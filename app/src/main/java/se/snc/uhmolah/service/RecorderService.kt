@@ -151,7 +151,12 @@ class RecorderService : LifecycleService() {
         val serial = SerialStore(this).takeNext()
         val record = CaseRecord(serial = serial, source = source, start = LocalDateTime.now(), phoneNumber = phone,
             waitingForAnswer = armed, infoSeconds = se.snc.uhmolah.AppSettings(this).infoSeconds,
-            counterpartName = name.orEmpty())
+            counterpartName = name.orEmpty(),
+            incoming = when (source) {
+                Source.PHONE_CALL -> if (armed) true else se.snc.uhmolah.call.CallInfo.phoneIncoming
+                Source.APP_CALL -> if (armed) true else se.snc.uhmolah.call.CallInfo.whatsAppIncoming
+                else -> null
+            })
         RecordingSession.start(record)
         autoInfoMessage(record)
         Place.lookup(this) { place -> RecordingSession.update { it.copy(place = place) } }
