@@ -93,16 +93,30 @@ private fun DocPreview(record: CaseRecord, company: Company, invoice: Boolean, m
                     do {
                         val event = awaitPointerEvent()
                         val fingers = event.changes.count { it.pressed }
-                        // Ett finger utan zoom: låt sidan scrolla som vanligt
-                        if (fingers >= 2 || scale > 1f) {
+                        if (fingers >= 2) {
+                            // Två fingrar: zooma och flytta.
                             scale = (scale * event.calculateZoom()).coerceIn(1f, 5f)
                             val pan = event.calculatePan()
                             val maxX = size.width * (scale - 1) / 2f; val maxY = size.height * (scale - 1) / 2f
                             offset = if (scale == 1f) androidx.compose.ui.geometry.Offset.Zero else androidx.compose.ui.geometry.Offset(
                                 (offset.x + pan.x).coerceIn(-maxX, maxX), (offset.y + pan.y).coerceIn(-maxY, maxY))
                             event.changes.forEach { if (it.positionChanged()) it.consume() }
+                        } else if (scale > 1f) {
+                            // Ett finger inzoomat: flytta dokumentet, men när kanten nås scrollar sidan vidare
+                            // (inget fastnar). Bara den del av rörelsen som används förbrukas.
+                            val pan = event.calculatePan()
+                            val maxX = size.width * (scale - 1) / 2f; val maxY = size.height * (scale - 1) / 2f
+                            val nx = (offset.x + pan.x).coerceIn(-maxX, maxX); val ny = (offset.y + pan.y).coerceIn(-maxY, maxY)
+                            val usedY = kotlin.math.abs(ny - offset.y) > 0.5f
+                            val usedX = kotlin.math.abs(nx - offset.x) > 0.5f
+                            offset = androidx.compose.ui.geometry.Offset(nx, ny)
+                            if (usedY || (usedX && kotlin.math.abs(pan.x) > kotlin.math.abs(pan.y)))
+                                event.changes.forEach { if (it.positionChanged()) it.consume() }
                         }
+                        // Ett finger utan zoom: inget förbrukas, sidan scrollar som vanligt.
                     } while (event.changes.any { it.pressed })
+                    // Nästan ingen zoom (t.ex. ett oavsiktligt nyp): tillbaka till 1×, så att scrollen inte låses.
+                    if (scale < 1.08f) { scale = 1f; offset = androidx.compose.ui.geometry.Offset.Zero }
                 }
             }
             .graphicsLayer { scaleX = scale; scaleY = scale; translationX = offset.x; translationY = offset.y },
