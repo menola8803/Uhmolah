@@ -1,6 +1,18 @@
 # Nytt i Uhmolah
 
-Varje avsnitt visas i appen under Uppdateringar. Skriv bara vad som är nytt eller förbättrat för användaren.
+Varje avsnitt visas i appen under Uppdateringar, på svenska eller engelska efter appens språk. Svenska först, sedan rubriken ### English och samma punkter på engelska.
+
+## 1.1.6
+
+- Nytt i versionen visas på appens språk, svenska eller engelska
+- Telefonnumret läggs in även när Android skickar det sent, och vid utgående samtal hämtas det ur samtalsloggen
+- WhatsApp: kontaktens namn läggs in som motpart, eller numret om kontakten inte är sparad
+
+### English
+
+- What's new is shown in the app language, Swedish or English
+- The phone number is filled in even when Android sends it late, and for outgoing calls it is taken from the call log
+- WhatsApp: the contact's name is filled in as the counterparty, or the number if the contact isn't saved
 
 ## 1.1.5
 
@@ -8,8 +20,15 @@ Varje avsnitt visas i appen under Uppdateringar. Skriv bara vad som är nytt ell
 - WhatsApp: Starta inspelning visas när det ringer; skärm och ljud godkänns innan du svarar
 - Röst, dubbelvideo och media startas i appen; samtal startas från samtalsnotisen
 - Den flytande widgeten är av som standard och kan slås på under Inställningar › Media
-
 - Zoom i avtal och faktura: nyp med två fingrar (upp till 5×), dra för att flytta, dubbeltryck för att zooma in eller ut
+
+### English
+
+- Phone calls: Start timer appears when it rings; the timer and recording start when you answer, and unanswered calls leave no case
+- WhatsApp: Start recording appears when it rings; screen and audio are approved before you answer
+- Voice, dual video and media are started in the app; calls are started from the call notification
+- The floating widget is off by default and can be turned on under Settings › Media
+- Zoom in agreement and invoice: pinch with two fingers (up to 5×), drag to move, double-tap to zoom in or out
 
 ## 1.1.4
 
@@ -17,15 +36,31 @@ Varje avsnitt visas i appen under Uppdateringar. Skriv bara vad som är nytt ell
 - Texten under timern får plats i cirkeln
 - Långa knapptexter, som Appsamtal · WA, Zoom, Teams, visas på två rader i stället för att klippas
 
+### English
+
+- Archive and Settings on the start screen have the same button style as the other buttons
+- The text under the timer fits inside the circle
+- Long button texts, such as App call · WA, Zoom, Teams, wrap onto two lines instead of being cut off
+
 ## 1.1.3
 
 - Avtalet har bara SNC:s underskrift med signatur och sigill; fältet för motpartens underskrift är borttaget
 - Filformaten (docx, odt, pdf, png, jpg, jpeg) står på en rad i knapparna, i två rader om tre
 
+### English
+
+- The agreement only has SNC's signature with signature and seal; the counterparty signature field is removed
+- The file formats (docx, odt, pdf, png, jpg, jpeg) are shown on one line in the buttons, in two rows of three
+
 ## 1.1.2
 
 - Granska: kanalen för en manuell röst- eller videoinspelning sätts automatiskt och visas utan val; för samtal väljer du mellan telefon, WhatsApp, Zoom och Teams
 - Den flytande widgeten döljs medan Uhmolah är öppen, så att den inte täcker knappar
+
+### English
+
+- Review: the channel for a manual voice or video recording is set automatically and shown without choices; for calls you choose between phone, WhatsApp, Zoom and Teams
+- The floating widget is hidden while Uhmolah is open, so it doesn't cover buttons
 
 ## 1.1.1
 
@@ -33,7 +68,14 @@ Varje avsnitt visas i appen under Uppdateringar. Skriv bara vad som är nytt ell
 - Sökaren visar exakt samma bild som filmen: bakkameran överst, framkameran under och guldlinjen emellan
 - Står en kamera still fortsätter filmen med den andra i stället för att frysa
 
+### English
+
+- Dual video: the back camera no longer stops, so both cameras are in the video
+- The viewfinder shows exactly the same picture as the video: back camera on top, front camera below, gold line between
+- If one camera stops, the video continues with the other instead of freezing
+
 ## 1.1.0
+
 - Ärendemappen heter som serienumret, t.ex. Download/Uhmolah/UHM-2026-000004.
 - Dela hela ärendet: alla filer i mappen till WhatsApp, e-post eller Snabbdelning, eller kopiera mappen till en annan mapp.
 - Röst sparas som .ogg (Opus) som standard: ungefär en fjärdedel av storleken med lika bra tal. .m4a kan väljas.
@@ -68,22 +110,75 @@ Varje avsnitt visas i appen under Uppdateringar. Skriv bara vad som är nytt ell
 - Hämtade dokument (PDF, Word, ODT, bild) kan öppnas och få fält, signatur och sigill placerade; placeringen sparas
 - Dela öppnar telefonens delningsmeny direkt
 
+### English
+
+- The case folder is named after the serial number, e.g. Download/Uhmolah/UHM-2026-000004
+- Share the whole case: all files in the folder to WhatsApp, e-mail or Quick Share, or copy the folder to another folder
+- Voice is saved as .ogg (Opus) by default: about a quarter of the size with equally good speech. .m4a can be chosen
+- Dual video as in CamOne: front and back camera at once in one video, with correct proportions
+- Video: efficient 1080p with H.265 by default (about 38 MB per minute with both cameras), plus 720p, 480p and best quality
+- Camera is chosen under Settings › Media: both at once (default), back or front
+- The channel (phone, WhatsApp, Zoom, Teams, voice or video) is saved automatically in the agreement
+- The licence key is not shown in Settings when it is valid
+- Settings as a menu with buttons: each section opens on its own
+- Manual in the app under Settings › Manual
+- Three signatures to choose from; signing in full screen with the menu on the side
+- Bank details with IBAN, BIC/SWIFT, bank, clearing and account number in agreement and invoice
+- The agreement is always in English (Agreement_UHM-…)
+- Light and dark theme on all screens, including signing
+- After the call: review, details, OK, agreement ready and adjust
+- The information period counts down; recording starts when it has passed
+- The timer stops automatically when the phone or WhatsApp call ends
+- Screen recording with audio for app calls
+- The invoice in the app language in the agreement's style; standard agreement and standard invoice to open and edit
+- Information period (0–60 s, adjustable) before recording and billing start; after that every commenced minute is charged
+- The rate is chosen after the call: SEK 9/min (standard) or SEK 200/min (critical situation), excl. VAT
+- An invoice is created automatically for every case, with 25 % VAT
+- Agreement and invoice open directly from Stopped and finished
+- Setup guide on first start: permissions, company details, licence key, signature and seal
+- Settings › Permissions shows the status of each permission
+- Archive with all cases, kept after restart
+- Downloaded documents (PDF, Word, ODT, image) can be opened and get fields, signature and seal placed
+- Share opens the phone's share menu directly
+
 ## 1.0.3
+
 - Ny signeringsyta i liggande läge, samma beprövade metod som i Sign
 - Ångra och Gör om steg för steg, även Rensa kan ångras
 - Mjuka penndrag i blått eller svart bläck
 - Den sparade signaturen kan öppnas och ändras igen
 
+### English
+
+- New signing area in landscape, the same proven method as in Sign
+- Undo and Redo step by step, Clear can also be undone
+- Smooth pen strokes in blue or black ink
+- The saved signature can be opened and changed again
+
 ## 1.0.2
+
 - Knappen Bekräfta nyckel visar direkt om licensnyckeln är giltig
 - Aktiv licens visas med giltighetsdatum
 
+### English
+
+- The Confirm key button shows immediately whether the licence key is valid
+- Active licence is shown with its expiry date
+
 ## 1.0.1
+
 - Säkrare licensnycklar som inte går att förfalska (UHM2-…)
 - Licensnyckeln kan klistras in direkt
 - Hem visar steg för steg hur den flytande widgeten slås på
 
+### English
+
+- Safer licence keys that cannot be forged (UHM2-…)
+- The licence key can be pasted directly
+- Home shows step by step how to turn on the floating widget
+
 ## 1.0.0
+
 - Första versionen för LineageOS 23 på OnePlus 13R
 - Timer med serienummer för varje ärende
 - Inspelning från mikrofon och telefonens interna ljud
@@ -94,3 +189,16 @@ Varje avsnitt visas i appen under Uppdateringar. Skriv bara vad som är nytt ell
 - En signatur och ett sigill, inställbara under Inställningar
 - Dela som .docx, .odt, .pdf, .png eller .jpg via e-post, WhatsApp eller annan app
 - Ljust och mörkt tema, svenska och engelska, valbar appikon
+
+### English
+
+- First version for LineageOS 23 on the OnePlus 13R
+- Timer with a serial number for every case
+- Recording from the microphone and the phone's internal audio
+- Phone calls with both parties in system mode
+- Video with front and back camera at once
+- Floating widget: double-tap starts, single tap stops and completes the agreement
+- SNC agreement with calculation
+- One signature and one seal, set in Settings
+- Share as .docx, .odt, .pdf, .png or .jpg via e-mail, WhatsApp or another app
+- Light and dark theme, Swedish and English, selectable app icon

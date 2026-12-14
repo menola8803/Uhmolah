@@ -16,6 +16,9 @@ import java.net.URL
  * Android kontrollerar att den nya APK:n är signerad med samma nyckel (giltig till 2050).
  */
 class UpdateChecker(private val context: Context) {
+    /** Releasetexten visas på appens språk. */
+    private val lang get() = if (se.snc.uhmolah.AppSettings(context).language == "en") "en" else "sv"
+
 
     data class Release(val version: String, val notes: String, val apkUrl: String, val sizeBytes: Long)
 
@@ -32,7 +35,7 @@ class UpdateChecker(private val context: Context) {
                 if (a.getString("name") == APK_NAME) {
                     return@withContext Release(
                         version = json.getString("tag_name").removePrefix("v"),
-                        notes = cleanNotes(json.optString("body")),
+                        notes = cleanNotes(json.optString("body"), lang),
                         apkUrl = a.getString("browser_download_url"),
                         sizeBytes = a.optLong("size"),
                     )
@@ -52,7 +55,7 @@ class UpdateChecker(private val context: Context) {
             val arr = org.json.JSONArray(conn.inputStream.bufferedReader().readText())
             (0 until arr.length()).map { arr.getJSONObject(it) }
                 .filter { !it.optBoolean("draft") && !it.optBoolean("prerelease") }
-                .map { it.getString("tag_name").removePrefix("v") to cleanNotes(it.optString("body")) }
+                .map { it.getString("tag_name").removePrefix("v") to cleanNotes(it.optString("body"), lang) }
         } finally { conn.disconnect() }
     }
 
@@ -98,7 +101,22 @@ class UpdateChecker(private val context: Context) {
          * Visar bara vad som är nytt för användaren: punktlistan ur ändringsloggen.
          * Länkar, filnamn och annan teknisk information tas bort.
          */
-        fun cleanNotes(body: String): String = body.lines()
+        /**
+         * Releasetexten har svenska först och sedan rubriken "### English". Engelska väljs när appen är på
+         * engelska (saknas engelsk text visas den svenska). Länkar, filnamn och git-information tas bort.
+         */
+        fun cleanNotes(body: String, lang: String = "sv"): String {
+            val lines = body.lines()
+            val split = lines.indexOfFirst { Regex("""^#+\s*English\s*$""", RegexOption.IGNORE_CASE).matches(it.trim()) }
+            val part = when {
+                split < 0 -> lines
+                lang == "en" -> lines.drop(split + 1)
+                else -> lines.take(split)
+            }
+            return clean(part.joinToString("\n"))
+        }
+
+        private fun clean(body: String): String = body.lines()
             .map { it.trim() }
             .filter { it.isNotEmpty() && !it.startsWith("#") }
             .filterNot { l -> listOf("http", "github", ".apk", ".zip", "commit", "magisk").any { l.contains(it, ignoreCase = true) } }
