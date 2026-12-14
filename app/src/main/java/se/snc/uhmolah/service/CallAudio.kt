@@ -22,9 +22,17 @@ object CallAudio {
         return oneplus13r && lineage
     }
 
-    private fun sysProp(key: String): String = runCatching {
-        Class.forName("android.os.SystemProperties").getMethod("get", String::class.java).invoke(null, key) as String
+    /** Läser en systemegenskap med getprop (dolda API:er är spärrade för appar). */
+    fun sysProp(key: String): String = runCatching {
+        val p = ProcessBuilder("/system/bin/getprop", key).redirectErrorStream(true).start()
+        p.inputStream.bufferedReader().use { it.readText() }.trim().also { p.waitFor() }
     }.getOrDefault("")
+
+    /** Visas i kortet: modell, kodnamn och LineageOS-version, så att det syns vad appen ser. */
+    fun deviceText(): String {
+        val ver = sysProp("ro.lineage.version").ifBlank { sysProp("ro.lineage.build.version") }
+        return "${Build.MANUFACTURER} ${Build.MODEL} (${Build.DEVICE}) · " + (if (ver.isNotBlank()) "LineageOS $ver" else "Android ${Build.VERSION.RELEASE}")
+    }
 
     /** Kontroll i Inställningar › Behörigheter: var stannar installationen av rotmodulen? */
     data class Check(val apkInSystem: Boolean, val runsAsSystemApp: Boolean, val permissionGranted: Boolean)

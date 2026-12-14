@@ -679,7 +679,9 @@ fun SystemModeCard() {
     UhmCard(highlight = CallAudio.canRecordBothSides(ctx)) {
         Text(stringResource(R.string.system_mode), fontWeight = FontWeight.ExtraBold, color = c.ink)
         Label(stringResource(if (CallAudio.canRecordBothSides(ctx)) R.string.call_audio_both else R.string.system_mode_off))
-        if (!CallAudio.isTargetDevice()) Label(stringResource(R.string.not_target_device))
+        val target = remember { CallAudio.isTargetDevice() }
+    Label(remember { CallAudio.deviceText() })
+    if (!target) Label(stringResource(R.string.not_target_device))
         // Steg för steg: var stannar rotmodulen?
         val chk = remember { CallAudio.check(ctx) }
         listOf(
