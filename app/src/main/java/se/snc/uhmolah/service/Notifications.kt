@@ -14,6 +14,7 @@ object Notifications {
     const val ID_CALL = 3
     const val ID_FINISHED = 4
     const val ID_AUDIO_PROBLEM = 6
+    const val ID_CALL_MENU = 7
 
     fun createChannels(context: Context) {
         val nm = context.getSystemService(NotificationManager::class.java)

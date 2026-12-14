@@ -305,8 +305,8 @@
     <string name="call_incoming_title">Uhmolah · Inkommande samtal</string>
     <string name="not_now">Inte nu</string>
     <string name="start_recording">Starta inspelning</string>
-    <string name="ask_on_calls">Fråga vid samtal</string>
-    <string name="ask_on_calls_sub">Visa Starta timer när telefon eller WhatsApp ringer.</string>
+    <string name="ask_on_calls">Samtalsmeny vid samtal</string>
+    <string name="ask_on_calls_sub">Visa samtalsmenyn ovanpå telefonappen när du ringer upp eller det ringer (● Starta timer, ▶ Info, ■ Stoppa), och Starta timer för WhatsApp. Kräver Visa över andra appar.</string>
     <string name="floating_widget">Flytande widget</string>
     <string name="floating_widget_sub">Röd knapp ovanpå andra appar: dubbeltryck startar, ett tryck stoppar. Av som standard.</string>
     <string name="info_message">Informationsmeddelande</string>
@@ -366,4 +366,14 @@
     <string name="case_files">Filer i ärendet</string>
     <string name="case_files_sub">Inspelningar och dokument som hör till ärendet (%1$s). Tryck ▶ för att spela upp eller ▤ för att öppna.</string>
     <string name="document_file">Dokument</string>
+    <string name="call_menu_title">Uhmolah · %1$s</string>
+    <string name="call_menu_ready">Samtal pågår. Starta timern här.</string>
+    <string name="call_menu_ready_incoming">Det ringer. Starta timern före svar.</string>
+    <string name="call_menu_waiting">%1$s · väntar på svar</string>
+    <string name="call_menu_running">%1$s · %2$s</string>
+    <string name="call_menu_start">● Starta timer</string>
+    <string name="call_menu_info">▶ Info</string>
+    <string name="call_menu_info_stop">■ Info</string>
+    <string name="call_menu_stop">■ Stoppa</string>
+    <string name="call_menu_notif">Samtalsmenyn visas</string>
 </resources>

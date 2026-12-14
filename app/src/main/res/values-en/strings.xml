@@ -304,8 +304,8 @@
     <string name="call_incoming_title">Uhmolah · Incoming call</string>
     <string name="not_now">Not now</string>
     <string name="start_recording">Start recording</string>
-    <string name="ask_on_calls">Ask on calls</string>
-    <string name="ask_on_calls_sub">Show Start timer when a phone or WhatsApp call rings.</string>
+    <string name="ask_on_calls">Call menu on calls</string>
+    <string name="ask_on_calls_sub">Show the call menu on top of the phone app when you dial or it rings (● Start timer, ▶ Info, ■ Stop), and Start timer for WhatsApp. Requires Display over other apps.</string>
     <string name="floating_widget">Floating widget</string>
     <string name="floating_widget_sub">Red button on top of other apps: double-tap starts, a single tap stops. Off by default.</string>
     <string name="info_message">Information message</string>
@@ -365,4 +365,14 @@
     <string name="case_files">Files in the case</string>
     <string name="case_files_sub">Recordings and documents that belong to the case (%1$s). Tap ▶ to play or ▤ to open.</string>
     <string name="document_file">Document</string>
+    <string name="call_menu_title">Uhmolah · %1$s</string>
+    <string name="call_menu_ready">Call in progress. Start the timer here.</string>
+    <string name="call_menu_ready_incoming">Ringing. Start the timer before answering.</string>
+    <string name="call_menu_waiting">%1$s · waiting for answer</string>
+    <string name="call_menu_running">%1$s · %2$s</string>
+    <string name="call_menu_start">● Start timer</string>
+    <string name="call_menu_info">▶ Info</string>
+    <string name="call_menu_info_stop">■ Info</string>
+    <string name="call_menu_stop">■ Stop</string>
+    <string name="call_menu_notif">The call menu is shown</string>
 </resources>

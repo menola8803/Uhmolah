@@ -113,6 +113,23 @@
             android:theme="@style/Theme.Uhmolah"
             tools:ignore="DiscouragedApi,LockedOrientationActivity" />
 
+        <!-- Samtalsmenyn ovanpå telefonappen och dess knappar -->
+        <service
+            android:name=".call.CallMenuService"
+            android:exported="false"
+            android:foregroundServiceType="specialUse">
+            <property
+                android:name="android.app.PROPERTY_SPECIAL_USE_FGS_SUBTYPE"
+                android:value="Samtalsmeny ovanpå telefonappen under ett samtal" />
+        </service>
+        <activity
+            android:name=".call.CallMenuActionActivity"
+            android:exported="false"
+            android:excludeFromRecents="true"
+            android:noHistory="true"
+            android:taskAffinity=""
+            android:theme="@android:style/Theme.Translucent.NoTitleBar" />
+
         <activity
             android:name=".service.CaptureActivity"
             android:exported="false"
