@@ -24,9 +24,20 @@ class WhatsAppCallListener : NotificationListenerService() {
     private fun isWhatsAppCall(sbn: StatusBarNotification): Boolean =
         sbn.packageName in WHATSAPP && sbn.notification.category == Notification.CATEGORY_CALL
 
-    /** WhatsApp visar tid (kronometer) i samtalsnotisen när samtalet är kopplat. */
-    private fun isConnected(sbn: StatusBarNotification): Boolean =
-        sbn.notification.extras.getBoolean(Notification.EXTRA_SHOW_CHRONOMETER, false)
+    /**
+     * Samtalet är kopplat (inte inkommande och ringande). WhatsApp använder Androids samtalsnotis (CallStyle):
+     * typen "pågående" (2) gäller när ett inkommande samtal har besvarats och när man själv ringer upp.
+     * Äldre WhatsApp: kronometer i notisen. Ett inkommande samtal som ringer har typen 1 och knappen Svara.
+     */
+    private fun isConnected(sbn: StatusBarNotification): Boolean {
+        val x = sbn.notification.extras
+        val type = x.getInt("android.callType", 0)
+        if (type == 2) return true
+        if (type == 1) return false
+        if (x.getBoolean(Notification.EXTRA_SHOW_CHRONOMETER, false)) return true
+        // Ingen typ: inkommande samtal har en fullskärmsavisering (ringer); annars är det pågående/uppringt.
+        return sbn.notification.fullScreenIntent == null
+    }
 
     override fun onNotificationPosted(sbn: StatusBarNotification) {
         if (!isWhatsAppCall(sbn)) return

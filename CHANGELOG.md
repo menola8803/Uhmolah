@@ -2,6 +2,18 @@
 
 Varje avsnitt visas i appen under Uppdateringar, på svenska eller engelska efter appens språk. Svenska först, sedan rubriken ### English och samma punkter på engelska. Manualen i appen (ManualScreen.kt) och README uppdateras i samma version som funktionen.
 
+## 1.1.9
+
+- WhatsApp: samtal som man själv ringer upp, och besvarade inkommande samtal, känns igen säkrare (Androids samtalsnotis), så att ärendet sparas i arkivet i stället för att tas bort som obesvarat
+- Behörigheter: kontrollen för modulens filer visar ✓ när Uhmolah är systemapp, och kortet visar modell och LineageOS-version
+- LineageOS på OnePlus 13R känns igen (varningen om fel enhet försvinner)
+
+### English
+
+- WhatsApp: calls you place yourself, and answered incoming calls, are recognised more reliably (Android's call notification), so the case is saved in the archive instead of being removed as unanswered
+- Permissions: the module files check shows ✓ when Uhmolah is a system app, and the card shows model and LineageOS version
+- LineageOS on OnePlus 13R is recognised (the wrong-device warning disappears)
+
 ## 1.1.8
 
 - Spola i ljudfiler: reglage med tid (nu / total) under varje ljudfil i Filer i ärendet; paus fortsätter där man var
