@@ -13,8 +13,18 @@ object CallAudio {
         context.checkSelfPermission(CAPTURE_AUDIO_OUTPUT) == PackageManager.PERMISSION_GRANTED
 
     /** Appen är gjord för LineageOS 23/24 på OnePlus 13R (giulia). */
-    fun isTargetDevice(): Boolean =
-        Build.DEVICE.equals("giulia", ignoreCase = true) && Build.DISPLAY.contains("lineage", ignoreCase = true)
+    fun isTargetDevice(): Boolean {
+        val oneplus13r = Build.DEVICE.equals("giulia", ignoreCase = true) ||
+            Build.MODEL.uppercase() in setOf("CPH2691", "CPH2645", "CPH2647") || Build.MODEL.contains("13R", ignoreCase = true)
+        // LineageOS: egenskapen ro.lineage.version finns (Build.DISPLAY innehåller inte alltid "lineage").
+        val lineage = sysProp("ro.lineage.version").isNotBlank() || sysProp("ro.lineage.build.version").isNotBlank() ||
+            Build.DISPLAY.contains("lineage", ignoreCase = true) || Build.FINGERPRINT.contains("lineage", ignoreCase = true)
+        return oneplus13r && lineage
+    }
+
+    private fun sysProp(key: String): String = runCatching {
+        Class.forName("android.os.SystemProperties").getMethod("get", String::class.java).invoke(null, key) as String
+    }.getOrDefault("")
 
     /** Kontroll i Inställningar › Behörigheter: var stannar installationen av rotmodulen? */
     data class Check(val apkInSystem: Boolean, val runsAsSystemApp: Boolean, val permissionGranted: Boolean)
