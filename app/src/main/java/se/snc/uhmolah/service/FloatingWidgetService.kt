@@ -55,7 +55,13 @@ class FloatingWidgetService : Service() {
             WindowManager.LayoutParams.TYPE_APPLICATION_OVERLAY,
             WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE,
             PixelFormat.TRANSLUCENT,
-        ).apply { gravity = Gravity.TOP or Gravity.END; x = 24; y = 400 }
+        ).apply {
+            gravity = Gravity.TOP or Gravity.END
+            // Senast sparade läge, så att widgeten ligger där man flyttade den.
+            val pos = getSharedPreferences(POS_PREFS, Context.MODE_PRIVATE)
+            x = pos.getInt("x", 24).coerceIn(0, resources.displayMetrics.widthPixels - size)
+            y = pos.getInt("y", 400).coerceIn(0, resources.displayMetrics.heightPixels - size)
+        }
 
         val detector = GestureDetector(this, object : GestureDetector.SimpleOnGestureListener() {
             override fun onDown(e: MotionEvent) = true
@@ -72,7 +78,11 @@ class FloatingWidgetService : Service() {
                 wm.updateViewLayout(bubble, params); return true
             }
         })
-        bubble.setOnTouchListener { _, ev -> detector.onTouchEvent(ev) }
+        bubble.setOnTouchListener { _, ev ->
+            if (ev.action == MotionEvent.ACTION_UP || ev.action == MotionEvent.ACTION_CANCEL)
+                getSharedPreferences(POS_PREFS, Context.MODE_PRIVATE).edit().putInt("x", params.x).putInt("y", params.y).apply()
+            detector.onTouchEvent(ev)
+        }
         wm.addView(bubble, params)
         refresh(RecordingSession.isRecording)
         ticker.post(tick)
@@ -95,6 +105,8 @@ class FloatingWidgetService : Service() {
     }
 
     companion object {
+        private const val POS_PREFS = "widget_position"
+
         fun selectedSource(context: Context): Source =
             context.getSharedPreferences("settings", Context.MODE_PRIVATE)
                 .getString("source", Source.MICROPHONE.name)!!.let { Source.valueOf(it) }

@@ -42,6 +42,13 @@ class WhatsAppCallListener : NotificationListenerService() {
     override fun onNotificationPosted(sbn: StatusBarNotification) {
         if (!isWhatsAppCall(sbn)) return
         val current = RecordingSession.current.value
+        // Samtalsmenyn ovanpå WhatsApp (Starta timer, Info, Stoppa), som vid telefonsamtal.
+        run {
+            val t = sbn.notification.extras.getCharSequence(Notification.EXTRA_TITLE)?.toString()?.trim()
+            val isNum = t != null && Regex("""^\+?[0-9 ()\-]{6,}$""").matches(t)
+            CallMenu.show(this, if (isNum) t else null, ringingIncoming = !isConnected(sbn), callSource = Source.APP_CALL,
+                contactName = if (!isNum) t else null)
+        }
         if (current != null) {
             // Ärendet startades medan det ringde: samtalet är nu besvarat.
             if (current.source == Source.APP_CALL && current.waitingForAnswer && isConnected(sbn)) RecorderService.answered(this)
@@ -85,6 +92,7 @@ class WhatsAppCallListener : NotificationListenerService() {
                 return@postDelayed
             }
             getSystemService(NotificationManager::class.java).cancel(Notifications.ID_CALL)
+            CallMenu.hide(this)
             val cur = RecordingSession.current.value
             if (cur?.source == Source.APP_CALL) {
                 if (cur.waitingForAnswer) RecorderService.cancelUnanswered(this) else RecorderService.stop(this)

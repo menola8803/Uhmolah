@@ -41,6 +41,8 @@ object CallMenu {
     private var view: LinearLayout? = null
     private var params: WindowManager.LayoutParams? = null
     private var number: String? = null
+    private var name: String? = null
+    private var source: Source = Source.PHONE_CALL
     private var ringing = false
     private var small = false
     private val handler = Handler(Looper.getMainLooper())
@@ -51,10 +53,12 @@ object CallMenu {
     fun canShow(c: Context) = AndroidSettings.canDrawOverlays(c) && AppSettings(c).askOnCalls
 
     /** Visar (eller uppdaterar) menyn. [ringingIncoming] = det ringer och samtalet är inte besvarat. */
-    fun show(context: Context, phone: String?, ringingIncoming: Boolean) {
+    fun show(context: Context, phone: String?, ringingIncoming: Boolean, callSource: Source = Source.PHONE_CALL, contactName: String? = null) {
         val c = context.applicationContext
         if (!canShow(c)) return
+        source = callSource
         if (!phone.isNullOrBlank()) number = phone
+        if (!contactName.isNullOrBlank()) name = contactName
         ringing = ringingIncoming
         handler.post {
             if (view == null) runCatching { add(c) }
@@ -69,7 +73,7 @@ object CallMenu {
         handler.post {
             handler.removeCallbacks(tick)
             view?.let { v -> runCatching { c.getSystemService(WindowManager::class.java).removeView(v) } }
-            view = null; params = null; number = null; ringing = false; small = false
+            view = null; params = null; number = null; name = null; source = Source.PHONE_CALL; ringing = false; small = false
             c.stopService(Intent(c, CallMenuService::class.java))
         }
     }
@@ -115,8 +119,8 @@ object CallMenu {
         root.addView(head)
         val row = LinearLayout(c).apply { tag = "row"; orientation = LinearLayout.HORIZONTAL; setPadding(0, dp(c, 8), 0, 0) }
         fun lp() = LinearLayout.LayoutParams(0, -2, 1f).apply { marginEnd = dp(c, 6) }
-        row.addView(goldButton(c, c.getString(R.string.call_menu_start)) { CallMenuActionActivity.launch(c, CallMenuActionActivity.START, number, ringing) }.apply { tag = "start" }, lp())
-        row.addView(goldButton(c, c.getString(R.string.call_menu_info)) { CallMenuActionActivity.launch(c, CallMenuActionActivity.INFO, number, ringing) }.apply { tag = "info" }, lp())
+        row.addView(goldButton(c, c.getString(R.string.call_menu_start)) { CallMenuActionActivity.launch(c, CallMenuActionActivity.START, number, ringing, source, name) }.apply { tag = "start" }, lp())
+        row.addView(goldButton(c, c.getString(R.string.call_menu_info)) { CallMenuActionActivity.launch(c, CallMenuActionActivity.INFO, number, ringing, source, name) }.apply { tag = "info" }, lp())
         row.addView(goldButton(c, c.getString(R.string.call_menu_stop)) { RecorderService.stop(c); handler.postDelayed({ refresh(c) }, 300) }.apply { tag = "stop" }, LinearLayout.LayoutParams(0, -2, 1f))
         root.addView(row)
 
@@ -155,7 +159,7 @@ object CallMenu {
         val v = view ?: return
         val r = RecordingSession.current.value
         val recording = r != null
-        (v.findViewWithTag<TextView>("title")).text = c.getString(R.string.call_menu_title, number ?: c.getString(R.string.call_unknown_number))
+        (v.findViewWithTag<TextView>("title")).text = c.getString(R.string.call_menu_title, (if (source == Source.APP_CALL) "WhatsApp · " else "") + (name ?: number ?: c.getString(R.string.call_unknown_number)))
         (v.findViewWithTag<TextView>("sub")).text = when {
             r == null -> c.getString(if (ringing) R.string.call_menu_ready_incoming else R.string.call_menu_ready)
             r.waitingForAnswer -> c.getString(R.string.call_menu_waiting, r.serial.toString())
@@ -200,13 +204,15 @@ class CallMenuActionActivity : Activity() {
         super.onCreate(savedInstanceState)
         val phone = intent.getStringExtra(EXTRA_PHONE)
         val ringing = intent.getBooleanExtra(EXTRA_RINGING, false)
+        val src = Source.valueOf(intent.getStringExtra(EXTRA_SOURCE) ?: Source.PHONE_CALL.name)
+        val name = intent.getStringExtra(EXTRA_NAME)
         val notif = getSystemService(android.app.NotificationManager::class.java)
         when (intent.getStringExtra(EXTRA_WHAT)) {
             START -> if (!RecordingSession.isRecording) {
                 notif.cancel(Notifications.ID_CALL)
                 startForegroundService(
-                    if (ringing) RecorderService.armIntent(this, Source.PHONE_CALL, phone)
-                    else RecorderService.startIntent(this, Source.PHONE_CALL, phone),
+                    if (ringing) RecorderService.armIntent(this, src, phone, name)
+                    else RecorderService.startIntent(this, src, phone, name),
                 )
             }
             INFO -> {
@@ -215,9 +221,9 @@ class CallMenuActionActivity : Activity() {
                     notif.cancel(Notifications.ID_CALL)
                     if (ringing) {
                         // Inte besvarat än: timern förbereds; meddelandet spelas när samtalet besvaras om Spela automatiskt är på.
-                        startForegroundService(RecorderService.armIntent(this, Source.PHONE_CALL, phone))
+                        startForegroundService(RecorderService.armIntent(this, src, phone, name))
                     } else {
-                        startForegroundService(RecorderService.startIntent(this, Source.PHONE_CALL, phone))
+                        startForegroundService(RecorderService.startIntent(this, src, phone, name))
                         Handler(Looper.getMainLooper()).postDelayed({ InfoMessagePlayer.play(applicationContext) }, 400)
                     }
                 } else InfoMessagePlayer.toggle(this)
@@ -233,12 +239,15 @@ class CallMenuActionActivity : Activity() {
         private const val EXTRA_WHAT = "what"
         private const val EXTRA_PHONE = "phone"
         private const val EXTRA_RINGING = "ringing"
+        private const val EXTRA_SOURCE = "source"
+        private const val EXTRA_NAME = "name"
 
-        fun launch(c: Context, what: String, phone: String?, ringing: Boolean) {
+        fun launch(c: Context, what: String, phone: String?, ringing: Boolean, source: Source, name: String?) {
             c.startActivity(
                 Intent(c, CallMenuActionActivity::class.java)
                     .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_NO_ANIMATION or Intent.FLAG_ACTIVITY_NO_HISTORY)
-                    .putExtra(EXTRA_WHAT, what).putExtra(EXTRA_PHONE, phone).putExtra(EXTRA_RINGING, ringing),
+                    .putExtra(EXTRA_WHAT, what).putExtra(EXTRA_PHONE, phone).putExtra(EXTRA_RINGING, ringing)
+                    .putExtra(EXTRA_SOURCE, source.name).putExtra(EXTRA_NAME, name),
             )
         }
     }
