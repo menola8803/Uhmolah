@@ -5,11 +5,13 @@ Varje avsnitt visas i appen under Uppdateringar, på svenska eller engelska efte
 ## 1.1.8
 
 - Spola i ljudfiler: reglage med tid (nu / total) under varje ljudfil i Filer i ärendet; paus fortsätter där man var
+- Behörigheter: kortet för samtalsljud (rotmodulens tre kontroller) visas överst i listan, och varje behörighet går att trycka på för att öppna telefonens inställning
 - Tyst inspelning upptäcks: varning efter 10 sekunder utan ljudnivå, och filen markeras Tyst inspelning
 
 ### English
 
 - Seek in audio files: a slider with time (now / total) under each audio file in Files in the case; pause resumes where you were
+- Permissions: the call audio card (the root module's three checks) is shown at the top of the list, and every permission can be tapped to open the phone setting
 - Silent recording is detected: a warning after 10 seconds without sound level, and the file is marked Silent recording
 
 ## 1.1.7

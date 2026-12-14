@@ -383,4 +383,5 @@
     <string name="module_hint_permission">Uhmolah is a system app but the permission is missing. Check that the module contains privapp-permissions-se.snc.uhmolah.xml and that the module version matches the app, then reboot.</string>
     <string name="audio_silent">No sound reaches the recording (level 0 for 10 s). On phone calls this usually means the root module is not active: see Settings › Permissions.</string>
     <string name="audio_silent_file">Silent recording: no sound level was measured. See Settings › Permissions.</string>
+    <string name="permissions_tap_hint">Tap a permission to change it in the phone settings.</string>
 </resources>

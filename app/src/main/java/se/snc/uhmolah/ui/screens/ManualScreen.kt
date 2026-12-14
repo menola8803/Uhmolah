@@ -142,7 +142,7 @@ object Manual {
             "Utan systembehörighet får vanliga appar inte spela in samtalsljud. Med modulen Uhmolah (system app) i KernelSU-Next eller Magisk spelas båda parter in digitalt.",
             "• Installera Uhmolah-magisk.zip från Releases i KernelSU-Next › Moduler › Installera och starta om.",
             "• Kontrollera under Inställningar › Behörigheter att samtalsljud från båda parter är tillåtet.",
-            "• Där visas tre kontroller (✓/✗): modulens filer syns i systemet, Uhmolah körs som systemapp, behörigheten för samtalsljud. Är den första ✗ behöver KernelSU-Next en metamodul (t.ex. meta-overlayfs) för att lägga in modulens filer; installera den och starta om.",
+            "• Kortet för samtalsljud ligger överst i Behörigheter. Varje behörighet i listan kan tryckas på för att öppna telefonens inställning. Där visas tre kontroller (✓/✗): modulens filer syns i systemet, Uhmolah körs som systemapp, behörigheten för samtalsljud. Är den första ✗ behöver KernelSU-Next en metamodul (t.ex. meta-overlayfs) för att lägga in modulens filer; installera den och starta om.",
             "• Nya versioner av modulen visas med en Update-knapp i KernelSU-Next och ersätter den gamla.",
         ),
         "Språk, tema och uppdatering" to listOf(
@@ -234,7 +234,7 @@ object Manual {
             "Without system permission, normal apps may not record call audio. With the Uhmolah (system app) module in KernelSU-Next or Magisk, both parties are recorded digitally.",
             "• Install Uhmolah-magisk.zip from Releases in KernelSU-Next › Modules › Install, then reboot.",
             "• Check under Settings › Permissions that call audio from both parties is allowed.",
-            "• Three checks are shown there (✓/✗): the module files are visible in the system, Uhmolah runs as a system app, the call audio permission. If the first is ✗, KernelSU-Next needs a metamodule (e.g. meta-overlayfs) to place the module files; install it and reboot.",
+            "• The call audio card is at the top of Permissions. Every permission in the list can be tapped to open the phone setting. Three checks are shown there (✓/✗): the module files are visible in the system, Uhmolah runs as a system app, the call audio permission. If the first is ✗, KernelSU-Next needs a metamodule (e.g. meta-overlayfs) to place the module files; install it and reboot.",
             "• New versions of the module show an Update button in KernelSU-Next and replace the old one.",
         ),
         "Language, theme and updates" to listOf(

@@ -112,15 +112,27 @@ fun PermissionsPanel() {
     )
 
     Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        Label(stringResource(R.string.permissions_tap_hint))
         PERMS.forEach { p ->
             val ok = refresh >= 0 && p.granted(ctx)
-            UhmCard(highlight = ok) {
+            // Tryck på kortet: telefonens inställning för behörigheten öppnas, så att den kan ändras (även när den är tillåten).
+            UhmCard(Modifier.clickable {
+                runCatching {
+                    when {
+                        p.settingsAction == Settings.ACTION_NOTIFICATION_LISTENER_SETTINGS ->
+                            ctx.startActivity(Intent(p.settingsAction).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
+                        p.settingsAction != null ->
+                            ctx.startActivity(Intent(p.settingsAction, Uri.parse("package:${ctx.packageName}")).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
+                        else -> openAppInfo()
+                    }
+                }.onFailure { openAppInfo() }
+            }, highlight = ok) {
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Column(Modifier.weight(1f)) {
                         Text(stringResource(p.title), color = c.ink, fontWeight = FontWeight.Bold)
                         Text(stringResource(p.sub), color = c.mute, fontSize = 12.sp)
                     }
-                    Text(stringResource(if (ok) R.string.allowed else R.string.not_allowed), color = if (ok) c.ok else c.warn, fontWeight = FontWeight.ExtraBold, fontSize = 12.sp)
+                    Text(stringResource(if (ok) R.string.allowed else R.string.not_allowed) + " ›", color = if (ok) c.ok else c.warn, fontWeight = FontWeight.ExtraBold, fontSize = 12.sp)
                 }
                 if (!ok) {
                     if (p.title == R.string.p_overlay) {

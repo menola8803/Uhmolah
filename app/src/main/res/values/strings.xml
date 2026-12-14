@@ -384,4 +384,5 @@
     <string name="module_hint_permission">Uhmolah är systemapp men behörigheten saknas. Kontrollera att modulen har filen privapp-permissions-se.snc.uhmolah.xml och att modulens version är samma som appens, och starta om.</string>
     <string name="audio_silent">Inget ljud når inspelningen (nivå 0 i 10 s). Vid telefonsamtal betyder det oftast att rotmodulen inte är aktiv: se Inställningar › Behörigheter.</string>
     <string name="audio_silent_file">Tyst inspelning: ingen ljudnivå uppmättes. Se Inställningar › Behörigheter.</string>
+    <string name="permissions_tap_hint">Tryck på en behörighet för att ändra den i telefonens inställningar.</string>
 </resources>
