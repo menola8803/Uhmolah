@@ -4,11 +4,13 @@ Varje avsnitt visas i appen under Uppdateringar, på svenska eller engelska efte
 
 ## 1.1.13
 
+- Informationsmeddelandets text kan ändras (✎ Text), sparas, ångras och återställas till originalet; ny standardtext ("Hi. … please end this conversation now …")
 - Informationsmeddelandet kan spelas (▶) och stoppas (■) vid alla inspelningar, även manuell röst-, video- och skärminspelning
 - Avtalet, punkt 3: Motparten informeras på direktiv av vd Claes Shakoor Sundman (inspelat meddelande eller muntligt), och ny punkt 3.4: den som fortsätter efter informationstiden godkänner villkoren, som i informationsmeddelandet
 
 ### English
 
+- The information message text can be changed (✎ Text), saved, undone and restored to the original; new default text ("Hi. … please end this conversation now …")
 - The information message can be played (▶) and stopped (■) during every recording, including manual voice, video and screen recording
 - The agreement, section 3: the Counterparty is informed by directive of the CEO Claes Shakoor Sundman (recorded message or orally), and new section 3.4: continuing after the information period means accepting the terms, as in the information message
 

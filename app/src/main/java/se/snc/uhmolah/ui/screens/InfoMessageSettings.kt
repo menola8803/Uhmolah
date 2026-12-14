@@ -83,6 +83,9 @@ fun InfoMessageSettings(draft: InfoMessageDraft) {
         kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) { runCatching { InfoMessages.exportAll(ctx.applicationContext) } }
     }
     var editing by remember { mutableStateOf<InfoMessage?>(null) }
+    // Meddelandet vars text ändras direkt i kortet, och den osparade texten.
+    var textEditId by remember { mutableStateOf<String?>(null) }
+    var textDraft by remember { mutableStateOf("") }
     var msgStatus by remember { mutableStateOf<String?>(null) }
     val playing by InfoMessagePlayer.playing.collectAsState()
     fun refresh() { msgs = InfoMessages.all(ctx) }
@@ -120,8 +123,29 @@ fun InfoMessageSettings(draft: InfoMessageDraft) {
             }
             Label(
                 (if (m.builtIn) "🔒 " + stringResource(R.string.info_message_locked) else File(m.file ?: "").extension.ifBlank { "audio" }) +
-                    " · " + langLabel(m.lang) + durationText(m)
+                    " · " + langLabel(m.lang) + durationText(m) +
+                    (if (m.builtIn && InfoMessages.isBuiltInTextEdited(ctx)) " · " + stringResource(R.string.info_message_text_edited) else "")
             )
+            if (textEditId == m.id) {
+                // Ändra texten: Spara, Ångra (tillbaka till sparad text) och för standard Återställ original.
+                androidx.compose.material3.OutlinedTextField(textDraft, { textDraft = it },
+                    label = { Text(stringResource(R.string.info_message_text_label)) }, minLines = 8, modifier = Modifier.fillMaxWidth())
+                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    PlainButton(stringResource(R.string.info_message_undo), Modifier.weight(1f)) { textDraft = m.text }
+                    se.snc.uhmolah.ui.GoldOutlineButton(stringResource(R.string.save), Modifier.weight(1f)) {
+                        InfoMessages.setText(ctx, m.id, textDraft.trim()); textEditId = null; refresh()
+                        msgStatus = ctx.getString(R.string.info_message_text_saved, m.name)
+                    }
+                }
+                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    PlainButton(stringResource(R.string.cancel), Modifier.weight(1f)) { textEditId = null }
+                    if (m.builtIn) PlainButton(stringResource(R.string.info_message_restore), Modifier.weight(1f)) {
+                        InfoMessages.resetBuiltInText(ctx); textEditId = null; refresh()
+                        msgStatus = ctx.getString(R.string.info_message_text_restored)
+                    }
+                }
+                return@UhmCard
+            }
             // Hela texten i en ruta som kan scrollas.
             val textScroll = rememberScrollState()
             androidx.compose.foundation.layout.Box(
@@ -142,6 +166,7 @@ fun InfoMessageSettings(draft: InfoMessageDraft) {
                 if (!draft.follow && m.id != activeId) PlainButton(stringResource(R.string.signature_use), Modifier.weight(1f)) {
                     draft.activeId = m.id
                 }
+                PlainButton(stringResource(R.string.info_message_edit_text), Modifier.weight(1f)) { textEditId = m.id; textDraft = m.text; msgStatus = null }
                 if (!m.builtIn) PlainButton(stringResource(R.string.change), Modifier.weight(1f)) { editing = m }
                 PlainButton(if (playing && m.id == activeId) "■" else "▶", Modifier.weight(1f)) {
                     // Provlyssna: spela just detta meddelande

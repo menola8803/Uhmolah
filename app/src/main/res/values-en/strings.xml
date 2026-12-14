@@ -310,7 +310,7 @@
     <string name="floating_widget_sub">Red button on top of other apps: double-tap starts, a single tap stops. Off by default.</string>
     <string name="info_message">Information message</string>
     <string name="info_message_sub">Recorded message in English (male voice, 39 s) that informs the other party during the information period. Start it by hand on the recording screen, or automatically when the call is answered. Applies to phone and WhatsApp. The other party hears it through the speaker, because Android does not let apps play audio directly into the call. The default message is always available; your own messages in other languages can be added with their own text and audio file. All messages, with audio file and text, are also saved in Download/Uhmolah/Default/. The original files always stay there and are put back if they are deleted or changed.</string>
-    <string name="info_message_text">“Hi,\n\nBefore we continue, please note that, by directive of Claes Shakoor Sundman, the CEO of Scandinavian Nexum Consulting, this call is being recorded in short time.\n\nOur interaction and advisory fee agreement applies. After this information period, every commenced minute is charged at nine Swedish kronor, or two hundred Swedish kronor in critical situations, excluding twenty-five percent VAT.\n\nYou will receive an agreement and an invoice, payable within thirty days. If you do not accept these terms, please end the call now.\n\nBy continuing, you accept the terms.\n\nThank you.”</string>
+    <string name="info_message_text">Hi.\n\nBefore we continue, please note that, by directive of Claes Shakoor Sundman, the CEO of Scandinavian Nexum Consulting, this call is being recorded in short time.\n\nOur interaction and advisory fee agreement applies. After this information period, every commenced minute is charged at nine Swedish kronor, or two hundred Swedish kronor in critical situations, excluding twenty-five percent VAT.\n\nYou will receive an agreement and an invoice, payable within thirty days. If you do not accept these terms, please end this conversation now.\n\nBy continuing, you accept the terms.\n\nThank you.</string>
     <string name="info_message_format">Format</string>
     <string name="info_message_auto">Play automatically on calls</string>
     <string name="info_message_auto_sub">Starts when a phone or WhatsApp call is answered.</string>
@@ -329,7 +329,7 @@
     <string name="info_message_add_sub">Choose a recording on the phone (.ogg, .mp3, .m4a or .wav), then enter a name and text and tap Save. The selected message plays during the information period.</string>
     <string name="info_message_follow">Follow the app language</string>
     <string name="info_message_follow_sub">The message in the app language is played (Swedish or English). If there is none in that language, the default message is played. Turn off to choose yourself.</string>
-    <string name="info_message_locked">Default, always available</string>
+    <string name="info_message_locked">Default, audio locked</string>
     <string name="change">Change</string>
     <string name="lang_english">English</string>
     <string name="lang_swedish">Swedish</string>
@@ -389,4 +389,10 @@
     <string name="p_contacts">Contacts</string>
     <string name="p_contacts_sub">The phone number of a WhatsApp contact is written into the agreement</string>
     <string name="contacts_needed">The number cannot be fetched: allow Contacts under Settings › Permissions.</string>
+    <string name="info_message_edit_text">✎ Text</string>
+    <string name="info_message_undo">Undo</string>
+    <string name="info_message_restore">Restore original</string>
+    <string name="info_message_text_edited">text changed</string>
+    <string name="info_message_text_saved">The text for “%1$s” has been saved</string>
+    <string name="info_message_text_restored">The default text has been restored</string>
 </resources>

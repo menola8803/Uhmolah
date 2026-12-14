@@ -31,8 +31,25 @@ object InfoMessages {
 
     private fun prefs(c: Context) = c.getSharedPreferences("info_messages", Context.MODE_PRIVATE)
 
+    /** Standardmeddelandets ursprungliga text (låst; den finns alltid i Info_Default_en.txt). */
+    fun originalBuiltInText(c: Context) = c.getString(R.string.info_message_text).trim('“', '”', '"')
+
+    /** Standardmeddelandet: ljudet är låst, texten kan ändras och återställas. */
     private fun builtIn(c: Context) = InfoMessage(BUILT_IN_ID, c.getString(R.string.info_message_builtin_name),
-        c.getString(R.string.info_message_text).trim('“', '”', '"'), null, "en")
+        prefs(c).getString("builtin_text", null) ?: originalBuiltInText(c), null, "en")
+
+    fun isBuiltInTextEdited(c: Context) = prefs(c).getString("builtin_text", null) != null
+
+    /** Sparar en ändrad text för ett meddelande (standard eller eget). */
+    fun setText(c: Context, id: String, text: String) {
+        if (id == BUILT_IN_ID) {
+            if (text.trim() == originalBuiltInText(c).trim()) prefs(c).edit().remove("builtin_text").apply()
+            else prefs(c).edit().putString("builtin_text", text).apply()
+        } else all(c).firstOrNull { it.id == id }?.let { save(c, it.copy(text = text)) }
+    }
+
+    /** Standardmeddelandet tillbaka till originaltexten. */
+    fun resetBuiltInText(c: Context) { prefs(c).edit().remove("builtin_text").apply() }
 
     fun all(c: Context): List<InfoMessage> {
         val stored = runCatching { JSONArray(prefs(c).getString("list", "[]")) }.getOrDefault(JSONArray())
@@ -117,7 +134,7 @@ object InfoMessages {
         val st = se.snc.uhmolah.storage.CaseStorage(c)
         val base = exportBase(builtIn(c))
         fun raw(id: Int) = c.resources.openRawResource(id)
-        val text = builtIn(c).text.toByteArray()
+        val text = originalBuiltInText(c).toByteArray()
         val files = listOf(
             Triple("$base.ogg", { c.resources.openRawResourceFd(R.raw.info_message_ogg).use { it.length } }, { o: java.io.OutputStream -> raw(R.raw.info_message_ogg).use { it.copyTo(o) }; Unit }),
             Triple("$base.mp3", { c.resources.openRawResourceFd(R.raw.info_message_mp3).use { it.length } }, { o: java.io.OutputStream -> raw(R.raw.info_message_mp3).use { it.copyTo(o) }; Unit }),
