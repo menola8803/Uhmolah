@@ -30,6 +30,8 @@ object InfoMessagePlayer {
     fun play(context: Context) {
         stop(context)
         val s = AppSettings(context)
+        // Valt meddelande: det inbyggda (.ogg/.mp3 enligt inställningen) eller en egen fil på annat språk.
+        val msg = InfoMessages.active(context)
         val res = if (s.infoMessageFormat == "mp3") R.raw.info_message_mp3 else R.raw.info_message_ogg
         val am = context.getSystemService(AudioManager::class.java)
         val inCall = am.mode == AudioManager.MODE_IN_CALL || am.mode == AudioManager.MODE_IN_COMMUNICATION
@@ -41,7 +43,10 @@ object InfoMessagePlayer {
         val attrs = AudioAttributes.Builder()
             .setUsage(if (inCall) AudioAttributes.USAGE_VOICE_COMMUNICATION else AudioAttributes.USAGE_MEDIA)
             .setContentType(AudioAttributes.CONTENT_TYPE_SPEECH).build()
-        player = MediaPlayer.create(context, res, attrs, am.generateAudioSessionId())?.apply {
+        player = (if (msg.builtIn) MediaPlayer.create(context, res, attrs, am.generateAudioSessionId())
+            else runCatching {
+                MediaPlayer().apply { setAudioAttributes(attrs); setDataSource(msg.file); prepare() }
+            }.getOrNull())?.apply {
             setOnCompletionListener { stop(context) }
             start()
         }

@@ -8,6 +8,7 @@ Varje avsnitt visas i appen under Uppdateringar, på svenska eller engelska efte
 - Telefonnumret läggs in även när Android skickar det sent, och vid utgående samtal hämtas det ur samtalsloggen
 - WhatsApp: kontaktens namn läggs in som motpart, eller numret om kontakten inte är sparad
 - Informationsmeddelande på engelska enligt vd:ns direktiv: spela för hand på inspelningsskärmen eller automatiskt när samtalet besvaras, som .ogg eller .mp3; text och förklaring under Inställningar › Debitering
+- Flera språk: lägg till egna meddelanden med ljudfil och text, välj vilket som spelas, och ändra texten
 - Manualen är uppdaterad med informationsmeddelandet
 
 ### English
@@ -16,6 +17,7 @@ Varje avsnitt visas i appen under Uppdateringar, på svenska eller engelska efte
 - The phone number is filled in even when Android sends it late, and for outgoing calls it is taken from the call log
 - WhatsApp: the contact's name is filled in as the counterparty, or the number if the contact isn't saved
 - Information message in English by directive of the CEO: play it by hand on the recording screen or automatically when the call is answered, as .ogg or .mp3; text and explanation under Settings › Billing
+- Several languages: add your own messages with an audio file and text, choose which one plays, and change the text
 - The manual is updated with the information message
 
 ## 1.1.5

@@ -84,7 +84,9 @@ object Manual {
             "Ett inspelat meddelande på engelska (manlig röst, 39 s) som berättar för motparten, enligt vd Claes Shakoor Sundmans direktiv, att samtalet spelas in, vilka avgifter som gäller och att avtal och faktura skickas.",
             "• För hand: tryck ▶ Spela informationsmeddelandet på inspelningsskärmen när samtalet har startat.",
             "• Automatiskt: slå på Spela automatiskt vid samtal under Inställningar › Debitering. Meddelandet startar när ett telefon- eller WhatsApp-samtal besvaras.",
-            "• Format: .ogg (Opus, standard) eller .mp3. Hela texten visas under Inställningar › Debitering, där du också kan provlyssna.",
+            "• Format: .ogg (Opus, standard) eller .mp3 för det inbyggda engelska meddelandet. Hela texten visas under Inställningar › Debitering, där du också kan provlyssna.",
+            "• Språk: lägg till egna meddelanden med + Lägg till språk. Välj en ljudfil (t.ex. svenska eller arabiska), skriv namn och text och tryck Spara. Välj sedan vilket meddelande som ska spelas.",
+            "• Text: texten kan ändras för alla meddelanden. Det inbyggda kan återställas med Återställ texten. Texten visas också på inspelningsskärmen, så att den kan läsas upp.",
             "• Högtalaren slås på medan meddelandet spelas och återställs sedan. Android låter inte appar spela ljud direkt i samtalet, så motparten hör det via högtalaren.",
         ),
         "Efter samtalet" to listOf(
@@ -162,7 +164,9 @@ object Manual {
             "A recorded message in English (male voice, 39 s) that tells the other party, by directive of the CEO Claes Shakoor Sundman, that the call is recorded, which fees apply, and that an agreement and an invoice will be sent.",
             "• By hand: tap ▶ Play the information message on the recording screen once the call has started.",
             "• Automatically: turn on Play automatically on calls under Settings › Billing. The message starts when a phone or WhatsApp call is answered.",
-            "• Format: .ogg (Opus, default) or .mp3. The full text is shown under Settings › Billing, where you can also preview it.",
+            "• Format: .ogg (Opus, default) or .mp3 for the built-in English message. The full text is shown under Settings › Billing, where you can also preview it.",
+            "• Languages: add your own messages with + Add language. Choose an audio file (e.g. Swedish or Arabic), enter a name and text and tap Save. Then choose which message to play.",
+            "• Text: the text can be changed for every message. The built-in one can be restored with Reset the text. The text is also shown on the recording screen, so it can be read out.",
             "• The speaker is turned on while the message plays and restored afterwards. Android does not let apps play audio directly into the call, so the other party hears it through the speaker.",
         ),
         "After the call" to listOf(

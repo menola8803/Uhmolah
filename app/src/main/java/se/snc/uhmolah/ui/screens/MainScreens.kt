@@ -171,6 +171,9 @@ fun RecordingScreen(onCancelled: () -> Unit = {}, onFinished: () -> Unit) {
             PlainButton(stringResource(if (msgPlaying) R.string.info_message_stop else R.string.info_message_play)) {
                 se.snc.uhmolah.service.InfoMessagePlayer.toggle(ctx)
             }
+            // Texten för det valda meddelandet, så att den också kan läsas upp
+            val msg = remember { se.snc.uhmolah.service.InfoMessages.active(ctx) }
+            UhmCard { Label(msg.name); Text(msg.text, color = c.ink, fontSize = 13.sp, lineHeight = 18.sp) }
         }
         // Startat medan det ringer: väntar på att samtalet besvaras.
         if (r?.waitingForAnswer == true) {

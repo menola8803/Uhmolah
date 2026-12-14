@@ -102,6 +102,20 @@ fun SettingsScreen(
     var msgFormat by remember { mutableStateOf(settings.infoMessageFormat) }
     var msgAuto by remember { mutableStateOf(settings.infoMessageAuto) }
     var msgSpeaker by remember { mutableStateOf(settings.infoMessageSpeaker) }
+    var msgs by remember { mutableStateOf(se.snc.uhmolah.service.InfoMessages.all(ctx)) }
+    var activeMsg by remember { mutableStateOf(se.snc.uhmolah.service.InfoMessages.active(ctx).id) }
+    var msgText by remember { mutableStateOf(se.snc.uhmolah.service.InfoMessages.active(ctx).text) }
+    var msgName by remember { mutableStateOf(se.snc.uhmolah.service.InfoMessages.active(ctx).name) }
+    var msgSaved by remember { mutableStateOf(false) }
+    // Lägg till ett meddelande på ett annat språk: välj ljudfilen, skriv sedan namn (språk) och text.
+    val pickAudio = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
+        if (uri != null) {
+            se.snc.uhmolah.service.InfoMessages.add(ctx, "", "", uri)?.let { m ->
+                se.snc.uhmolah.service.InfoMessages.setActive(ctx, m.id)
+                msgs = se.snc.uhmolah.service.InfoMessages.all(ctx); activeMsg = m.id; msgText = ""; msgName = m.name
+            }
+        }
+    }
     var widgetOn by remember { mutableStateOf(settings.floatingWidget) }
     var ceo by remember { mutableStateOf(settings.ceoName) }
     var orgNo by remember { mutableStateOf(settings.companyOrgNumber) }
@@ -248,10 +262,40 @@ fun SettingsScreen(
                 UhmCard {
                     Text(stringResource(R.string.info_message), fontWeight = FontWeight.ExtraBold, color = c.ink)
                     Label(stringResource(R.string.info_message_sub))
-                    Text(stringResource(R.string.info_message_text), color = c.ink, fontSize = 14.sp, lineHeight = 20.sp,
-                        fontStyle = androidx.compose.ui.text.font.FontStyle.Italic)
-                    Label(stringResource(R.string.info_message_format))
+                    // Språk/fil: välj vilket meddelande som spelas
+                    Label(stringResource(R.string.info_message_language))
+                    msgs.chunked(2).forEach { row ->
+                        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                            row.forEach { m -> Choice(m.name, activeMsg == m.id, Modifier.weight(1f)) {
+                                activeMsg = m.id; se.snc.uhmolah.service.InfoMessages.setActive(ctx, m.id)
+                                msgText = m.text; msgName = m.name } }
+                            if (row.size == 1) Box(Modifier.weight(1f))
+                        }
+                    }
+                    val current = msgs.firstOrNull { it.id == activeMsg } ?: msgs.first()
+                    if (!current.builtIn) OutlinedTextField(msgName, { msgName = it }, label = { Text(stringResource(R.string.info_message_name)) },
+                        singleLine = true, modifier = Modifier.fillMaxWidth())
+                    OutlinedTextField(msgText, { msgText = it }, label = { Text(stringResource(R.string.info_message_text_label)) },
+                        minLines = 6, modifier = Modifier.fillMaxWidth())
                     Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                        PlainButton(stringResource(R.string.save), Modifier.weight(1f)) {
+                            se.snc.uhmolah.service.InfoMessages.update(ctx, current.copy(text = msgText, name = if (current.builtIn) current.name else msgName))
+                            msgs = se.snc.uhmolah.service.InfoMessages.all(ctx); msgSaved = true
+                        }
+                        if (current.builtIn) PlainButton(stringResource(R.string.info_message_reset), Modifier.weight(1f)) {
+                            se.snc.uhmolah.service.InfoMessages.resetBuiltInText(ctx)
+                            msgs = se.snc.uhmolah.service.InfoMessages.all(ctx); msgText = msgs.first().text
+                        } else PlainButton(stringResource(R.string.delete), Modifier.weight(1f)) {
+                            se.snc.uhmolah.service.InfoMessages.remove(ctx, current.id)
+                            msgs = se.snc.uhmolah.service.InfoMessages.all(ctx); activeMsg = se.snc.uhmolah.service.InfoMessages.BUILT_IN_ID
+                            msgText = msgs.first().text
+                        }
+                    }
+                    if (msgSaved) Text(stringResource(R.string.saved), color = c.ok, fontSize = 13.sp)
+                    PlainButton(stringResource(R.string.info_message_add)) { pickAudio.launch(arrayOf("audio/*")) }
+                    Label(stringResource(R.string.info_message_add_sub))
+                    if ((msgs.firstOrNull { it.id == activeMsg } ?: msgs.first()).builtIn) Label(stringResource(R.string.info_message_format))
+                    if ((msgs.firstOrNull { it.id == activeMsg } ?: msgs.first()).builtIn) Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                         Choice(".ogg (Opus)", msgFormat == "ogg", Modifier.weight(1f), singleLine = true) { msgFormat = "ogg"; settings.infoMessageFormat = "ogg" }
                         Choice(".mp3", msgFormat == "mp3", Modifier.weight(1f), singleLine = true) { msgFormat = "mp3"; settings.infoMessageFormat = "mp3" }
                     }
