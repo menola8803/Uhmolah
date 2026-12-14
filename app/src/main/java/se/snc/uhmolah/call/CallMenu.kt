@@ -117,15 +117,16 @@ object CallMenu {
         row.addView(goldButton(c, c.getString(R.string.call_menu_stop)) { RecorderService.stop(c); handler.postDelayed({ refresh(c) }, 300) }.apply { tag = "stop" }, LinearLayout.LayoutParams(0, -2, 1f))
         root.addView(row)
 
+        // Centrerad med lika marginal på båda sidor (12 dp).
+        val panelWidth = c.resources.displayMetrics.widthPixels - dp(c, 24)
         val p = WindowManager.LayoutParams(
-            WindowManager.LayoutParams.MATCH_PARENT, WindowManager.LayoutParams.WRAP_CONTENT,
+            panelWidth, WindowManager.LayoutParams.WRAP_CONTENT,
             WindowManager.LayoutParams.TYPE_APPLICATION_OVERLAY,
             WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE or WindowManager.LayoutParams.FLAG_LAYOUT_NO_LIMITS,
             PixelFormat.TRANSLUCENT,
         ).apply {
-            gravity = Gravity.TOP or Gravity.START
+            gravity = Gravity.TOP or Gravity.CENTER_HORIZONTAL
             x = 0; y = (c.resources.displayMetrics.heightPixels * 0.16f).toInt()
-            horizontalMargin = 0.03f
         }
         // Dra i panelen för att flytta den uppåt eller nedåt.
         var startY = 0; var touchY = 0f

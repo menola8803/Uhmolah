@@ -4,12 +4,14 @@ Varje avsnitt visas i appen under Uppdateringar, på svenska eller engelska efte
 
 ## 1.1.9
 
+- Samtalsmenyn är centrerad med lika marginal på båda sidor
 - WhatsApp: samtal som man själv ringer upp, och besvarade inkommande samtal, känns igen säkrare (Androids samtalsnotis), så att ärendet sparas i arkivet i stället för att tas bort som obesvarat
 - Behörigheter: kontrollen för modulens filer visar ✓ när Uhmolah är systemapp, och kortet visar modell och LineageOS-version
 - LineageOS på OnePlus 13R känns igen (varningen om fel enhet försvinner)
 
 ### English
 
+- The call menu is centred with equal margins on both sides
 - WhatsApp: calls you place yourself, and answered incoming calls, are recognised more reliably (Android's call notification), so the case is saved in the archive instead of being removed as unanswered
 - Permissions: the module files check shows ✓ when Uhmolah is a system app, and the card shows model and LineageOS version
 - LineageOS on OnePlus 13R is recognised (the wrong-device warning disappears)
