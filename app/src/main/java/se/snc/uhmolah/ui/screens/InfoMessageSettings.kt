@@ -4,7 +4,12 @@ import android.media.MediaMetadataRetriever
 import android.media.MediaRecorder
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -96,7 +101,16 @@ fun InfoMessageSettings() {
                 (if (m.builtIn) "🔒 " + stringResource(R.string.info_message_locked) else File(m.file ?: "").extension.ifBlank { "audio" }) +
                     " · " + langLabel(m.lang) + durationText(m)
             )
-            Text(m.text.take(160) + if (m.text.length > 160) " …" else "", color = c.ink, fontSize = 13.sp, lineHeight = 18.sp, fontStyle = FontStyle.Italic)
+            // Hela texten i en ruta som kan scrollas.
+            androidx.compose.foundation.layout.Box(
+                Modifier.fillMaxWidth()
+                    .heightIn(max = 220.dp)
+                    .border(1.dp, c.line, androidx.compose.foundation.shape.RoundedCornerShape(10.dp))
+                    .verticalScroll(rememberScrollState())
+                    .padding(horizontal = 12.dp, vertical = 10.dp),
+            ) {
+                Text(m.text, color = c.ink, fontSize = 13.sp, lineHeight = 18.sp, fontStyle = FontStyle.Italic)
+            }
             if (m.builtIn) Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 Choice(".ogg (Opus)", format == "ogg", Modifier.weight(1f), singleLine = true) { format = "ogg"; settings.infoMessageFormat = "ogg" }
                 Choice(".mp3", format == "mp3", Modifier.weight(1f), singleLine = true) { format = "mp3"; settings.infoMessageFormat = "mp3" }

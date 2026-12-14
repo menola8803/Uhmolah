@@ -2,6 +2,14 @@
 
 Varje avsnitt visas i appen under Uppdateringar, på svenska eller engelska efter appens språk. Svenska först, sedan rubriken ### English och samma punkter på engelska. Manualen i appen (ManualScreen.kt) och README uppdateras i samma version som funktionen.
 
+## 1.1.7
+
+- Hela texten för informationsmeddelandet visas i Inställningar, i en ruta som kan scrollas (även på inspelningsskärmen)
+
+### English
+
+- The full text of the information message is shown in Settings, in a box that can be scrolled (also on the recording screen)
+
 ## 1.1.6
 
 - Nytt i versionen visas på appens språk, svenska eller engelska

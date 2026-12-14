@@ -13,6 +13,7 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
@@ -173,7 +174,12 @@ fun RecordingScreen(onCancelled: () -> Unit = {}, onFinished: () -> Unit) {
             }
             // Texten för det valda meddelandet, så att den också kan läsas upp
             val msg = remember { se.snc.uhmolah.service.InfoMessages.active(ctx) }
-            UhmCard { Label(msg.name); Text(msg.text, color = c.ink, fontSize = 13.sp, lineHeight = 18.sp) }
+            UhmCard {
+                Label(msg.name)
+                androidx.compose.foundation.layout.Box(
+                    Modifier.fillMaxWidth().then(Modifier.heightIn(max = 260.dp)).verticalScroll(androidx.compose.foundation.rememberScrollState()),
+                ) { Text(msg.text, color = c.ink, fontSize = 13.sp, lineHeight = 18.sp) }
+            }
         }
         // Startat medan det ringer: väntar på att samtalet besvaras.
         if (r?.waitingForAnswer == true) {
