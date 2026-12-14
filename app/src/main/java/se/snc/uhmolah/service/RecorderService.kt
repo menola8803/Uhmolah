@@ -272,7 +272,7 @@ class RecorderService : LifecycleService() {
         InfoMessagePlayer.stop(this)
         // Telefonnummer som saknas (utgående samtal, eller numret kom för sent): senaste samtalet i samtalsloggen.
         if (current.source == Source.PHONE_CALL && current.phoneNumber.isNullOrBlank()) {
-            CallLogLookup.lastNumber(this, since = current.start.minusMinutes(2))?.let { n -> RecordingSession.update { it.copy(phoneNumber = n) } }
+            se.snc.uhmolah.call.CallLogLookup.lastNumber(this, since = current.start.minusMinutes(2))?.let { n -> RecordingSession.update { it.copy(phoneNumber = n) } }
         }
         handler.removeCallbacksAndMessages(null)
         runCatching { mixed?.stop() }; mixed = null

@@ -135,7 +135,6 @@ object InfoMessages {
             if (se.snc.uhmolah.storage.CaseStorage(c).findDefault("${exportBase(m)}.txt") == null) runCatching { export(c, m) }
         }
     }
-    }
 
     /** Kopierar en vald ljudfil in i appen och ger sökvägen. */
     fun importAudio(c: Context, audio: Uri): String? {
