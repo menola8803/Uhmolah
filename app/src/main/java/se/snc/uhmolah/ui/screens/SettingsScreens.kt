@@ -378,7 +378,12 @@ fun SettingsScreen(
                     settings.theme = theme; onThemeChanged(theme)
                     if (icon != AppIcon.current(ctx)) AppIcon.set(ctx, icon)
                     // Språket sist: appen ritas om på det nya språket, och bekräftelsen finns kvar.
-                    if (lang != settings.language) settings.language = lang
+                    if (lang != settings.language) {
+                        settings.language = lang
+                        // Notiskanalernas namn i LineageOS Inställningar på det nya språket.
+                        runCatching { se.snc.uhmolah.service.Notifications.createChannels(ctx.createConfigurationContext(
+                            android.content.res.Configuration(ctx.resources.configuration).apply { setLocale(java.util.Locale.forLanguageTag(lang)) })) }
+                    }
                 }
             "update" -> {
                 UhmCard {
