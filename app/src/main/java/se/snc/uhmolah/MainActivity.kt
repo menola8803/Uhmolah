@@ -60,6 +60,8 @@ class MainActivity : AppCompatActivity() {
         super.onCreate(savedInstanceState)
         if (intent?.action == ACTION_SHOW_FINISHED) startRoute = "finished"
         val settings = AppSettings(this)
+        // Informationsmeddelandena (standard och egna) i Download/Uhmolah/Default/.
+        Thread { runCatching { se.snc.uhmolah.service.InfoMessages.exportAll(applicationContext) } }.start()
 
         setContent {
             var theme by remember { mutableStateOf(settings.theme) }

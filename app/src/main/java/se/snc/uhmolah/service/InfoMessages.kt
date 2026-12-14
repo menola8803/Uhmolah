@@ -11,7 +11,8 @@ import java.util.UUID
 /**
  * Informationsmeddelanden (Inställningar › Debitering): det inbyggda engelska meddelandet och egna
  * meddelanden på andra språk, var och en med en ljudfil och en text. Ett meddelande är valt och spelas
- * under informationstiden. Texten kan ändras för alla; egna meddelanden kan tas bort.
+ * under informationstiden. Standardmeddelandet är låst; egna meddelanden kan ändras och tas bort.
+ * Alla meddelanden (ljudfil och text) läggs också i Download/Uhmolah/Default/.
  */
 data class InfoMessage(
     val id: String,
@@ -73,7 +74,45 @@ object InfoMessages {
     fun save(c: Context, m: InfoMessage) {
         if (m.builtIn) return
         val others = all(c).filter { !it.builtIn }
+        others.firstOrNull { it.id == m.id }?.let { old -> if (exportBase(old) != exportBase(m) || old.file != m.file) unexport(c, old) }
         saveAll(c, if (others.any { it.id == m.id }) others.map { if (it.id == m.id) m else it } else others + m)
+        export(c, m)
+    }
+
+    // ---- Download/Uhmolah/Default ----
+
+    /** Filnamn utan ändelse i Default-mappen, t.ex. Info_Svenska_sv. */
+    fun exportBase(m: InfoMessage): String =
+        if (m.builtIn) "Info_Default_en"
+        else "Info_" + m.name.trim().replace(Regex("[^\\p{L}\\p{N} ._-]"), "").replace(' ', '_').ifBlank { m.id.take(8) } + "_" + m.lang
+
+    /** Lägger meddelandets ljudfil och text i Download/Uhmolah/Default/. */
+    fun export(c: Context, m: InfoMessage) {
+        val st = se.snc.uhmolah.storage.CaseStorage(c)
+        val base = exportBase(m)
+        if (m.builtIn) {
+            st.writeDefault("$base.ogg") { o -> c.resources.openRawResource(R.raw.info_message_ogg).use { it.copyTo(o) } }
+            st.writeDefault("$base.mp3") { o -> c.resources.openRawResource(R.raw.info_message_mp3).use { it.copyTo(o) } }
+        } else {
+            val f = File(m.file ?: return)
+            if (f.exists()) st.writeDefault("$base.${f.extension}") { o -> f.inputStream().use { it.copyTo(o) } }
+        }
+        st.writeDefault("$base.txt") { it.write(m.text.toByteArray()) }
+    }
+
+    private fun unexport(c: Context, m: InfoMessage) {
+        val st = se.snc.uhmolah.storage.CaseStorage(c)
+        val base = exportBase(m)
+        listOf("ogg", "mp3", "m4a", "wav", "txt", m.file?.let { File(it).extension } ?: "").filter { it.isNotBlank() }.distinct()
+            .forEach { st.deleteDefault("$base.$it") }
+    }
+
+    /** Ser till att alla meddelanden finns i Default-mappen (vid start och när inställningarna öppnas). */
+    fun exportAll(c: Context) {
+        all(c).forEach { m ->
+            val base = exportBase(m)
+            if (se.snc.uhmolah.storage.CaseStorage(c).findDefault("$base.txt") == null) runCatching { export(c, m) }
+        }
     }
 
     /** Kopierar en vald ljudfil in i appen och ger sökvägen. */
@@ -90,7 +129,7 @@ object InfoMessages {
 
     fun remove(c: Context, id: String) {
         if (id == BUILT_IN_ID) return
-        all(c).firstOrNull { it.id == id }?.file?.let { File(it).delete() }
+        all(c).firstOrNull { it.id == id }?.let { m -> unexport(c, m); m.file?.let { File(it).delete() } }
         saveAll(c, all(c).filter { it.id != id && !it.builtIn })
         if (c.activeInfoMessageId == id) c.activeInfoMessageId = BUILT_IN_ID
     }

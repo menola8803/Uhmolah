@@ -96,6 +96,21 @@ class CaseStorage(private val context: Context) {
 
     fun findDemo(fileName: String): Uri? = findIn(demoPath, fileName)
 
+    /** Download/Uhmolah/Default/: informationsmeddelandena (standard och egna) med ljudfil och text. */
+    val defaultPath: String get() = "${Environment.DIRECTORY_DOWNLOADS}/$APP_FOLDER/$DEFAULT_FOLDER/"
+
+    fun findDefault(fileName: String): Uri? = findIn(defaultPath, fileName)
+
+    /** Skriver (eller skriver över) en fil i Default-mappen. */
+    fun writeDefault(fileName: String, block: (OutputStream) -> Unit): Uri? = runCatching {
+        val uri = findDefault(fileName) ?: createIn(defaultPath, fileName, mimeFor(fileName.substringAfterLast('.')))
+        write(uri, block); uri
+    }.getOrNull()
+
+    fun deleteDefault(fileName: String) {
+        findDefault(fileName)?.let { runCatching { context.contentResolver.delete(it, null, null) } }
+    }
+
     private fun findIn(relativePath: String, fileName: String): Uri? {
         val proj = arrayOf(MediaStore.MediaColumns._ID)
         val sel = "${MediaStore.MediaColumns.DISPLAY_NAME}=? AND ${MediaStore.MediaColumns.RELATIVE_PATH}=?"
@@ -134,6 +149,7 @@ class CaseStorage(private val context: Context) {
     companion object {
         const val APP_FOLDER = "Uhmolah"
         const val DEMO_FOLDER = "Demo"
+        const val DEFAULT_FOLDER = "Default"
 
         fun mimeFor(extension: String): String = when (extension.lowercase()) {
             "docx" -> "application/vnd.openxmlformats-officedocument.wordprocessingml.document"
@@ -144,6 +160,9 @@ class CaseStorage(private val context: Context) {
             "mp4" -> "video/mp4"
             "m4a" -> "audio/mp4"
             "ogg" -> "audio/ogg"
+            "mp3" -> "audio/mpeg"
+            "wav" -> "audio/wav"
+            "txt" -> "text/plain"
             else -> "application/octet-stream"
         }
     }
