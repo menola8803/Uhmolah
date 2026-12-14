@@ -359,4 +359,10 @@
     <string name="src_mic_sub">Voice recording: records with the microphone (.ogg or .m4a).</string>
     <string name="src_video_sub">Video recording: the front and back camera at the same time in one film, with sound.</string>
     <string name="src_media_sub">Screen recording: records what is shown and heard on the phone, e.g. a video call or a video being played.</string>
+    <string name="audio_problem_title">Audio recording</string>
+    <string name="audio_failed">The audio recording could not start (%1$s). The case continues without an audio file.</string>
+    <string name="audio_call_without_module">Phone call without the root module: Android often gives only silence from the microphone during the call. Install the Uhmolah module in KernelSU-Next to record both parties.</string>
+    <string name="case_files">Files in the case</string>
+    <string name="case_files_sub">Recordings and documents that belong to the case (%1$s). Tap ▶ to play or ▤ to open.</string>
+    <string name="document_file">Document</string>
 </resources>

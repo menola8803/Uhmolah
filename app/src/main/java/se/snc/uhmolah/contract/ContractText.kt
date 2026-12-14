@@ -149,13 +149,14 @@ object ContractText {
         if (en) listOf("Payment details", "") else listOf("Betalningsuppgifter", ""),
         listOfNotNull(
             (if (en) "Account holder" else "Kontohavare") to or(co.bank.accountHolder, co.name),
-            "Bank" to or(co.bank.bankName, "[BANK]"),
+            // Tomma fält (inte ifyllda under Inställningar › Bankuppgifter) visas inte i avtal och faktura.
+            co.bank.bankName.takeIf { it.isNotBlank() }?.let { "Bank" to it },
             if (co.bank.clearing.isNotBlank() || co.bank.accountNumber.isNotBlank())
                 (if (en) "Clearing / account no." else "Clearing / kontonummer") to listOf(co.bank.clearing, co.bank.accountNumber).filter { it.isNotBlank() }.joinToString(" / ")
             else null,
-            "IBAN" to or(co.ibanFormatted, "[IBAN]"),
-            "BIC/SWIFT" to or(co.bic, "[BIC]"),
-            "Bankgiro" to or(co.bank.bankgiro.takeUnless { it.startsWith("[") }, "[BANKGIRO]"),
+            co.ibanFormatted.takeIf { it.isNotBlank() }?.let { "IBAN" to it },
+            co.bic.takeIf { it.isNotBlank() }?.let { "BIC/SWIFT" to it },
+            co.bank.bankgiro.takeIf { it.isNotBlank() && !it.startsWith("[") }?.let { "Bankgiro" to it },
             (if (en) "Payment reference" else "Betalningsreferens") to r.serial.toString(),
         ).map { listOf(it.first, it.second) },
         listOf(0.34f, 0.66f),

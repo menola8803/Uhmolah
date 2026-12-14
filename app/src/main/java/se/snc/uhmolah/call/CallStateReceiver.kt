@@ -19,7 +19,8 @@ import se.snc.uhmolah.service.RecordingSession
  *    är ärendet redo (serienummer och telefonnummer), och timern, informationstiden och inspelningen
  *    startar när samtalet besvaras.
  *  - Besvaras samtalet inte tas ärendet bort, utan filer och dokument.
- *  - Utgående samtal: frågan visas när samtalet kopplas, och timern startar direkt.
+ *  - Utgående samtal: notisen visas när man ringer upp och ligger kvar under samtalet. Starta timer öppnar
+ *    appen med menyn (informationsmeddelande och stopp).
  *  - När samtalet avslutas stoppas och slutförs ärendet.
  */
 class CallStateReceiver : BroadcastReceiver() {
@@ -55,11 +56,12 @@ class CallStateReceiver : BroadcastReceiver() {
 
     private fun prompt(context: Context, number: String?, armed: Boolean) {
         Notifications.createChannels(context)
-        val start = PendingIntent.getForegroundService(
-            context, 10,
-            if (armed) RecorderService.armIntent(context, Source.PHONE_CALL, number) else RecorderService.startIntent(context, Source.PHONE_CALL, number),
+        // Inkommande: timern förbereds utan att samtalsskärmen döljs. Utgående: appen öppnas med menyn
+        // (informationsmeddelande, stopp), och man går tillbaka till samtalet med bakåt.
+        val start = if (armed) PendingIntent.getForegroundService(
+            context, 10, RecorderService.armIntent(context, Source.PHONE_CALL, number),
             PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT,
-        )
+        ) else se.snc.uhmolah.MainActivity.startFromCall(context, Source.PHONE_CALL, number, armed = false)
         context.getSystemService(NotificationManager::class.java).notify(
             Notifications.ID_CALL,
             Notifications.base(context, Notifications.CHANNEL_CALLS)
@@ -67,6 +69,8 @@ class CallStateReceiver : BroadcastReceiver() {
                 .setContentText(number ?: context.getString(R.string.call_unknown_number))
                 .setCategory(android.app.Notification.CATEGORY_CALL)
                 .setPriority(androidx.core.app.NotificationCompat.PRIORITY_MAX)
+                .setContentIntent(se.snc.uhmolah.MainActivity.startFromCall(context, Source.PHONE_CALL, number, armed))
+                .setOngoing(!armed)
                 .addAction(0, context.getString(R.string.start_timer), start)
                 .addAction(0, context.getString(R.string.not_now), dismiss(context))
                 .setAutoCancel(true).build(),

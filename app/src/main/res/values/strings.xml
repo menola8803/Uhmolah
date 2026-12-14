@@ -360,4 +360,10 @@
     <string name="src_mic_sub">Röstinspelning: spelar in med mikrofonen (.ogg eller .m4a).</string>
     <string name="src_video_sub">Videoinspelning: fram- och bakkameran samtidigt i en film, med ljud.</string>
     <string name="src_media_sub">Skärminspelning: spelar in det som visas och hörs i mobilen, t.ex. ett videosamtal eller en video som spelas upp.</string>
+    <string name="audio_problem_title">Ljudinspelningen</string>
+    <string name="audio_failed">Ljudinspelningen kunde inte starta (%1$s). Ärendet fortsätter utan ljudfil.</string>
+    <string name="audio_call_without_module">Telefonsamtal utan rotmodulen: Android ger ofta bara tystnad från mikrofonen under samtalet. Installera Uhmolah-modulen i KernelSU-Next för att spela in båda parter.</string>
+    <string name="case_files">Filer i ärendet</string>
+    <string name="case_files_sub">Inspelningar och dokument som hör till ärendet (%1$s). Tryck ▶ för att spela upp eller ▤ för att öppna.</string>
+    <string name="document_file">Dokument</string>
 </resources>

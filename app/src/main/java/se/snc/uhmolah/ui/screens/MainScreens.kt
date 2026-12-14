@@ -172,7 +172,7 @@ fun RecordingScreen(onCancelled: () -> Unit = {}, onFinished: () -> Unit) {
         verticalArrangement = Arrangement.spacedBy(14.dp),
     ) {
         // Informationsmeddelandet för hand vid samtal (eller automatiskt enligt Inställningar › Debitering)
-        if (r != null && (r.source == Source.PHONE_CALL || r.source == Source.APP_CALL) && (inInfo || r.waitingForAnswer)) {
+        if (r != null && (r.source == Source.PHONE_CALL || r.source == Source.APP_CALL)) {
             val msgPlaying by se.snc.uhmolah.service.InfoMessagePlayer.playing.collectAsState()
             PlainButton(stringResource(if (msgPlaying) R.string.info_message_stop else R.string.info_message_play)) {
                 se.snc.uhmolah.service.InfoMessagePlayer.toggle(ctx)

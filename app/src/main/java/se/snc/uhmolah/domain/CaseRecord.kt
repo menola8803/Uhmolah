@@ -56,6 +56,9 @@ data class CaseRecord(
     val rateChosen: Boolean = false,
     /** Kanal som skrivs i dokumentet; sätts automatiskt från källan. */
     val channel: Channel = Channel.fromSource(source),
+    /** Ljudkällan som användes (VOICE_CALL, VOICE_COMMUNICATION eller MIC), och fel om ingen kunde starta. */
+    val audioSource: String? = null,
+    val audioError: String? = null,
 ) {
     val totalSeconds: Long
         get() = stop?.let { java.time.Duration.between(start, it).seconds.coerceAtLeast(0) } ?: 0

@@ -48,17 +48,39 @@ class MainActivity : AppCompatActivity() {
 
     /** Notisen "Stoppad och slutförd" när appen redan är öppen: gå till Granska. */
     private val showFinished = kotlinx.coroutines.flow.MutableStateFlow(0)
+    /** Samtalsnotisen eller inspelningsnotisen: visa inspelningsskärmen (menyn under samtalet). */
+    private val showRecording = kotlinx.coroutines.flow.MutableStateFlow(0)
+
+    /** "Starta timer" i samtalsnotisen: starta ärendet och visa menyn direkt (även vid utgående samtal). */
+    private fun handleCallIntent(i: android.content.Intent?): Boolean {
+        when (i?.action) {
+            ACTION_START_FROM_CALL -> {
+                getSystemService(android.app.NotificationManager::class.java).cancel(se.snc.uhmolah.service.Notifications.ID_CALL)
+                if (!se.snc.uhmolah.service.RecordingSession.isRecording) {
+                    val src = se.snc.uhmolah.domain.Source.valueOf(i.getStringExtra(EXTRA_CALL_SOURCE) ?: se.snc.uhmolah.domain.Source.PHONE_CALL.name)
+                    val svc = se.snc.uhmolah.service.RecorderService.startIntent(this, src, i.getStringExtra(EXTRA_CALL_PHONE), i.getStringExtra(EXTRA_CALL_NAME))
+                    if (i.getBooleanExtra(EXTRA_CALL_ARMED, false)) svc.putExtra(se.snc.uhmolah.service.RecorderService.EXTRA_ARMED, true)
+                    startForegroundService(svc)
+                }
+                return true
+            }
+            ACTION_SHOW_RECORDING -> return se.snc.uhmolah.service.RecordingSession.isRecording
+        }
+        return false
+    }
 
     override fun onPause() { se.snc.uhmolah.service.AppVisibility.inForeground = false; super.onPause() }
 
     override fun onNewIntent(intent: android.content.Intent) {
         super.onNewIntent(intent)
         if (intent.action == ACTION_SHOW_FINISHED) showFinished.value++
+        if (handleCallIntent(intent)) showRecording.value++
     }
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         if (intent?.action == ACTION_SHOW_FINISHED) startRoute = "finished"
+        if (savedInstanceState == null && handleCallIntent(intent)) startRoute = "recording"
         val settings = AppSettings(this)
         // Informationsmeddelandena (standard och egna) i Download/Uhmolah/Default/.
         Thread { runCatching { se.snc.uhmolah.service.InfoMessages.exportAll(applicationContext) } }.start()
@@ -77,6 +99,8 @@ class MainActivity : AppCompatActivity() {
                     val nav = rememberNavController()
                     val finishedTick by showFinished.collectAsState()
                     LaunchedEffect(finishedTick) { if (finishedTick > 0) nav.navigate("finished") { launchSingleTop = true } }
+                    val recordingTick by showRecording.collectAsState()
+                    LaunchedEffect(recordingTick) { if (recordingTick > 0) nav.navigate("recording") { launchSingleTop = true } }
                     NavHost(nav, startDestination = startRoute, modifier = Modifier.safeDrawingPadding()) {
                         composable("splash") {
                             SplashScreen { nav.navigate(if (settings.setupDone) "home" else "setup") { popUpTo("splash") { inclusive = true } } }
@@ -177,5 +201,29 @@ class MainActivity : AppCompatActivity() {
 
     companion object {
         const val ACTION_SHOW_FINISHED = "se.snc.uhmolah.SHOW_FINISHED"
+        const val ACTION_SHOW_RECORDING = "se.snc.uhmolah.SHOW_RECORDING"
+        const val ACTION_START_FROM_CALL = "se.snc.uhmolah.START_FROM_CALL"
+        const val EXTRA_CALL_SOURCE = "call_source"
+        const val EXTRA_CALL_PHONE = "call_phone"
+        const val EXTRA_CALL_NAME = "call_name"
+        const val EXTRA_CALL_ARMED = "call_armed"
+
+        /** Öppnar appen, startar ärendet och visar inspelningsskärmen. */
+        fun startFromCall(context: android.content.Context, source: se.snc.uhmolah.domain.Source, phone: String?, armed: Boolean, name: String? = null) =
+            android.app.PendingIntent.getActivity(
+                context, 20,
+                android.content.Intent(context, MainActivity::class.java).setAction(ACTION_START_FROM_CALL)
+                    .addFlags(android.content.Intent.FLAG_ACTIVITY_NEW_TASK or android.content.Intent.FLAG_ACTIVITY_SINGLE_TOP)
+                    .putExtra(EXTRA_CALL_SOURCE, source.name).putExtra(EXTRA_CALL_PHONE, phone)
+                    .putExtra(EXTRA_CALL_NAME, name).putExtra(EXTRA_CALL_ARMED, armed),
+                android.app.PendingIntent.FLAG_IMMUTABLE or android.app.PendingIntent.FLAG_UPDATE_CURRENT,
+            )
+
+        fun showRecordingIntent(context: android.content.Context) = android.app.PendingIntent.getActivity(
+            context, 21,
+            android.content.Intent(context, MainActivity::class.java).setAction(ACTION_SHOW_RECORDING)
+                .addFlags(android.content.Intent.FLAG_ACTIVITY_NEW_TASK or android.content.Intent.FLAG_ACTIVITY_SINGLE_TOP),
+            android.app.PendingIntent.FLAG_IMMUTABLE,
+        )
     }
 }

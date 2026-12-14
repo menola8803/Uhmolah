@@ -126,6 +126,7 @@ class RecorderService : LifecycleService() {
                 RecordingSession.update { if (it.phoneNumber.isNullOrBlank()) it.copy(phoneNumber = p) else it }
             }
             ACTION_ANSWERED -> answered()
+            ACTION_INFO_MESSAGE -> InfoMessagePlayer.toggle(this)
             ACTION_CANCEL -> cancelUnanswered()
             ACTION_STOP -> stopAndFinish()
             ACTION_SCREENSHOT -> {
@@ -190,9 +191,51 @@ class RecorderService : LifecycleService() {
         // Telefonsamtal: som systemapp på LineageOS (Magisk/KernelSU-modulen) får vi CAPTURE_AUDIO_OUTPUT
         // och spelar in samtalets ljudström direkt, båda parter. Annars mikrofon (högtalaren på).
         // VoIP-appar (WhatsApp, Zoom, Teams) går inte via samtalsströmmen och spelas in via mikrofonen.
-        val audioSource = if (record.source == Source.PHONE_CALL && CallAudio.canRecordBothSides(this))
-            MediaRecorder.AudioSource.VOICE_CALL else MediaRecorder.AudioSource.MIC
-        val rec = MediaRecorder(this).apply {
+        val sources = if (record.source == Source.PHONE_CALL) buildList {
+            if (CallAudio.canRecordBothSides(this@RecorderService)) add(MediaRecorder.AudioSource.VOICE_CALL)
+            add(MediaRecorder.AudioSource.VOICE_COMMUNICATION); add(MediaRecorder.AudioSource.MIC)
+        } else listOf(MediaRecorder.AudioSource.MIC)
+        // Försök källorna i tur och ordning; misslyckas alla visas ett fel i stället för att appen kraschar.
+        var lastError: Throwable? = null
+        for (src in sources) {
+            val ok = runCatching { recorder = newRecorder(src, ogg, fd); RecordingSession.update { it.copy(audioSource = sourceName(src)) } }
+            if (ok.isSuccess) break
+            lastError = ok.exceptionOrNull()
+        }
+        if (recorder == null) {
+            runCatching { fd.close() }
+            runCatching { contentResolver.delete(uri, null, null) }
+            RecordingSession.update { it.copy(audioError = lastError?.message ?: "MediaRecorder") }
+            notifyAudioProblem(getString(R.string.audio_failed, lastError?.message ?: ""))
+            return
+        }
+        recorderFd = fd; recorderUri = uri
+        RecordingSession.update { it.copy(files = it.files + name) }
+        // Utan rotmodulen ger Android ofta bara tystnad från mikrofonen under ett telefonsamtal.
+        if (record.source == Source.PHONE_CALL && !CallAudio.canRecordBothSides(this))
+            notifyAudioProblem(getString(R.string.audio_call_without_module))
+    }
+
+    private fun sourceName(src: Int) = when (src) {
+        MediaRecorder.AudioSource.VOICE_CALL -> "VOICE_CALL"
+        MediaRecorder.AudioSource.VOICE_COMMUNICATION -> "VOICE_COMMUNICATION"
+        else -> "MIC"
+    }
+
+    private fun notifyAudioProblem(text: String) {
+        getSystemService(android.app.NotificationManager::class.java).notify(
+            Notifications.ID_AUDIO_PROBLEM,
+            Notifications.base(this, Notifications.CHANNEL_RECORDING)
+                .setContentTitle(getString(R.string.audio_problem_title))
+                .setContentText(text)
+                .setStyle(androidx.core.app.NotificationCompat.BigTextStyle().bigText(text))
+                .setAutoCancel(true).build(),
+        )
+    }
+
+    private fun newRecorder(audioSource: Int, ogg: Boolean, fd: android.os.ParcelFileDescriptor): MediaRecorder {
+        val rec = MediaRecorder(this)
+        try { rec.apply {
             setAudioSource(audioSource)
             // .ogg: Opus 32 kbit/s mono 48 kHz. .m4a: AAC 64 kbit/s mono 44,1 kHz.
             if (ogg) {
@@ -210,9 +253,8 @@ class RecorderService : LifecycleService() {
             setOutputFile(fd.fileDescriptor)
             prepare()
             start()
-        }
-        recorder = rec; recorderFd = fd; recorderUri = uri
-        RecordingSession.update { it.copy(files = it.files + name) }
+        } } catch (e: Throwable) { rec.release(); throw e }
+        return rec
     }
 
     /** Mikrofon + internt ljud mixat till …-R01.ogg (eller .m4a). Utan godkännande (data = null) bara mikrofon. */
@@ -345,10 +387,16 @@ class RecorderService : LifecycleService() {
     private fun goForeground(types: Int, text: String) {
         fgsTypes = types
         val stop = PendingIntent.getService(this, 1, stopIntent(this), PendingIntent.FLAG_IMMUTABLE)
+        val r = RecordingSession.current.value
+        val isCall = r?.source == Source.PHONE_CALL || r?.source == Source.APP_CALL
+        val info = PendingIntent.getService(this, 2, Intent(this, RecorderService::class.java).setAction(ACTION_INFO_MESSAGE), PendingIntent.FLAG_IMMUTABLE)
         val notification = Notifications.base(this, Notifications.CHANNEL_RECORDING)
             .setContentTitle(getString(R.string.app_name))
             .setContentText(text)
             .setOngoing(true)
+            // Tryck på notisen: inspelningsskärmen (menyn) visas.
+            .setContentIntent(se.snc.uhmolah.MainActivity.showRecordingIntent(this))
+            .apply { if (isCall) addAction(0, getString(R.string.info_message_play), info) }
             .addAction(0, getString(R.string.stop_and_finish), stop)
             .build()
         ServiceCompat.startForeground(this, Notifications.ID_RECORDING, notification, types)
@@ -384,6 +432,7 @@ class RecorderService : LifecycleService() {
         const val EXTRA_ARMED = "armed"
         const val ACTION_ANSWERED = "se.snc.uhmolah.ANSWERED"
         const val ACTION_CANCEL = "se.snc.uhmolah.CANCEL_UNANSWERED"
+        const val ACTION_INFO_MESSAGE = "se.snc.uhmolah.INFO_MESSAGE"
 
         /** Startar ett ärende medan samtalet ringer; inspelningen börjar när det besvaras. */
         fun armIntent(context: Context, source: Source, phone: String?, name: String? = null) = startIntent(context, source, phone, name).putExtra(EXTRA_ARMED, true)

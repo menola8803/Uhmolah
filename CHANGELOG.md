@@ -6,6 +6,10 @@ Varje avsnitt visas i appen under Uppdateringar, på svenska eller engelska efte
 
 - Hela texten för informationsmeddelandet visas i Inställningar, i en ruta som kan scrollas, med en scrollist på sidan (även på inspelningsskärmen)
 - Spara-knapp i varje meny i Inställningar (Företagsuppgifter, Bankuppgifter, Debitering, Media, Utseende, Signatur och sigill) med bekräftelse att det har sparats, och en varning när ändringar inte är sparade
+- Utgående samtal: notisen Starta timer ligger kvar under samtalet och öppnar appen med menyn (informationsmeddelande och stopp); inspelningsnotisen har knappen ▶ Informationsmeddelande och öppnar menyn
+- Ljud vid telefonsamtal: flera ljudkällor provas, fel visas i stället för att ljudet uteblir tyst, och varning när rotmodulen saknas
+- Filer i ärendet längst ner under avtalet: inspelningar och dokument, med tydlig markering när inspelning saknas
+- Tomma bankfält (Bank, IBAN, BIC) visas inte längre som [BANK] i avtal och faktura
 - Startsidan: Röstinspelning, Videoinspelning och Skärminspelning (tidigare Mikrofon, Video och Media i mobilen) med en ikon på varje knapp och en förklaring under
 - Alla knappar har samma stil som Alif: mörk yta, tunn guldkant och guldtext; valt alternativ i guld med ett streck under, och tillbaka-knappen i en guldram
 - Bekräftelse när en signatur, sigillbild, ett informationsmeddelande eller ett ärendes dokument har sparats
@@ -14,6 +18,10 @@ Varje avsnitt visas i appen under Uppdateringar, på svenska eller engelska efte
 
 - The full text of the information message is shown in Settings, in a box that can be scrolled, with a scrollbar on the side (also on the recording screen)
 - Save button in every menu in Settings (Company details, Bank details, Billing, Media, Appearance, Signature and seal) with a confirmation that it has been saved, and a warning when changes are not saved
+- Outgoing calls: the Start timer notification stays during the call and opens the app with the menu (information message and stop); the recording notification has a ▶ Information message button and opens the menu
+- Audio on phone calls: several audio sources are tried, errors are shown instead of a silent missing recording, and a warning when the root module is missing
+- Files in the case at the bottom of the agreement: recordings and documents, with a clear marker when a recording is missing
+- Empty bank fields (Bank, IBAN, BIC) are no longer shown as [BANK] in the agreement and invoice
 - Start page: Voice recording, Video recording and Screen recording (previously Microphone, Video and Media on phone) with an icon on each button and an explanation below
 - All buttons share the Alif style: dark surface, thin gold border and gold text; the selected option in gold with a line underneath, and the back button in a gold frame
 - Confirmation when a signature, seal image, information message or a case's documents have been saved

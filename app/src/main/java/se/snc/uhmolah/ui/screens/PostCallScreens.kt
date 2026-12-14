@@ -133,15 +133,40 @@ fun ReviewScreen(onNext: () -> Unit, onHome: () -> Unit) {
 
 /** Uppspelning av ärendets ljud (i appen) och video/bilder (i telefonens spelare/visare). */
 @Composable
-private fun MediaPlayers(r: CaseRecord) {
+private fun MediaPlayers(r: CaseRecord, withDocuments: Boolean = false) {
     val c = LocalUhm.current
     val ctx = LocalContext.current
     val storage = remember { CaseStorage(ctx) }
-    val files = remember(r.serial, r.files) { runCatching { storage.listCaseFiles(r.serial) }.getOrDefault(emptyList()).filter { MediaKind.of(it.name) != null } }
+    val all = remember(r.serial, r.files) { runCatching { storage.listCaseFiles(r.serial) }.getOrDefault(emptyList()) }
+    val files = all.filter { MediaKind.of(it.name) != null }
+    // Dokumenten i ärendemappen (avtal .docx/.pdf och faktura), öppnas i telefonens visare.
+    if (withDocuments) all.filter { MediaKind.of(it.name) == null }.forEach { f ->
+        UhmCard {
+            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                Box(
+                    Modifier.size(40.dp).background(c.surface, CircleShape).border(1.5.dp, c.gold.copy(alpha = 0.7f), CircleShape).clickable {
+                        val view = Intent(Intent.ACTION_VIEW).setDataAndType(f.uri, f.mime)
+                            .addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION or Intent.FLAG_ACTIVITY_NEW_TASK)
+                        runCatching { ctx.startActivity(view) }
+                    },
+                    contentAlignment = Alignment.Center,
+                ) { Text("▤", color = c.gold, fontWeight = FontWeight.ExtraBold) }
+                Column(Modifier.weight(1f)) {
+                    Text(f.name, color = c.ink, fontFamily = FontFamily.Monospace, fontSize = 12.sp)
+                    Label(stringResource(R.string.document_file) + " · " +
+                        se.snc.uhmolah.domain.MediaFileInfo(f.name, MediaKind.VOICE, f.sizeBytes).sizeText(AppSettings(ctx).language))
+                }
+            }
+        }
+    }
     var playing by remember { mutableStateOf<String?>(null) }
     val player = remember { arrayOfNulls<MediaPlayer>(1) }
     DisposableEffect(Unit) { onDispose { player[0]?.release(); player[0] = null } }
-    if (files.isEmpty()) { Label(stringResource(R.string.no_recording_files)); return }
+    if (files.isEmpty()) {
+        Text("● " + stringResource(R.string.no_recording_files), color = c.warn, fontWeight = FontWeight.Bold, fontSize = 13.sp)
+        r.audioError?.let { Label(stringResource(R.string.audio_failed, it)) }
+        return
+    }
     files.forEach { f ->
         val kind = MediaKind.of(f.name)!!
         UhmCard {
@@ -245,6 +270,10 @@ fun AgreementReadyScreen(onAdjust: () -> Unit, onShare: () -> Unit, onHome: () -
         if (r == null) { Label(stringResource(R.string.nothing_yet)); return@Column }
         Label(stringResource(R.string.saved_as_docx_pdf, "Download/Uhmolah/${r.serial.caseFolderName}/"))
         ContractPreview(r, company)
+        // Filerna som hör till ärendet (inspelningar och dokument), längst ner före knapparna.
+        Text(stringResource(R.string.case_files), color = c.ink, fontWeight = FontWeight.ExtraBold, fontSize = 16.sp)
+        Label(stringResource(R.string.case_files_sub, "Download/Uhmolah/${r.serial.caseFolderName}/"))
+        MediaPlayers(r, withDocuments = true)
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             PlainButton(stringResource(R.string.adjust), Modifier.weight(1f), onAdjust)
             PlainButton(stringResource(R.string.invoice), Modifier.weight(1f)) { open(se.snc.uhmolah.contract.InvoiceWriter.fileName(ctx, r)) }
