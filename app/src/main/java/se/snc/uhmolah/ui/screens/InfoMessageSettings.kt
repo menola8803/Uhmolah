@@ -241,7 +241,7 @@ private fun MessageEditor(start: InfoMessage, onCancel: () -> Unit, onSave: (Inf
         if (error.isNotEmpty()) Text(error, color = c.warn, fontSize = 13.sp)
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             PlainButton(stringResource(R.string.cancel), Modifier.weight(1f), onCancel)
-            GoldButton(stringResource(R.string.save), Modifier.weight(1f)) {
+            se.snc.uhmolah.ui.GoldOutlineButton(stringResource(R.string.save), Modifier.weight(1f)) {
                 if (file.isBlank()) error = ctx.getString(R.string.info_message_need_audio)
                 else onSave(start.copy(name = name.ifBlank { ctx.getString(R.string.info_message_custom_name) }, lang = lang, text = text, file = file))
             }

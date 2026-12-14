@@ -1,6 +1,7 @@
 package se.snc.uhmolah.ui
 
 import androidx.compose.foundation.BorderStroke
+import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.draw.drawWithContent
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
@@ -89,13 +90,33 @@ fun GoldButton(text: String, modifier: Modifier = Modifier, enabled: Boolean = t
 }
 
 /**
+ * Knapp med guldkant: mörk yta, tunn guldram och guldtext (samma stil som Uppdatera i Alif).
+ * Används för Spara i alla menyer.
+ */
+@Composable
+fun GoldOutlineButton(text: String, modifier: Modifier = Modifier, enabled: Boolean = true, onClick: () -> Unit) {
+    val c = LocalUhm.current
+    val dark = c.ground.luminance() < 0.5f
+    OutlinedButton(
+        onClick = onClick, enabled = enabled,
+        modifier = modifier.heightIn(min = 52.dp).fillMaxWidth(),
+        shape = RoundedCornerShape(22.dp),
+        border = BorderStroke(1.5.dp, c.gold.copy(alpha = if (enabled) 0.7f else 0.3f)),
+        colors = ButtonDefaults.outlinedButtonColors(
+            containerColor = if (dark) c.surface else c.gold.copy(alpha = 0.08f),
+            contentColor = if (dark) c.gold else c.accentInk,
+        ),
+    ) { Text(text, fontWeight = FontWeight.Bold, fontSize = 17.sp) }
+}
+
+/**
  * Spara-knapp för en meny: ändringar sparas först när man trycker Spara.
  * Under knappen: "✓ Sparat" efter sparning, eller "● Ändringarna är inte sparade" när något har ändrats.
  */
 @Composable
 fun SaveBar(dirty: Boolean, savedText: String?, label: String = androidx.compose.ui.res.stringResource(se.snc.uhmolah.R.string.save), onSave: () -> Unit) {
     val c = LocalUhm.current
-    GoldButton(label, onClick = onSave)
+    GoldOutlineButton(label, onClick = onSave)
     when {
         dirty -> Text("● " + androidx.compose.ui.res.stringResource(se.snc.uhmolah.R.string.not_saved_yet), color = c.warn, fontWeight = FontWeight.Bold, fontSize = 13.sp)
         savedText != null -> Text("✓ $savedText", color = c.ok, fontWeight = FontWeight.Bold, fontSize = 13.sp)

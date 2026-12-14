@@ -206,7 +206,7 @@ fun DocumentEditorScreen(docUri: String, onBack: () -> Unit) {
             }
         }
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            PlainButton(stringResource(R.string.save), Modifier.weight(1f)) { export { } }
+            se.snc.uhmolah.ui.GoldOutlineButton(stringResource(R.string.save), Modifier.weight(1f)) { export { } }
             GoldButton(stringResource(R.string.share), Modifier.weight(1f), enabled = !busy && pages != null) {
                 export { uris -> if (uris.isNotEmpty()) Sharer.share(ctx, uris, CaseStorage.mimeFor(format.ext), name) }
             }

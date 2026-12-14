@@ -185,7 +185,7 @@ fun SettingsScreen(
                             keyboardOptions = KeyboardOptions(capitalization = KeyboardCapitalization.Characters),
                             modifier = Modifier.fillMaxWidth(),
                         )
-                        GoldButton(stringResource(R.string.confirm_key), enabled = key.isNotBlank()) {
+                        se.snc.uhmolah.ui.GoldOutlineButton(stringResource(R.string.confirm_key), enabled = key.isNotBlank()) {
                             val parsed = LicenseKey.parse(key)
                             keyMessage = when {
                                 parsed == null && LicenseKey.isOldFormat(key) -> false to ctx.getString(R.string.key_old_format)
