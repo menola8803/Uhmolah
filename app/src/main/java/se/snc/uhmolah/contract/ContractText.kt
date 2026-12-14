@@ -192,8 +192,9 @@ object ContractText {
             Block.Clause("2.3", t("Time spent on preparation and follow-up that is directly related to an interaction is chargeable as part of that interaction.")),
             Block.Heading("3.", "INFORMATION PERIOD AND RECORDING"),
             Block.Clause("3.1", t("The first $info seconds of each call or interaction are an information period and are free of charge.")),
-            Block.Clause("3.2", t("During the information period the Counterparty is informed that the interaction is recorded and charged in accordance with this Agreement once the information period has passed.")),
+            Block.Clause("3.2", t("During the information period the Counterparty is informed, by directive of ${co.ceoName}, the CEO of ${co.name}, by a recorded information message or orally, that the interaction is recorded and charged in accordance with this Agreement once the information period has passed.")),
             Block.Clause("3.3", t("When the information period has passed, recording and charging start. The timer stops when the call ends or when it is stopped manually.")),
+            Block.Clause("3.4", t("By continuing the interaction after the information period, the Counterparty accepts the terms of this Agreement. A Counterparty who does not accept the terms should end the interaction during the information period.")),
             Block.Heading("4.", "FEES"),
             Block.Table(listOf("Type of interaction", "Fee"), listOf(
                 listOf("Standard interaction and advice", "SEK 9 per minute (excl. VAT)"),
@@ -264,8 +265,9 @@ object ContractText {
             Block.Clause("2.3", t("Tid för förberedelse och uppföljning som har direkt samband med en interaktion debiteras som en del av den interaktionen.")),
             Block.Heading("3.", "INFORMATIONSTID OCH INSPELNING"),
             Block.Clause("3.1", t("De första $info sekunderna av varje samtal eller interaktion är informationstid och är kostnadsfria.")),
-            Block.Clause("3.2", t("Under informationstiden informeras Motparten om att interaktionen spelas in och debiteras enligt detta Avtal när informationstiden har passerat.")),
+            Block.Clause("3.2", t("Under informationstiden informeras Motparten, på direktiv av ${co.ceoName}, vd för ${co.name}, genom ett inspelat informationsmeddelande eller muntligt, om att interaktionen spelas in och debiteras enligt detta Avtal när informationstiden har passerat.")),
             Block.Clause("3.3", t("När informationstiden har passerat startar inspelning och debitering. Timern stoppas när samtalet avslutas eller när den stoppas manuellt.")),
+            Block.Clause("3.4", t("Genom att fortsätta interaktionen efter informationstiden godkänner Motparten villkoren i detta Avtal. En Motpart som inte godkänner villkoren bör avsluta interaktionen under informationstiden.")),
             Block.Heading("4.", "ARVODEN"),
             Block.Table(listOf("Typ av interaktion", "Arvode"), listOf(
                 listOf("Standardinteraktion och rådgivning", "9 kr per minut (exkl. moms)"),

@@ -2,6 +2,14 @@
 
 Varje avsnitt visas i appen under Uppdateringar, på svenska eller engelska efter appens språk. Svenska först, sedan rubriken ### English och samma punkter på engelska. Manualen i appen (ManualScreen.kt) och README uppdateras i samma version som funktionen.
 
+## 1.1.13
+
+- Avtalet, punkt 3: Motparten informeras på direktiv av vd Claes Shakoor Sundman (inspelat meddelande eller muntligt), och ny punkt 3.4: den som fortsätter efter informationstiden godkänner villkoren, som i informationsmeddelandet
+
+### English
+
+- The agreement, section 3: the Counterparty is informed by directive of the CEO Claes Shakoor Sundman (recorded message or orally), and new section 3.4: continuing after the information period means accepting the terms, as in the information message
+
 ## 1.1.12
 
 - WhatsApp: telefonnumret hämtas säkrare från kontakterna (WhatsApp-kontot i kontakterna först, sedan namnet), även i Uppgifter; varning om behörigheten Kontakter saknas
