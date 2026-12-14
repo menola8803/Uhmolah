@@ -80,18 +80,13 @@ fun UhmCard(modifier: Modifier = Modifier, highlight: Boolean = false, content: 
 
 @Composable
 fun GoldButton(text: String, modifier: Modifier = Modifier, enabled: Boolean = true, onClick: () -> Unit) {
-    val c = LocalUhm.current
-    Button(
-        onClick = onClick, enabled = enabled,
-        modifier = modifier.heightIn(min = 52.dp).fillMaxWidth(),
-        shape = RoundedCornerShape(28.dp),
-        colors = ButtonDefaults.buttonColors(containerColor = c.gold, contentColor = c.onGold),
-    ) { Text(text, fontWeight = FontWeight.ExtraBold, fontSize = 16.sp) }
+    // Alla knappar har samma stil som i Alif: mörk yta, tunn guldkant och guldtext.
+    GoldOutlineButton(text, modifier, enabled, onClick)
 }
 
 /**
- * Knapp med guldkant: mörk yta, tunn guldram och guldtext (samma stil som Uppdatera i Alif).
- * Används för Spara i alla menyer.
+ * Knapp med guldkant: mörk yta, tunn guldram och guldtext (samma stil som i Alif).
+ * Alla knappar i appen använder den (GoldButton och PlainButton går hit).
  */
 @Composable
 fun GoldOutlineButton(text: String, modifier: Modifier = Modifier, enabled: Boolean = true, onClick: () -> Unit) {
@@ -106,7 +101,7 @@ fun GoldOutlineButton(text: String, modifier: Modifier = Modifier, enabled: Bool
             containerColor = if (dark) c.surface else c.gold.copy(alpha = 0.08f),
             contentColor = if (dark) c.gold else c.accentInk,
         ),
-    ) { Text(text, fontWeight = FontWeight.Bold, fontSize = 17.sp) }
+    ) { Text(text, fontWeight = FontWeight.Bold, fontSize = 16.sp, textAlign = androidx.compose.ui.text.style.TextAlign.Center) }
 }
 
 /**
@@ -125,12 +120,8 @@ fun SaveBar(dirty: Boolean, savedText: String?, label: String = androidx.compose
 
 @Composable
 fun PlainButton(text: String, modifier: Modifier = Modifier, onClick: () -> Unit) {
-    val c = LocalUhm.current
-    OutlinedButton(
-        onClick = onClick, modifier = modifier.heightIn(min = 52.dp).fillMaxWidth(),
-        shape = RoundedCornerShape(28.dp), border = BorderStroke(1.dp, c.line),
-        colors = ButtonDefaults.outlinedButtonColors(containerColor = c.surface, contentColor = c.ink),
-    ) { Text(text, fontWeight = FontWeight.Bold) }
+    // Samma stil som övriga knappar (Alif-temat).
+    GoldOutlineButton(text, modifier, true, onClick)
 }
 
 /** Valbar ruta (källa, tema, språk, format). */
@@ -141,14 +132,22 @@ fun Choice(text: String, selected: Boolean, modifier: Modifier = Modifier, singl
         onClick = onClick, modifier = modifier.heightIn(min = 48.dp),
         shape = RoundedCornerShape(12.dp),
         contentPadding = androidx.compose.foundation.layout.PaddingValues(horizontal = 8.dp, vertical = 8.dp),
-        border = BorderStroke(if (selected) 1.5.dp else 1.dp, if (selected) c.accentInk else c.line),
+        border = BorderStroke(if (selected) 1.5.dp else 1.dp, if (selected) c.gold.copy(alpha = 0.7f) else c.line),
         colors = ButtonDefaults.outlinedButtonColors(
-            containerColor = if (selected) c.gold.copy(alpha = 0.16f) else c.surface, contentColor = c.ink,
+            containerColor = if (selected) c.gold.copy(alpha = 0.10f) else c.surface,
+            contentColor = if (selected) (if (c.ground.luminance() < 0.5f) c.gold else c.accentInk) else c.mute,
         ),
     ) {
-        // En rad, centrerad (t.ex. filändelserna docx, odt, pdf … får inte brytas mitt i ordet)
-        Text(text, fontWeight = if (selected) FontWeight.ExtraBold else FontWeight.Medium, fontSize = 13.sp,
-            maxLines = if (singleLine) 1 else 2, softWrap = !singleLine, textAlign = androidx.compose.ui.text.style.TextAlign.Center)
+        // Alif-stil: valt alternativ i guld med ett kort streck under texten.
+        Column(horizontalAlignment = Alignment.CenterHorizontally) {
+            // En rad, centrerad (t.ex. filändelserna docx, odt, pdf … får inte brytas mitt i ordet)
+            Text(text, fontWeight = if (selected) FontWeight.ExtraBold else FontWeight.Medium, fontSize = 13.sp,
+                maxLines = if (singleLine) 1 else 2, softWrap = !singleLine, textAlign = androidx.compose.ui.text.style.TextAlign.Center)
+            if (selected) androidx.compose.foundation.layout.Box(
+                Modifier.padding(top = 4.dp).size(width = 18.dp, height = 3.dp)
+                    .background(c.gold, RoundedCornerShape(2.dp)),
+            )
+        }
     }
 }
 
@@ -156,7 +155,14 @@ fun Choice(text: String, selected: Boolean, modifier: Modifier = Modifier, singl
 fun Header(title: String, crumb: String? = null, onBack: (() -> Unit)? = null) {
     val c = LocalUhm.current
     Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-        if (onBack != null) TextButton(onClick = onBack, modifier = Modifier.size(48.dp)) { Text("‹", fontSize = 24.sp, color = c.ink) }
+        if (onBack != null) OutlinedButton(
+            onClick = onBack, modifier = Modifier.size(52.dp),
+            shape = RoundedCornerShape(16.dp),
+            border = BorderStroke(1.5.dp, c.gold.copy(alpha = 0.6f)),
+            contentPadding = androidx.compose.foundation.layout.PaddingValues(0.dp),
+            colors = ButtonDefaults.outlinedButtonColors(containerColor = c.gold.copy(alpha = 0.08f),
+                contentColor = if (c.ground.luminance() < 0.5f) c.gold else c.accentInk),
+        ) { Text("‹", fontSize = 26.sp, fontWeight = FontWeight.Bold) }
         Column {
             crumb?.let { Text(it, color = c.mute, fontSize = 11.sp, fontWeight = FontWeight.Bold) }
             Text(title, color = c.ink, fontSize = 22.sp, fontWeight = FontWeight.ExtraBold)

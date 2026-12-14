@@ -1,5 +1,6 @@
 package se.snc.uhmolah.contract
 
+import androidx.compose.ui.graphics.luminance
 import android.os.Bundle
 import android.widget.Toast
 import androidx.activity.ComponentActivity
@@ -93,9 +94,9 @@ class SignActivity : ComponentActivity() {
                 onClick = onClick, enabled = enabled, shape = RoundedCornerShape(20.dp),
                 contentPadding = PaddingValues(horizontal = 6.dp, vertical = 6.dp),
                 modifier = Modifier.fillMaxWidth().alpha(if (enabled) 1f else 0.4f),
-                border = androidx.compose.foundation.BorderStroke(1.dp, line),
+                border = androidx.compose.foundation.BorderStroke(1.5.dp, gold.copy(alpha = 0.6f)),
                 colors = ButtonDefaults.outlinedButtonColors(containerColor = t.surface),
-            ) { Text(label, color = ink2, fontSize = 13.sp, maxLines = 1) }
+            ) { Text(label, color = if (t.ground.luminance() < 0.5f) gold else t.accentInk, fontSize = 13.sp, fontWeight = FontWeight.Bold, maxLines = 1) }
 
             // Hela skärmen är signeringsyta; menyn står i en smal kolumn på sidan.
             Row(Modifier.fillMaxSize().background(t.ground).safeDrawingPadding().padding(8.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -142,8 +143,10 @@ class SignActivity : ComponentActivity() {
                                 setResult(RESULT_OK); finish()
                             }
                         },
-                        shape = RoundedCornerShape(24.dp), modifier = Modifier.fillMaxWidth(),
-                        colors = ButtonDefaults.buttonColors(containerColor = gold, contentColor = t.onGold),
+                        shape = RoundedCornerShape(22.dp), modifier = Modifier.fillMaxWidth(),
+                        border = androidx.compose.foundation.BorderStroke(1.5.dp, gold.copy(alpha = 0.7f)),
+                        colors = ButtonDefaults.buttonColors(containerColor = t.surface,
+                            contentColor = if (t.ground.luminance() < 0.5f) gold else t.accentInk),
                     ) { Text(stringResource(R.string.done), fontWeight = FontWeight.ExtraBold) }
                 }
             }

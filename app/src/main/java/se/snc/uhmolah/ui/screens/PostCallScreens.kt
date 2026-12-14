@@ -3,6 +3,7 @@ package se.snc.uhmolah.ui.screens
 import android.content.Intent
 import android.media.MediaPlayer
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -146,7 +147,7 @@ private fun MediaPlayers(r: CaseRecord) {
         UhmCard {
             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                 Box(
-                    Modifier.size(40.dp).background(c.gold, CircleShape).clickable {
+                    Modifier.size(40.dp).background(c.surface, CircleShape).border(1.5.dp, c.gold.copy(alpha = 0.7f), CircleShape).clickable {
                         if (kind == MediaKind.VOICE) {
                             if (playing == f.name) { player[0]?.pause(); playing = null }
                             else {
@@ -161,7 +162,7 @@ private fun MediaPlayers(r: CaseRecord) {
                         }
                     },
                     contentAlignment = Alignment.Center,
-                ) { Text(if (playing == f.name) "❚❚" else "▶", color = c.onGold, fontWeight = FontWeight.ExtraBold) }
+                ) { Text(if (playing == f.name) "❚❚" else "▶", color = c.gold, fontWeight = FontWeight.ExtraBold) }
                 Column(Modifier.weight(1f)) {
                     Text(f.name, color = c.ink, fontFamily = FontFamily.Monospace, fontSize = 12.sp)
                     Label("${kind.label(if (AppSettings(ctx).language == "en") "en" else "sv")} · " +
