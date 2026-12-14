@@ -172,7 +172,8 @@ fun RecordingScreen(onCancelled: () -> Unit = {}, onFinished: () -> Unit) {
         verticalArrangement = Arrangement.spacedBy(14.dp),
     ) {
         // Informationsmeddelandet för hand vid samtal (eller automatiskt enligt Inställningar › Debitering)
-        if (r != null && (r.source == Source.PHONE_CALL || r.source == Source.APP_CALL)) {
+        // Informationsmeddelandet kan spelas (▶) och stoppas (■) vid alla inspelningar: samtal, röst, video och skärm.
+        if (r != null) {
             val msgPlaying by se.snc.uhmolah.service.InfoMessagePlayer.playing.collectAsState()
             PlainButton(stringResource(if (msgPlaying) R.string.info_message_stop else R.string.info_message_play)) {
                 se.snc.uhmolah.service.InfoMessagePlayer.toggle(ctx)
@@ -183,7 +184,7 @@ fun RecordingScreen(onCancelled: () -> Unit = {}, onFinished: () -> Unit) {
                 Label(msg.name)
                 val textScroll = androidx.compose.foundation.rememberScrollState()
                 androidx.compose.foundation.layout.Box(
-                    Modifier.fillMaxWidth().then(Modifier.heightIn(max = 260.dp))
+                    Modifier.fillMaxWidth().then(Modifier.heightIn(max = if (r.source == Source.DUAL_VIDEO) 110.dp else 260.dp))
                         .sideScrollbar(textScroll, thumb = c.gold, track = c.line)
                         .verticalScroll(textScroll),
                 ) { Text(msg.text, color = c.ink, fontSize = 13.sp, lineHeight = 18.sp, modifier = Modifier.padding(end = 14.dp)) }

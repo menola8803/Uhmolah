@@ -92,7 +92,7 @@ object Manual {
         ),
         "Informationsmeddelande" to listOf(
             "Ett inspelat meddelande på engelska (manlig röst, 39 s) som berättar för motparten, enligt vd Claes Shakoor Sundmans direktiv, att samtalet spelas in, vilka avgifter som gäller och att avtal och faktura skickas.",
-            "• För hand: tryck ▶ Spela informationsmeddelandet på inspelningsskärmen när samtalet har startat.",
+            "• För hand: tryck ▶ Spela informationsmeddelandet på inspelningsskärmen, vid samtal och även vid manuell röst-, video- och skärminspelning (t.ex. ett möte). Tryck ■ Stoppa meddelandet för att avbryta. Meddelandet spelas i högtalaren och kommer med i inspelningen.",
             "• Automatiskt: slå på Spela automatiskt vid samtal under Inställningar › Debitering. Meddelandet startar när ett telefon- eller WhatsApp-samtal besvaras.",
             "• Format: .ogg (Opus, standard) eller .mp3 för det inbyggda engelska meddelandet. Hela texten visas under Inställningar › Debitering, där du också kan provlyssna.",
             "• Standardmeddelandet (engelska) finns alltid och är låst; det kan inte ändras eller tas bort.",
@@ -187,7 +187,7 @@ object Manual {
         ),
         "Information message" to listOf(
             "A recorded message in English (male voice, 39 s) that tells the other party, by directive of the CEO Claes Shakoor Sundman, that the call is recorded, which fees apply, and that an agreement and an invoice will be sent.",
-            "• By hand: tap ▶ Play the information message on the recording screen once the call has started.",
+            "• By hand: tap ▶ Play the information message on the recording screen, on calls and also during manual voice, video and screen recording (e.g. a meeting). Tap ■ Stop the message to stop it. The message plays through the speaker and is included in the recording.",
             "• Automatically: turn on Play automatically on calls under Settings › Billing. The message starts when a phone or WhatsApp call is answered.",
             "• Format: .ogg (Opus, default) or .mp3 for the built-in English message. The full text is shown under Settings › Billing, where you can also preview it.",
             "• The default message (English) is always available and locked; it cannot be changed or removed.",
