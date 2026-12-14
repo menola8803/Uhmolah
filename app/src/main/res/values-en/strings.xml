@@ -388,4 +388,5 @@
     <string name="module_hint_screen">Update the Uhmolah module to 1.1.10 in KernelSU-Next and reboot, so you are not asked Share your screen on every WhatsApp call.</string>
     <string name="p_contacts">Contacts</string>
     <string name="p_contacts_sub">The phone number of a WhatsApp contact is written into the agreement</string>
+    <string name="contacts_needed">The number cannot be fetched: allow Contacts under Settings › Permissions.</string>
 </resources>

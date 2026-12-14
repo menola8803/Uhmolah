@@ -260,9 +260,20 @@ fun DetailsScreen(onBack: () -> Unit, onDone: () -> Unit) {
         var place by remember(r.serial) { mutableStateOf(r.place) }
         // Saknas numret (samtalsloggen skrivs först när samtalet är slut) hämtas det härifrån.
         var phone by remember(r.serial) { mutableStateOf(r.phoneNumber.orEmpty().ifBlank {
-            if (r.source == se.snc.uhmolah.domain.Source.PHONE_CALL)
-                se.snc.uhmolah.call.CallLogLookup.lastNumber(ctx, r.start.minusMinutes(2)).orEmpty() else ""
+            when (r.source) {
+                se.snc.uhmolah.domain.Source.PHONE_CALL -> se.snc.uhmolah.call.CallLogLookup.lastNumber(ctx, r.start.minusMinutes(2)).orEmpty()
+                // WhatsApp: numret från kontakterna, även om namnet ändras här nedan.
+                se.snc.uhmolah.domain.Source.APP_CALL -> se.snc.uhmolah.call.ContactLookup.numberForName(ctx, r.counterpartName).orEmpty()
+                else -> ""
+            }
         }) }
+        // Ändrat namn: leta upp numret igen om fältet är tomt.
+        androidx.compose.runtime.LaunchedEffect(name) {
+            if (phone.isBlank() && r.source == se.snc.uhmolah.domain.Source.APP_CALL)
+                se.snc.uhmolah.call.ContactLookup.numberForName(ctx, name)?.let { phone = it }
+        }
+        if (r.source == se.snc.uhmolah.domain.Source.APP_CALL && phone.isBlank() && !se.snc.uhmolah.call.ContactLookup.hasPermission(ctx))
+            Text("● " + stringResource(R.string.contacts_needed), color = c.warn, fontWeight = FontWeight.Bold, fontSize = 13.sp)
         var busy by remember { mutableStateOf(false) }
         OutlinedTextField(orgNo, { orgNo = it }, label = { Text(stringResource(R.string.f_org_or_personal_no)) }, singleLine = true, modifier = Modifier.fillMaxWidth())
         OutlinedTextField(name, { name = it }, label = { Text(stringResource(R.string.f_first_last_name)) }, singleLine = true, modifier = Modifier.fillMaxWidth())

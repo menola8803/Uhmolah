@@ -389,4 +389,5 @@
     <string name="module_hint_screen">Uppdatera Uhmolah-modulen till 1.1.10 i KernelSU-Next och starta om, så slipper du frågan Vill du dela skärmen vid varje WhatsApp-samtal.</string>
     <string name="p_contacts">Kontakter</string>
     <string name="p_contacts_sub">Telefonnumret till en WhatsApp-kontakt skrivs in i avtalet</string>
+    <string name="contacts_needed">Numret kan inte hämtas: tillåt Kontakter under Inställningar › Behörigheter.</string>
 </resources>

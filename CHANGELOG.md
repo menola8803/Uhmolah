@@ -2,6 +2,14 @@
 
 Varje avsnitt visas i appen under Uppdateringar, på svenska eller engelska efter appens språk. Svenska först, sedan rubriken ### English och samma punkter på engelska. Manualen i appen (ManualScreen.kt) och README uppdateras i samma version som funktionen.
 
+## 1.1.12
+
+- WhatsApp: telefonnumret hämtas säkrare från kontakterna (WhatsApp-kontot i kontakterna först, sedan namnet), även i Uppgifter; varning om behörigheten Kontakter saknas
+
+### English
+
+- WhatsApp: the phone number is fetched more reliably from the contacts (the WhatsApp account in the contacts first, then the name), also in Details; a warning if the Contacts permission is missing
+
 ## 1.1.11
 
 - Samtalsmenyn kommer ihåg var du drog den och visas på samma ställe nästa samtal
