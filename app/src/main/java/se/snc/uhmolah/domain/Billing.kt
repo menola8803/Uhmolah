@@ -55,11 +55,11 @@ object Billing {
         (if (amount < 0) "-" else "") + kotlin.math.abs(amount).toString().reversed().chunked(3).joinToString(" ").reversed()
 
     /** Valutans tecken: svenska kronor "kr" på svenska, annars koden (SEK, EUR, USD …). */
-    fun unit(en: Boolean = english): String = if (currency == "SEK" && !en) "kr" else currency
+    fun unit(en: Boolean = english, cur: String = currency): String = if (cur == "SEK" && !en) "kr" else cur
 
-    /** Belopp i vald valuta: "2 400 kr" (svenska, SEK), "SEK 2 400" (engelska) eller "2 400 EUR" / "EUR 2 400". */
-    fun money(amount: Long, en: Boolean = english): String =
-        if (en) "$currency ${digits(amount)}" else "${digits(amount)} ${unit(false)}"
+    /** Belopp i en valuta (standard: vald valuta): "2 400 kr" (svenska, SEK), "SEK 2 400" (engelska) eller "2 400 EUR" / "EUR 2 400". */
+    fun money(amount: Long, en: Boolean = english, cur: String = currency): String =
+        if (en) "$cur ${digits(amount)}" else "${digits(amount)} ${unit(false, cur)}"
 
     /** Pris per minut, t.ex. "9 kr/min", "SEK 9/min", "9 EUR/min". */
     fun perMinute(price: Long, en: Boolean = english): String = money(price, en) + "/min"

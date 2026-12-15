@@ -44,7 +44,16 @@ data class Booking(
     val pausedAt: LocalDateTime? = null,
     /** Sammanlagd tid i pauser som redan är avslutade (sekunder); räknas inte och debiteras inte. */
     val pausedSeconds: Long = 0,
+    /** Bokningens valuta (ISO 4217). Tom = valutan i Inställningar. */
+    val currency: String = "",
+    /** Demobokning (förifylld exempel bakåt i tiden, inte i nummerserien). */
+    val demo: Boolean = false,
 ) {
+    /** Valutan som gäller för bokningen. */
+    val cur: String get() = currency.ifBlank { Billing.currency }
+
+    /** Belopp i bokningens valuta. */
+    fun money(amount: Long, en: Boolean = Billing.english): String = Billing.money(amount, en, cur)
     enum class RateUnit(val seconds: Long) { HOUR(3600), MINUTE(60) }
 
     /** Dagarna bokningen täcker. */

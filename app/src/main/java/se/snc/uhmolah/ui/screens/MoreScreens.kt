@@ -307,7 +307,9 @@ fun ArchiveScreen(onBack: () -> Unit, onOpen: () -> Unit, onOpenBooking: (String
                     Text((if (en) "▶ ${activeB.count { it.status == se.snc.uhmolah.domain.Booking.Status.RUNNING }} running · ⏸ ${activeB.count { it.status == se.snc.uhmolah.domain.Booking.Status.PAUSED }} paused"
                         else "▶ ${activeB.count { it.status == se.snc.uhmolah.domain.Booking.Status.RUNNING }} igång · ⏸ ${activeB.count { it.status == se.snc.uhmolah.domain.Booking.Status.PAUSED }} pausade"),
                         color = c.ink, fontWeight = FontWeight.ExtraBold, modifier = Modifier.weight(1f))
-                    Text(Billing.formatSek(activeB.sumOf { it.total(now) }), color = c.accentInk, fontWeight = FontWeight.ExtraBold, fontSize = 20.sp)
+                    // Summa per valuta (bokningar kan ha olika valutor)
+                    Text(activeB.groupBy { it.cur }.map { (cur, l) -> Billing.money(l.sumOf { it.total(now) }, en, cur) }.joinToString(" + "),
+                        color = c.accentInk, fontWeight = FontWeight.ExtraBold, fontSize = 20.sp)
                 }
                 Label(if (en) "Running total of all started bookings, incl. VAT" else "Löpande summa för alla startade bokningar, inkl. moms")
             }

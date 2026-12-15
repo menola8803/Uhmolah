@@ -722,7 +722,7 @@ fun SystemModeCard() {
  * Sök på kod eller namn; vald valuta överst. Vanliga valutor visas först.
  */
 @Composable
-private fun CurrencyPicker(selected: String, en: Boolean, onPick: (String) -> Unit) {
+internal fun CurrencyPicker(selected: String, en: Boolean, onPick: (String) -> Unit) {
     val c = se.snc.uhmolah.ui.theme.LocalUhm.current
     val loc = if (en) java.util.Locale.ENGLISH else java.util.Locale.forLanguageTag("sv")
     val common = listOf("SEK", "EUR", "USD", "GBP", "NOK", "DKK", "CHF", "AED", "SAR", "IQD", "TRY", "JPY", "CNY")

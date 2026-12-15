@@ -14,6 +14,9 @@ Varje avsnitt visas i appen under Uppdateringar, på svenska eller engelska efte
 - Bokningskort: status i hörnet (○ bokad, ▶ igång, ⏸ pausad, ■ stoppad) för överblick; bokad tid startar automatiskt (före starttiden kan den bara tas bort), ett tryck pausar/fortsätter, dubbeltryck stoppar, håll in tar bort allt (fråga först), Öppna › öppnar
 - Startad bokning: priset räknas upp på kortet (inkl. moms och pris × påbörjade enheter); Arkivet › Pågående visar antal igång/pausade och en löpande summa
 - Paus i bokningen: pauser räknas och debiteras inte och står i rapporten
+- Notis vid bokad starttid med ⏸ Pausa / ▶ Fortsätt och ■ Stoppa, även när appen är stängd
+- Demobokningar från start (BKG-DEMO-01 … 06) bakåt i tiden: dag, timmar, hela dagen, vecka och månad i SEK, EUR, USD, AED, GBP och NOK, med dokument; kan skapas igen
+- Varje bokning kan ha egen valuta
 
 ### English
 - Booking: ⏸ Pause / ▶ Resume and ■ Stop and finish are right below the timer (before, stop was at the bottom, hard to find)
@@ -27,6 +30,9 @@ Varje avsnitt visas i appen under Uppdateringar, på svenska eller engelska efte
 - Booking cards: status in the corner (○ booked, ▶ running, ⏸ paused, ■ stopped) for an overview; the booked time starts automatically (before the start time it can only be deleted), one tap pauses/resumes, double-tap stops, press and hold deletes everything (asked first), Open › opens
 - Started booking: the price counts up on the card (incl. VAT and price × commenced units); Archive › In progress shows how many are running/paused and a running total
 - Pause in bookings: pauses are not counted or charged and are shown in the report
+- Notification at the booked start time with ⏸ Pause / ▶ Resume and ■ Stop, even when the app is closed
+- Demo bookings from the start (BKG-DEMO-01 … 06) back in time: day, hours, all day, week and month in SEK, EUR, USD, AED, GBP and NOK, with documents; can be created again
+- Each booking can have its own currency
 
 ## 1.1.15
 - Alla knappar och rutor som står bredvid varandra är lika höga, även när en text bryts på två rader (Inställningar, Källa, val, Spara/Dela och övriga knapprader)

@@ -93,7 +93,7 @@ class BookingDocs(private val context: Context) {
                     listOf(t("Client", "Kund"), client(b, en)),
                     listOf(t("Assignment", "Uppdrag"), or(b.assignment)),
                     listOf(t("Equipment", "Utrustning"), or(b.equipmentText(en))),
-                    listOf(t("Rate", "Pris"), sek(b.ratePerHour, en) + " " + b.perUnitText(en) + t(" (excl. VAT)", " (exkl. moms)")),
+                    listOf(t("Rate", "Pris"), b.money(b.ratePerHour, en) + " " + b.perUnitText(en) + t(" (excl. VAT)", " (exkl. moms)")),
                 ), listOf(0.30f, 0.70f)),
                 Block.Heading("2.", t("COMPANY", "FÖRETAG")),
                 Block.Para(listOf(Span(t("${co.name}, company reg. no. ${co.orgNumber}, represented by ${co.ceoName}, CEO. www.${co.website}",
@@ -129,11 +129,11 @@ class BookingDocs(private val context: Context) {
                     listOf(t("Time spent", "Använd tid"), time),
                 ) + (if (b.pauseSeconds() > 0) listOf(listOf(t("Pauses (not charged)", "Pauser (debiteras inte)"),
                     "${b.pauseSeconds() / 3600} h ${(b.pauseSeconds() / 60) % 60} min")) else emptyList()) + listOf(
-                    listOf(t("Rate", "Pris"), sek(b.ratePerHour, en) + " " + b.perUnitText(en)),
-                    listOf(t("Time charged", "Debiterad tid"), "${b.startedHours()} × " + sek(b.ratePerHour, en)),
-                    listOf(t("Amount excl. VAT", "Belopp exkl. moms"), sek(b.amount(), en)),
-                    listOf(t("VAT", "Moms") + " ${Billing.VAT_PERCENT} %", sek(b.vat(), en)),
-                    listOf(t("Total incl. VAT", "Totalt inkl. moms"), sek(b.total(), en)),
+                    listOf(t("Rate", "Pris"), b.money(b.ratePerHour, en) + " " + b.perUnitText(en)),
+                    listOf(t("Time charged", "Debiterad tid"), "${b.startedHours()} × " + b.money(b.ratePerHour, en)),
+                    listOf(t("Amount excl. VAT", "Belopp exkl. moms"), b.money(b.amount(), en)),
+                    listOf(t("VAT", "Moms") + " ${Billing.VAT_PERCENT} %", b.money(b.vat(), en)),
+                    listOf(t("Total incl. VAT", "Totalt inkl. moms"), b.money(b.total(), en)),
                 ), listOf(0.30f, 0.70f)))
                 add(Block.Heading("2.", t("FILES AND NOTES", "FILER OCH ANTECKNINGAR")))
                 if (fileRows.isEmpty()) add(Block.Para(listOf(Span(t("No photos, videos or recordings.", "Inga foton, videor eller inspelningar.")))))
@@ -197,13 +197,13 @@ class BookingDocs(private val context: Context) {
                     listOf(if (en) "Booked" else "Bokat", b.whenText(en)),
                     listOf(if (en) "Place" else "Plats", or(b.place)),
                     listOf(if (en) "Time" else "Tid", b.durationText() + " = " + b.hoursText(en)),
-                    listOf(if (en) "Rate" else "Pris", sek(b.ratePerHour, en) + " " + b.perUnitText(en)),
-                    listOf(if (en) "Time charged" else "Debiterad tid", "${b.startedHours()} × " + sek(b.ratePerHour, en)),
+                    listOf(if (en) "Rate" else "Pris", b.money(b.ratePerHour, en) + " " + b.perUnitText(en)),
+                    listOf(if (en) "Time charged" else "Debiterad tid", "${b.startedHours()} × " + b.money(b.ratePerHour, en)),
                 ), listOf(0.34f, 0.66f)),
                 Block.Table(listOf(if (en) "Amount" else "Belopp", ""), listOf(
-                    listOf(if (en) "Amount excl. VAT" else "Summa exkl. moms", sek(b.amount(), en)),
-                    listOf((if (en) "VAT " else "Moms ") + "${Billing.VAT_PERCENT} %", sek(b.vat(), en)),
-                    listOf(if (en) "Total to pay" else "Att betala", sek(b.total(), en)),
+                    listOf(if (en) "Amount excl. VAT" else "Summa exkl. moms", b.money(b.amount(), en)),
+                    listOf((if (en) "VAT " else "Moms ") + "${Billing.VAT_PERCENT} %", b.money(b.vat(), en)),
+                    listOf(if (en) "Total to pay" else "Att betala", b.money(b.total(), en)),
                 ), listOf(0.34f, 0.66f)),
                 Block.Heading("3.", if (en) "PAYMENT" else "BETALNING"),
                 Block.Para(listOf(Span(if (en) "Please pay by the due date and state the invoice number ${b.id} as reference."
