@@ -126,7 +126,30 @@ class MainActivity : AppCompatActivity() {
                                 onStarted = { nav.navigate("recording") },
                                 onSettings = { nav.navigate("settings") },
                                 onArchive = { nav.navigate("archive") },
+                                onBookings = { nav.navigate("bookings") },
                             )
+                        }
+                        // Bokningar: kalender, ny/ändra bokning, uppdraget
+                        composable("bookings") {
+                            se.snc.uhmolah.ui.screens.BookingsScreen(
+                                onBack = { nav.popBackStack() },
+                                onNew = { d -> nav.navigate("bookingEdit/new/$d") },
+                                onOpen = { id -> nav.navigate("booking/$id") },
+                            )
+                        }
+                        composable("bookingEdit/{id}/{date}") { e ->
+                            val id = e.arguments?.getString("id")?.takeIf { it != "new" }
+                            val date = runCatching { java.time.LocalDate.parse(e.arguments?.getString("date")) }.getOrDefault(java.time.LocalDate.now())
+                            se.snc.uhmolah.ui.screens.BookingEditScreen(id, date, onBack = { nav.popBackStack() }) { saved ->
+                                nav.popBackStack()
+                                if (id == null) nav.navigate("booking/$saved")
+                            }
+                        }
+                        composable("booking/{id}") { e ->
+                            val id = e.arguments?.getString("id").orEmpty()
+                            se.snc.uhmolah.ui.screens.BookingDetailScreen(id, onBack = { nav.popBackStack() }) {
+                                nav.navigate("bookingEdit/$id/${java.time.LocalDate.now()}")
+                            }
                         }
                         composable("recording") { RecordingScreen(onCancelled = { if (!nav.popBackStack("home", false)) nav.navigate("home") }) { nav.navigate("finished") { popUpTo("home") } } }
                         // Efter samtalet: Granska → Uppgifter → OK → Avtal klart → Justera

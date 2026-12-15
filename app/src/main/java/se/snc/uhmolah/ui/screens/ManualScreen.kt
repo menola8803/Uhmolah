@@ -91,6 +91,14 @@ object Manual {
             "• Standard: 9 kr per minut. Kritiskt läge: 200 kr per minut. Taxan väljs efter samtalet.",
             "• Moms 25 % läggs på. Exempel: 12 min 30 s med 60 s informationstid = 12 minuter = 108 kr + 27 kr moms = 135 kr.",
         ),
+        "Bokningar" to listOf(
+            "• Startsidan › Bokningar öppnar kalendern. Prickar visar bokade dagar; tryck på en dag för dess bokningar.",
+            "• + Ny bokning: datum och tid (från–till), namn, företag och org.nr, plats, uppdrag, utrustning (mobil, kamera bild, kamera video, röstinspelning, dator eller eget) och pris per timme. Bara namn krävs; resten kan fyllas i senare.",
+            "• Spara bokning: bokningen får ett eget nummer, BKG-ÅÅÅÅ-NNNNNN, och en egen mapp Download/Uhmolah/Booking/BKG-…/ med bokningsbekräftelsen (Booking_BKG-….pdf och .docx).",
+            "• Uppdraget: tryck ▶ Starta uppdraget. Timern räknar exakt tid. Foto, Video och Röst sparas i mappen med bokningens nummer (…-F01.jpg, …-V01.mp4, …-R01.ogg). Skriv en anteckning för varje fil och allmänna anteckningar.",
+            "• ■ Avsluta uppdraget och skapa dokument: uppdragsrapport (Report_BKG-…, engelska) med tid, utrustning, filer och anteckningar, och faktura på appens språk: timpris × exakt tid plus 25 % moms, betalning inom 14 dagar.",
+            "• Dela bokningen skickar alla filer i mappen. Bokningarna finns bara i Uhmolah, inte i telefonens kalender.",
+        ),
         "Informationsmeddelande" to listOf(
             "Ett inspelat meddelande på engelska (manlig röst, 39 s) som berättar för motparten, enligt vd Claes Shakoor Sundmans direktiv, att samtalet spelas in, vilka avgifter som gäller och att avtal och faktura skickas.",
             "• För hand: tryck ▶ Spela informationsmeddelandet på inspelningsskärmen, vid samtal och även vid manuell röst-, video- och skärminspelning (t.ex. ett möte). Tryck ■ Stoppa meddelandet för att avbryta. Meddelandet spelas i högtalaren och kommer med i inspelningen.",
@@ -186,6 +194,14 @@ object Manual {
             "When the information period has passed, recording and billing start. Every commenced minute after that is charged.",
             "• Standard: SEK 9 per minute. Critical situation: SEK 200 per minute. The rate is chosen after the call.",
             "• 25 % VAT is added. Example: 12 min 30 s with 60 s information period = 12 minutes = SEK 108 + SEK 27 VAT = SEK 135.",
+        ),
+        "Bookings" to listOf(
+            "• Start page › Bookings opens the calendar. Dots show booked days; tap a day for its bookings.",
+            "• + New booking: date and time (from–to), name, company and reg. no., place, assignment, equipment (mobile, camera photo, camera video, voice recording, computer or your own) and hourly rate. Only the name is required; the rest can be filled in later.",
+            "• Save booking: the booking gets its own number, BKG-YYYY-NNNNNN, and its own folder Download/Uhmolah/Booking/BKG-…/ with the booking confirmation (Booking_BKG-….pdf and .docx).",
+            "• The assignment: tap ▶ Start the assignment. The timer counts the exact time. Photo, Video and Voice are saved in the folder with the booking number (…-F01.jpg, …-V01.mp4, …-R01.ogg). Write a note for each file and general notes.",
+            "• ■ Finish the assignment and create documents: assignment report (Report_BKG-…, English) with time, equipment, files and notes, and an invoice in the app language: hourly rate × exact time plus 25 % VAT, payment within 14 days.",
+            "• Share the booking sends all files in the folder. Bookings exist only in Uhmolah, not in the phone calendar.",
         ),
         "Information message" to listOf(
             "A recorded message in English (male voice, 39 s) that tells the other party, by directive of the CEO Claes Shakoor Sundman, that the call is recorded, which fees apply, and that an agreement and an invoice will be sent.",

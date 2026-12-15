@@ -81,7 +81,7 @@ fun SplashScreen(onDone: () -> Unit) {
 }
 
 @Composable
-fun HomeScreen(onStarted: () -> Unit, onSettings: () -> Unit, onArchive: () -> Unit) {
+fun HomeScreen(onStarted: () -> Unit, onSettings: () -> Unit, onArchive: () -> Unit, onBookings: () -> Unit = {}) {
     val c = LocalUhm.current
     val ctx = LocalContext.current
     val settings = remember { AppSettings(ctx) }
@@ -108,6 +108,16 @@ fun HomeScreen(onStarted: () -> Unit, onSettings: () -> Unit, onArchive: () -> U
         UhmCard {
             Label(stringResource(R.string.next_serial))
             Text(next.toString(), color = c.accentInk, fontFamily = FontFamily.Monospace, fontSize = 18.sp)
+        }
+        // Bokningar: nästa bokning, tryck för kalendern.
+        run {
+            val en = se.snc.uhmolah.AppSettings(ctx).language == "en"
+            val upcoming = remember { se.snc.uhmolah.storage.BookingStore(ctx).all()
+                .firstOrNull { !it.date.isBefore(java.time.LocalDate.now()) && it.status != se.snc.uhmolah.domain.Booking.Status.DONE } }
+            se.snc.uhmolah.ui.GoldOutlineButton(
+                (if (en) "Bookings" else "Bokningar") + (upcoming?.let { " · ${it.date.dayOfMonth}/${it.date.monthValue} ${it.from}" } ?: ""),
+                onClick = onBookings,
+            )
         }
 
         Box(Modifier.fillMaxWidth(), contentAlignment = Alignment.Center) {

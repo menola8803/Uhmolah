@@ -42,6 +42,32 @@ class CaseStorage(private val context: Context) {
         listCaseFiles(serial).forEach { runCatching { context.contentResolver.delete(it.uri, null, null) } }
     }
 
+    // ---- Bokningar: Download/Uhmolah/Booking/BKG-ÅÅÅÅ-NNNNNN/ ----
+
+    fun bookingPath(id: String): String = "${Environment.DIRECTORY_DOWNLOADS}/$APP_FOLDER/$BOOKING_FOLDER/$id/"
+
+    /** Skapar (eller återanvänder) en fil i bokningens mapp. [pending] = false för kameran, som skriver själv. */
+    fun createBookingFile(id: String, fileName: String, mimeType: String, pending: Boolean = true): Uri =
+        findIn(bookingPath(id), fileName) ?: createIn(bookingPath(id), fileName, mimeType, pending)
+
+    fun listBookingFiles(id: String): List<CaseFile> = listIn(arrayOf(bookingPath(id)))
+
+    fun delete(uri: Uri) { runCatching { context.contentResolver.delete(uri, null, null) } }
+
+    private fun listIn(paths: Array<String>): List<CaseFile> {
+        val proj = arrayOf(MediaStore.MediaColumns._ID, MediaStore.MediaColumns.DISPLAY_NAME, MediaStore.MediaColumns.MIME_TYPE, MediaStore.MediaColumns.SIZE)
+        val sel = "${MediaStore.MediaColumns.RELATIVE_PATH} IN (${paths.joinToString(",") { "?" }})"
+        val out = mutableListOf<CaseFile>()
+        context.contentResolver.query(MediaStore.Downloads.EXTERNAL_CONTENT_URI, proj, sel, paths, MediaStore.MediaColumns.DISPLAY_NAME)?.use { c ->
+            while (c.moveToNext()) {
+                val name = c.getString(1)
+                out += CaseFile(android.content.ContentUris.withAppendedId(MediaStore.Downloads.EXTERNAL_CONTENT_URI, c.getLong(0)),
+                    name, c.getString(2) ?: mimeFor(name.substringAfterLast('.')), c.getLong(3))
+            }
+        }
+        return out.distinctBy { it.name }
+    }
+
     fun listCaseFiles(serial: SerialNumber): List<CaseFile> {
         val proj = arrayOf(MediaStore.MediaColumns._ID, MediaStore.MediaColumns.DISPLAY_NAME, MediaStore.MediaColumns.MIME_TYPE, MediaStore.MediaColumns.SIZE)
         val sel = "${MediaStore.MediaColumns.RELATIVE_PATH} IN (?, ?)"
@@ -119,7 +145,7 @@ class CaseStorage(private val context: Context) {
         findDefault(fileName)?.let { runCatching { context.contentResolver.delete(it, null, null) } }
     }
 
-    private fun findIn(relativePath: String, fileName: String): Uri? {
+    internal fun findIn(relativePath: String, fileName: String): Uri? {
         val proj = arrayOf(MediaStore.MediaColumns._ID)
         val sel = "${MediaStore.MediaColumns.DISPLAY_NAME}=? AND ${MediaStore.MediaColumns.RELATIVE_PATH}=?"
         return context.contentResolver.query(MediaStore.Downloads.EXTERNAL_CONTENT_URI, proj, sel, arrayOf(fileName, relativePath), null)
@@ -143,12 +169,12 @@ class CaseStorage(private val context: Context) {
         context.contentResolver.update(uri, ContentValues().apply { put(MediaStore.MediaColumns.IS_PENDING, 0) }, null, null)
     }
 
-    private fun createIn(relativePath: String, fileName: String, mimeType: String): Uri {
+    internal fun createIn(relativePath: String, fileName: String, mimeType: String, pending: Boolean = true): Uri {
         val values = ContentValues().apply {
             put(MediaStore.MediaColumns.DISPLAY_NAME, fileName)
             put(MediaStore.MediaColumns.MIME_TYPE, mimeType)
             put(MediaStore.MediaColumns.RELATIVE_PATH, relativePath)
-            put(MediaStore.MediaColumns.IS_PENDING, 1)
+            put(MediaStore.MediaColumns.IS_PENDING, if (pending) 1 else 0)
         }
         return context.contentResolver.insert(MediaStore.Downloads.EXTERNAL_CONTENT_URI, values)
             ?: error("Kunde inte skapa $relativePath$fileName")
@@ -158,6 +184,7 @@ class CaseStorage(private val context: Context) {
         const val APP_FOLDER = "Uhmolah"
         const val DEMO_FOLDER = "Demo"
         const val DEFAULT_FOLDER = "Default"
+        const val BOOKING_FOLDER = "Booking"
 
         fun mimeFor(extension: String): String = when (extension.lowercase()) {
             "docx" -> "application/vnd.openxmlformats-officedocument.wordprocessingml.document"

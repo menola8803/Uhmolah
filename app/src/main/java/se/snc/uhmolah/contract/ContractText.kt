@@ -146,7 +146,10 @@ object ContractText {
     /** Betalningsuppgifterna som tabell, även för fakturan. */
     fun paymentBlock(r: CaseRecord, co: Company, en: Boolean) = paymentTable(r, co, en)
 
-    private fun paymentTable(r: CaseRecord, co: Company, en: Boolean) = Block.Table(
+    private fun paymentTable(r: CaseRecord, co: Company, en: Boolean) = paymentDetails(co, en, r.serial.toString())
+
+    /** Betalningsuppgifter med [reference] som betalningsreferens (ärende eller bokning). */
+    fun paymentDetails(co: Company, en: Boolean, reference: String) = Block.Table(
         if (en) listOf("Payment details", "") else listOf("Betalningsuppgifter", ""),
         listOfNotNull(
             (if (en) "Account holder" else "Kontohavare") to or(co.bank.accountHolder, co.name),
@@ -158,7 +161,7 @@ object ContractText {
             co.ibanFormatted.takeIf { it.isNotBlank() }?.let { "IBAN" to it },
             co.bic.takeIf { it.isNotBlank() }?.let { "BIC/SWIFT" to it },
             co.bank.bankgiro.takeIf { it.isNotBlank() && !it.startsWith("[") }?.let { "Bankgiro" to it },
-            (if (en) "Payment reference" else "Betalningsreferens") to r.serial.toString(),
+            (if (en) "Payment reference" else "Betalningsreferens") to reference,
         ).map { listOf(it.first, it.second) },
         listOf(0.34f, 0.66f),
     )
