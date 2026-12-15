@@ -184,7 +184,7 @@ fun BookingsScreen(onBack: () -> Unit, onNew: (BookingDraft) -> Unit, onOpen: (S
         if (list.isEmpty()) Label(tr("Inga bokningar.", "No bookings."))
         list.forEach { b -> BookingCard(b, onStop = { stopBookingNow(ctx, b.id); stopped++ },
             onDelete = { files -> deleteBookingNow(ctx, b.id, files); stopped++ },
-            onToggle = { toggleBookingNow(ctx, b.id); stopped++ }) { onOpen(b.id) } }
+            onToggle = { toggleBookingNow(ctx, b.id); stopped++ }, onRefresh = { stopped++ }) { onOpen(b.id) } }
         // Hela kalendern som CSV med eget nummer: Download/Uhmolah/Booking/CAL-…/CAL-…-Bookings.csv
         var lastCsv by remember { mutableStateOf<String?>(null) }
         PlainButton(tr("Spara kalendern som CSV", "Save the calendar as CSV")) {
@@ -372,7 +372,8 @@ fun stopBookingNow(ctx: android.content.Context, id: String): Booking? {
 /** Ett tryck på kortet: starta, pausa eller fortsätta timern. */
 fun toggleBookingNow(ctx: android.content.Context, id: String): Booking? {
     val store = BookingStore(ctx)
-    val b = store.get(id)?.takeIf { it.status != Booking.Status.DONE } ?: return null
+    // Bara igång eller pausad: en bokning som inte har börjat kan inte startas för hand (den startar på bokad tid)
+    val b = store.get(id)?.takeIf { it.active } ?: return null
     val n = b.toggled(); store.save(n)
     android.widget.Toast.makeText(ctx, when (n.status) {
         Booking.Status.RUNNING -> if (b.status == Booking.Status.PAUSED) trc(ctx, "▶ Fortsätter: ", "▶ Resumed: ") else trc(ctx, "▶ Startad: ", "▶ Started: ")
@@ -441,7 +442,7 @@ fun deleteBookingNow(ctx: android.content.Context, id: String, deleteFiles: Bool
 
 @Composable
 fun BookingCard(b: Booking, docs: Int? = null, onStop: (() -> Unit)? = null, onDelete: ((Boolean) -> Unit)? = null,
-                onToggle: (() -> Unit)? = null, onClick: () -> Unit) {
+                onToggle: (() -> Unit)? = null, onRefresh: (() -> Unit)? = null, onClick: () -> Unit) {
     val c = LocalUhm.current
     val ctx = LocalContext.current
     val loc = locale(ctx)
@@ -450,11 +451,17 @@ fun BookingCard(b: Booking, docs: Int? = null, onStop: (() -> Unit)? = null, onD
     var tick by remember(b.id) { mutableIntStateOf(0) }
     LaunchedEffect(b.id, running) { while (running) { delay(1000); tick++ } }
     var askDelete by remember(b.id) { mutableStateOf(false) }
-    // Ett tryck: starta / pausa / fortsätt (klar: öppna) · dubbeltryck: stoppa · håll in: ta bort allt
-    val canToggle = onToggle != null && b.status != Booking.Status.DONE
+    // Inte börjad: startar av sig själv på bokad tid (listan läses om då)
+    if (b.status == Booking.Status.BOOKED && onRefresh != null) LaunchedEffect(b.id, b.scheduledStart) {
+        val ms = java.time.Duration.between(LocalDateTime.now(), b.scheduledStart).toMillis()
+        if (ms in 0..86_400_000L) { delay(ms + 500); onRefresh() }
+    }
+    // Igång/pausad: ett tryck pausar eller fortsätter, dubbeltryck stoppar, håll in tar bort allt.
+    // Inte börjad: bara håll in (ta bort). Klar: tryck öppnar, håll in tar bort.
+    val canToggle = onToggle != null && active
     val tap = Modifier.pointerInput(b.id, b.status) {
         detectTapGestures(
-            onTap = { if (canToggle) onToggle!!() else onClick() },
+            onTap = { if (canToggle) onToggle!!() else if (b.status == Booking.Status.DONE || onToggle == null) onClick() },
             onDoubleTap = if (active && onStop != null) ({ _: androidx.compose.ui.geometry.Offset -> onStop() }) else null,
             onLongPress = if (onDelete != null) ({ _: androidx.compose.ui.geometry.Offset -> askDelete = true }) else null,
         )
@@ -494,7 +501,9 @@ fun BookingCard(b: Booking, docs: Int? = null, onStop: (() -> Unit)? = null, onD
         }
         // Vad ett tryck gör just nu
         if (onToggle != null) Text(when (b.status) {
-            Booking.Status.BOOKED -> tr("Tryck: starta · håll in: ta bort", "Tap: start · hold: delete")
+            Booking.Status.BOOKED -> tr("Startar automatiskt ", "Starts automatically ") + b.scheduledStart.toLocalDate().let {
+                it.dayOfWeek.getDisplayName(TextStyle.SHORT, loc) + " " + it.dayOfMonth + " " + it.month.getDisplayName(TextStyle.SHORT, loc)
+            } + " " + b.scheduledStart.toLocalTime() + tr(" · håll in: ta bort", " · hold: delete")
             Booking.Status.RUNNING -> tr("Tryck: pausa · dubbeltryck: stoppa · håll in: ta bort", "Tap: pause · double-tap: stop · hold: delete")
             Booking.Status.PAUSED -> tr("Tryck: fortsätt · dubbeltryck: stoppa · håll in: ta bort", "Tap: resume · double-tap: stop · hold: delete")
             Booking.Status.DONE -> tr("Tryck: öppna · håll in: ta bort", "Tap: open · hold: delete")
@@ -644,6 +653,14 @@ fun BookingDetailScreen(id: String, onBack: () -> Unit, onOpenPdf: (Uri, String)
     fun update(f: (Booking) -> Booking) { b?.let { val n = f(it); store.save(n); b = n } }
 
     LaunchedEffect(b?.status) { while (b?.status == Booking.Status.RUNNING) { delay(1000); tick++ } }
+    // Öppen när bokad tid börjar: läs om, så att timern syns igång
+    LaunchedEffect(b?.status, b?.scheduledStart) {
+        val bb = b
+        if (bb?.status == Booking.Status.BOOKED) {
+            val ms = java.time.Duration.between(LocalDateTime.now(), bb.scheduledStart).toMillis()
+            if (ms in 0..86_400_000L) { delay(ms + 500); b = store.get(id) }
+        }
+    }
 
     fun nextName(letter: Char, ext: String): String {
         val n = files.count { it.name.startsWith("$id-$letter") } + 1
@@ -695,7 +712,12 @@ fun BookingDetailScreen(id: String, onBack: () -> Unit, onOpenPdf: (Uri, String)
         }
         when (booking.status) {
             Booking.Status.BOOKED -> {
-                GoldButton(tr("▶ Starta uppdraget (timer)", "▶ Start the assignment (timer)")) { update { it.toggled() } }
+                // Kan inte startas före bokad tid: timern startar automatiskt då
+                UhmCard {
+                    Text("○ " + tr("Startar automatiskt ", "Starts automatically ") + booking.scheduledStart.toLocalDate() + " " + booking.scheduledStart.toLocalTime(),
+                        color = c.accentInk, fontWeight = FontWeight.ExtraBold)
+                    Label(tr("Före starttiden kan bokningen bara ändras eller tas bort.", "Before the start time the booking can only be changed or deleted."))
+                }
                 PlainButton(tr("Ändra bokningen", "Change the booking"), onClick = onEdit)
             }
             // Direkt under timern: Pausa/Fortsätt och Stoppa (stopp skapar rapport, faktura och anteckningar som PDF och DOCX)

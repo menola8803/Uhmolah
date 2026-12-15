@@ -73,9 +73,22 @@ data class Booking(
         return (Duration.between(s, stoppedAt ?: now).seconds - pauseSeconds(now)).coerceAtLeast(0)
     }
 
-    /** Ett tryck: bokad → igång, igång → pausad, pausad → igång. Klar ändras inte. */
+    /** Bokad starttid: från-tiden första dagen (hela dagen: 00:00). */
+    val scheduledStart: LocalDateTime get() = date.atTime(if (allDay) LocalTime.MIDNIGHT else from)
+
+    /** Bokad sluttid: till-tiden sista dagen (hela dagen: 23:59). */
+    val scheduledEnd: LocalDateTime get() = endDate.atTime(if (allDay) LocalTime.of(23, 59) else to)
+
+    /**
+     * Bokad tid startar automatiskt: när starttiden har passerats blir bokningen igång med starttiden som start
+     * (även om appen var stängd). Före starttiden kan den inte startas.
+     */
+    fun autoStarted(now: LocalDateTime = LocalDateTime.now()): Booking =
+        if (status == Status.BOOKED && !now.isBefore(scheduledStart)) copy(startedAt = scheduledStart, status = Status.RUNNING) else this
+
+    /** Ett tryck: igång → pausad, pausad → igång. Bokad (ej börjad) och klar ändras inte. */
     fun toggled(now: LocalDateTime = LocalDateTime.now()): Booking = when (status) {
-        Status.BOOKED -> copy(startedAt = now, status = Status.RUNNING)
+        Status.BOOKED -> this
         Status.RUNNING -> copy(pausedAt = now, status = Status.PAUSED)
         Status.PAUSED -> copy(pausedSeconds = pauseSeconds(now), pausedAt = null, status = Status.RUNNING)
         Status.DONE -> this

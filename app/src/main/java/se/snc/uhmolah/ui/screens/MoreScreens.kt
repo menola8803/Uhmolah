@@ -319,7 +319,7 @@ fun ArchiveScreen(onBack: () -> Unit, onOpen: () -> Unit, onOpenBooking: (String
             Text((if (en) "Bookings" else "Bokningar") + " · Download/Uhmolah/Booking/", color = c.ink, fontWeight = FontWeight.ExtraBold)
             shownBookings.forEach { b -> BookingCard(b, docCount[b.id], onStop = { stopBookingNow(ctx, b.id); stopped++ },
                 onDelete = { files -> deleteBookingNow(ctx, b.id, files); stopped++ },
-                onToggle = { toggleBookingNow(ctx, b.id); stopped++ }) { onOpenBooking(b.id) } }
+                onToggle = { toggleBookingNow(ctx, b.id); stopped++ }, onRefresh = { stopped++ }) { onOpenBooking(b.id) } }
         }
         if (shownCases.isNotEmpty()) Text((if (en) "Calls and recordings" else "Samtal och inspelningar"), color = c.ink, fontWeight = FontWeight.ExtraBold)
         shownCases.forEach { r ->

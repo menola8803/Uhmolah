@@ -31,10 +31,18 @@ class BookingStore(private val context: Context) {
         return id
     }
 
+    /** Alla bokningar. Bokningar vars starttid har passerats startas automatiskt (och sparas så). */
     @Synchronized
     fun all(): List<Booking> = runCatching {
         val arr = JSONArray(file.takeIf { it.exists() }?.readText() ?: "[]")
-        (0 until arr.length()).map { fromJson(arr.getJSONObject(it)) }
+        val raw = (0 until arr.length()).map { fromJson(arr.getJSONObject(it)) }
+        val now = LocalDateTime.now()
+        val list = raw.map { it.autoStarted(now) }
+        if (list != raw) {
+            val out = JSONArray(); list.forEach { out.put(toJson(it)) }
+            file.writeText(out.toString())
+        }
+        list
     }.getOrDefault(emptyList()).sortedWith(compareBy({ it.date }, { it.from }))
 
     fun get(id: String): Booking? = all().firstOrNull { it.id == id }

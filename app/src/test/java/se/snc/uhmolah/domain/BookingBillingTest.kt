@@ -56,7 +56,10 @@ class BookingBillingTest {
         val booked = Booking(id = "BKG-2026-000002", date = LocalDate.of(2026, 12, 15), from = LocalTime.of(10, 0), to = LocalTime.of(11, 0),
             ratePerHour = 10, unit = Booking.RateUnit.MINUTE)
         val t0 = start
-        val running = booked.toggled(t0)
+        assertEquals(booked, booked.toggled(t0))                 // inte börjad: ett tryck startar inte
+        assertEquals(Booking.Status.BOOKED, booked.autoStarted(t0.minusMinutes(1)).status)
+        val running = booked.autoStarted(t0.plusSeconds(30))     // startar automatiskt på bokad tid
+        assertEquals(t0, running.startedAt)
         assertEquals(Booking.Status.RUNNING, running.status)
         val paused = running.toggled(t0.plusMinutes(10))          // 10 min arbete
         assertEquals(Booking.Status.PAUSED, paused.status)
@@ -72,9 +75,15 @@ class BookingBillingTest {
         assertEquals(done, done.toggled())                        // klar ändras inte av ett tryck
     }
 
+    @Test fun allDayStartsAtMidnight() {
+        val b = Booking(id = "BKG-2026-000004", date = LocalDate.of(2026, 12, 16), from = LocalTime.of(9, 0), to = LocalTime.of(17, 0), allDay = true)
+        assertEquals(LocalDate.of(2026, 12, 16).atStartOfDay(), b.scheduledStart)
+        assertEquals(Booking.Status.RUNNING, b.autoStarted(LocalDate.of(2026, 12, 16).atTime(0, 1)).status)
+    }
+
     @Test fun stopWhilePausedCountsThePause() {
         val b = Booking(id = "BKG-2026-000003", date = LocalDate.of(2026, 12, 15), from = LocalTime.of(10, 0), to = LocalTime.of(11, 0))
-            .toggled(start).toggled(start.plusMinutes(20)).stopped(start.plusMinutes(50))
+            .autoStarted(start).toggled(start.plusMinutes(20)).stopped(start.plusMinutes(50))
         assertEquals(1200, b.seconds())
         assertEquals(1800, b.pauseSeconds())
     }
