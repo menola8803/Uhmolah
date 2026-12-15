@@ -95,10 +95,22 @@ class BookingStore(private val context: Context) {
         val arr = JSONArray(file.takeIf { it.exists() }?.readText() ?: "[]")
         val raw = (0 until arr.length()).map { fromJson(arr.getJSONObject(it)) }
         val now = LocalDateTime.now()
-        val list = raw.map { it.autoStarted(now) }
+        // Bokad tid: startar vid starttiden och stannar vid sluttiden
+        val list = raw.map { it.autoStarted(now).autoStopped(now) }
         if (list != raw) {
             val out = JSONArray(); list.forEach { out.put(toJson(it)) }
             file.writeText(out.toString())
+            // Nyss stoppade på sluttiden: rapport, faktura och anteckningar skapas, notisen tas bort
+            val ended = list.filter { b -> b.status == Booking.Status.DONE && raw.firstOrNull { it.id == b.id }?.status != Booking.Status.DONE }
+            if (ended.isNotEmpty()) {
+                val app = context.applicationContext
+                kotlin.concurrent.thread {
+                    ended.forEach { b ->
+                        runCatching { se.snc.uhmolah.service.BookingAlarms.notify(app, b) }
+                        runCatching { se.snc.uhmolah.contract.BookingDocs(app).writeFinal(b) }
+                    }
+                }
+            }
         }
         list
     }.getOrDefault(emptyList()).sortedWith(compareBy({ it.date }, { it.from }))

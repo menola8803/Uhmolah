@@ -296,6 +296,17 @@ fun FinishedScreen(onOpenContract: () -> Unit, onShare: () -> Unit, onHome: () -
                 se.snc.uhmolah.contract.Sharer.share(ctx, uris, mime, if (names.size == 1) names[0] else r.serial.toString())
             }
             GoldButton(stringResource(R.string.share) + " · PDF + DOCX", Modifier.fillMaxWidth()) { share(docNames) }
+            // ✎ IBAN och bank i efterhand: sparas och avtal och faktura skapas igen
+            var editBank by remember { mutableStateOf(false) }
+            val en = AppSettings(ctx).language == "en"
+            PlainButton("✎ " + (if (en) "IBAN and bank in the documents" else "IBAN och bank i dokumenten")) { editBank = true }
+            if (editBank) se.snc.uhmolah.ui.BankEditDialog(onDismiss = { editBank = false }) {
+                editBank = false
+                kotlin.concurrent.thread {
+                    RecorderService.writeCaseDocuments(ctx.applicationContext, r)
+                }
+                msg = if (en) "✓ Bank details saved – the agreement and invoice are being updated" else "✓ Bankuppgifterna sparade – avtal och faktura uppdateras"
+            }
         }
         // Alla filer i ärendemappen: dela en och en, valda eller alla tillsammans
         val caseFiles = remember(r.serial, r.stop) { storage.listCaseFiles(r.serial).sortedBy { it.name } }

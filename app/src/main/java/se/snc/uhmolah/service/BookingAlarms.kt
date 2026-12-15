@@ -23,6 +23,7 @@ object BookingAlarms {
     const val ACTION_START = "se.snc.uhmolah.booking.START"
     const val ACTION_TOGGLE = "se.snc.uhmolah.booking.TOGGLE"
     const val ACTION_STOP = "se.snc.uhmolah.booking.STOP"
+    const val ACTION_END = "se.snc.uhmolah.booking.END"
     const val EXTRA_ID = "id"
 
     private fun pi(ctx: Context, action: String, id: String, flags: Int = PendingIntent.FLAG_UPDATE_CURRENT): PendingIntent =
@@ -31,20 +32,22 @@ object BookingAlarms {
 
     /** Larm vid starttiden för alla bokningar som inte har börjat (anropas när appen startar och när en bokning sparas). */
     fun scheduleAll(ctx: Context) {
-        runCatching { BookingStore(ctx).all().filter { it.status == Booking.Status.BOOKED }.forEach { schedule(ctx, it) } }
+        runCatching { BookingStore(ctx).all().filter { it.status != Booking.Status.DONE }.forEach { schedule(ctx, it) } }
     }
 
     fun schedule(ctx: Context, b: Booking) {
-        if (b.status != Booking.Status.BOOKED) return
+        if (b.status == Booking.Status.DONE) return
         val am = ctx.getSystemService(AlarmManager::class.java) ?: return
-        val at = b.scheduledStart.atZone(ZoneId.systemDefault()).toInstant().toEpochMilli()
-        // Inte exakt (kräver ingen extra behörighet); notisen kan komma någon minut sent, tiden räknas ändå från bokad start
-        runCatching { am.setAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, at, pi(ctx, ACTION_START, b.id)) }
+        fun ms(t: LocalDateTime) = t.atZone(ZoneId.systemDefault()).toInstant().toEpochMilli()
+        // Inte exakta (kräver ingen extra behörighet); kan komma någon minut sent, tiderna räknas ändå från bokad start och slut
+        if (b.status == Booking.Status.BOOKED) runCatching { am.setAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, ms(b.scheduledStart), pi(ctx, ACTION_START, b.id)) }
+        runCatching { am.setAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, ms(b.scheduledEnd), pi(ctx, ACTION_END, b.id)) }
     }
 
     fun cancel(ctx: Context, id: String) {
         val am = ctx.getSystemService(AlarmManager::class.java) ?: return
         runCatching { am.cancel(pi(ctx, ACTION_START, id)) }
+        runCatching { am.cancel(pi(ctx, ACTION_END, id)) }
         NotificationManagerCompat.from(ctx).cancel(id.hashCode())
     }
 
@@ -78,6 +81,8 @@ class BookingAlarmReceiver : BroadcastReceiver() {
         val b = store.get(id) ?: return   // all() startar bokningen om starttiden har passerats
         when (intent.action) {
             BookingAlarms.ACTION_START -> BookingAlarms.notify(ctx, b)
+            // Sluttiden: store.get har redan stoppat bokningen (och skapar dokumenten); notisen tas bort
+            BookingAlarms.ACTION_END -> BookingAlarms.notify(ctx, b)
             BookingAlarms.ACTION_TOGGLE -> if (b.active) { val n = b.toggled(); store.save(n); BookingAlarms.notify(ctx, n) }
             BookingAlarms.ACTION_STOP -> if (b.active) {
                 val done = b.stopped(LocalDateTime.now()); store.save(done); BookingAlarms.notify(ctx, done)

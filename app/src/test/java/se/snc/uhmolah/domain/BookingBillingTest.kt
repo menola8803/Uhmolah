@@ -101,4 +101,24 @@ class BookingBillingTest {
         assertEquals(1200, b.seconds())
         assertEquals(1800, b.pauseSeconds())
     }
+
+    @Test fun stopsAutomaticallyAtTheBookedEnd() {
+        // 10:00–11:00, appen stängd hela tiden: startar 10:00 och stannar 11:00
+        val b = Booking(id = "BKG-2026-000005", date = LocalDate.of(2026, 12, 15), from = LocalTime.of(10, 0), to = LocalTime.of(11, 0))
+        val later = start.plusHours(3)
+        val done = b.autoStarted(later).autoStopped(later)
+        assertEquals(Booking.Status.DONE, done.status)
+        assertEquals(start.plusHours(1), done.stoppedAt)
+        assertEquals(3600, done.seconds())
+        // Pausad 10:30 och aldrig fortsatt: pausen räknas till sluttiden
+        val p = b.autoStarted(start).toggled(start.plusMinutes(30)).autoStopped(later)
+        assertEquals(1800, p.seconds())
+        // Flera hela dagar stannar 23:59 sista dagen
+        val m = Booking(id = "BKG-2026-000006", date = LocalDate.of(2026, 12, 1), from = LocalTime.MIDNIGHT, to = LocalTime.of(23, 59),
+            endDate = LocalDate.of(2026, 12, 3), allDay = true)
+        val md = m.autoStarted(LocalDate.of(2026, 12, 5).atStartOfDay()).autoStopped(LocalDate.of(2026, 12, 5).atStartOfDay())
+        assertEquals(LocalDate.of(2026, 12, 3).atTime(23, 59), md.stoppedAt)
+        // Före sluttiden händer inget
+        assertEquals(Booking.Status.RUNNING, b.autoStarted(start).autoStopped(start.plusMinutes(59)).status)
+    }
 }

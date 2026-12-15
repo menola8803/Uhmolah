@@ -23,6 +23,9 @@ Varje avsnitt visas i appen under Uppdateringar, på svenska eller engelska efte
 - Belopp skrivs med valutans tre bokstäver efter summan (1 200 SEK, 45 EUR), på svenska och engelska
 - Moms % ställs in under Inställningar › Debitering (standard 25 %); låses per ärende och bokning
 - Skatt att avsätta % under Inställningar › Debitering, standard av; visas bara i appen, aldrig i dokumenten
+- Moms per bokning (25, 12, 6, 0 % eller egen sats)
+- ✎ IBAN och bank under varje dokument: fylls i efteråt, dokumenten skapas igen
+- Bokningen stannar automatiskt på bokad sluttid (timmar, dagar, veckor och månader), även när appen är stängd; rapport och faktura skapas
 
 ### English
 - Booking: ⏸ Pause / ▶ Resume and ■ Stop and finish are right below the timer (before, stop was at the bottom, hard to find)
@@ -45,6 +48,9 @@ Varje avsnitt visas i appen under Uppdateringar, på svenska eller engelska efte
 - Amounts are written with the currency's three letters after the sum (1 200 SEK, 45 EUR), in Swedish and English
 - VAT % is set under Settings › Billing (default 25 %); locked per case and booking
 - Tax to set aside % under Settings › Billing, off by default; shown only in the app, never in the documents
+- VAT per booking (25, 12, 6, 0 % or your own rate)
+- ✎ IBAN and bank below each document: filled in afterwards, the documents are created again
+- The booking stops automatically at the booked end time (hours, days, weeks and months), even when the app is closed; report and invoice are created
 
 ## 1.1.15
 - Alla knappar och rutor som står bredvid varandra är lika höga, även när en text bryts på två rader (Inställningar, Källa, val, Spara/Dela och övriga knapprader)

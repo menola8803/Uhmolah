@@ -336,6 +336,11 @@ private fun DayTimeline(day: LocalDate, bookings: List<Booking>, onOpen: (String
 
 private fun Modifier.offsetY(y: androidx.compose.ui.unit.Dp) = this.then(Modifier.offset(y = y))
 
+/** "tis 15 dec 13:00" – när bokningen stannar av sig själv. */
+private fun endText(b: Booking, loc: Locale) = b.scheduledEnd.toLocalDate().let {
+    it.dayOfWeek.getDisplayName(TextStyle.SHORT, loc) + " " + it.dayOfMonth + " " + it.month.getDisplayName(TextStyle.SHORT, loc)
+} + " " + b.scheduledEnd.toLocalTime()
+
 private fun sym(s: Booking.Status) = when (s) { Booking.Status.RUNNING -> "▶ "; Booking.Status.PAUSED -> "⏸ "; Booking.Status.DONE -> "■ "; else -> "○ " }
 
 /**
@@ -529,6 +534,11 @@ fun BookingCard(b: Booking, docs: Int? = null, onStop: (() -> Unit)? = null, onD
         val ms = java.time.Duration.between(LocalDateTime.now(), b.scheduledStart).toMillis()
         if (ms in 0..86_400_000L) { delay(ms + 500); onRefresh() }
     }
+    // Igång/pausad: stannar av sig själv på bokad sluttid (listan läses om då)
+    if (b.active && onRefresh != null) LaunchedEffect(b.id, b.scheduledEnd, b.status) {
+        val ms = java.time.Duration.between(LocalDateTime.now(), b.scheduledEnd).toMillis()
+        if (ms in 0..86_400_000L) { delay(ms + 500); onRefresh() }
+    }
     // Igång/pausad: ett tryck pausar eller fortsätter, dubbeltryck stoppar, håll in tar bort allt.
     // Inte börjad: bara håll in (ta bort). Klar: tryck öppnar, håll in tar bort.
     val canToggle = onToggle != null && active
@@ -577,8 +587,10 @@ fun BookingCard(b: Booking, docs: Int? = null, onStop: (() -> Unit)? = null, onD
             Booking.Status.BOOKED -> tr("Startar automatiskt ", "Starts automatically ") + b.scheduledStart.toLocalDate().let {
                 it.dayOfWeek.getDisplayName(TextStyle.SHORT, loc) + " " + it.dayOfMonth + " " + it.month.getDisplayName(TextStyle.SHORT, loc)
             } + " " + b.scheduledStart.toLocalTime() + tr(" · håll in: ta bort", " · hold: delete")
-            Booking.Status.RUNNING -> tr("Tryck: pausa · dubbeltryck: stoppa · håll in: ta bort", "Tap: pause · double-tap: stop · hold: delete")
-            Booking.Status.PAUSED -> tr("Tryck: fortsätt · dubbeltryck: stoppa · håll in: ta bort", "Tap: resume · double-tap: stop · hold: delete")
+            Booking.Status.RUNNING -> tr("Tryck: pausa · dubbeltryck: stoppa · håll in: ta bort", "Tap: pause · double-tap: stop · hold: delete") +
+                tr(" · stannar ", " · stops ") + endText(b, loc)
+            Booking.Status.PAUSED -> tr("Tryck: fortsätt · dubbeltryck: stoppa · håll in: ta bort", "Tap: resume · double-tap: stop · hold: delete") +
+                tr(" · stannar ", " · stops ") + endText(b, loc)
             Booking.Status.DONE -> tr("Tryck: öppna · håll in: ta bort", "Tap: open · hold: delete")
         }, color = c.accentInk, fontSize = 12.sp, fontWeight = FontWeight.Bold)
         Row(verticalAlignment = Alignment.CenterVertically) {
@@ -620,6 +632,8 @@ fun BookingEditScreen(id: String?, draft: BookingDraft, onBack: () -> Unit, onSa
     // Valuta för just den här bokningen (standard: valutan i Inställningar)
     var bookingCur by remember { mutableStateOf(existing?.cur ?: Billing.currency) }
     var pickCur by remember { mutableStateOf(false) }
+    // Momssats för just den här bokningen (standard: momsen i Inställningar)
+    var bookingVat by remember { mutableStateOf((existing?.vatPercent ?: Billing.vatPercent).toString()) }
     var status by remember { mutableStateOf<String?>(null) }
     var busy by remember { mutableStateOf(false) }
     val loc = locale(ctx)
@@ -678,8 +692,8 @@ fun BookingEditScreen(id: String?, draft: BookingDraft, onBack: () -> Unit, onSa
                 label = { Text(if (unit == Booking.RateUnit.HOUR) tr("Pris per timme ($cur)", "Price per hour ($cur)") else tr("Pris per minut ($cur)", "Price per minute ($cur)")) },
                 singleLine = true, keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number), modifier = Modifier.fillMaxWidth())
             Label(if (unit == Booking.RateUnit.HOUR)
-                tr("Exklusive moms ${Billing.vatPercent} %. Varje påbörjad timme debiteras (1 h 10 min = 2 timmar).", "Excluding ${Billing.vatPercent} % VAT. Every commenced hour is charged (1 h 10 min = 2 hours).")
-            else tr("Exklusive moms ${Billing.vatPercent} %. Varje påbörjad minut debiteras (10 min 5 s = 11 minuter).", "Excluding ${Billing.vatPercent} % VAT. Every commenced minute is charged (10 min 5 s = 11 minutes)."))
+                tr("Exklusive moms ${bookingVat.ifBlank { "0" }} %. Varje påbörjad timme debiteras (1 h 10 min = 2 timmar).", "Excluding ${bookingVat.ifBlank { "0" }} % VAT. Every commenced hour is charged (1 h 10 min = 2 hours).")
+            else tr("Exklusive moms ${bookingVat.ifBlank { "0" }} %. Varje påbörjad minut debiteras (10 min 5 s = 11 minuter).", "Excluding ${bookingVat.ifBlank { "0" }} % VAT. Every commenced minute is charged (10 min 5 s = 11 minutes)."))
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Label(tr("Valuta för bokningen: ", "Currency of the booking: ") + bookingCur)
                 Spacer(Modifier.weight(1f))
@@ -689,6 +703,14 @@ fun BookingEditScreen(id: String?, draft: BookingDraft, onBack: () -> Unit, onSa
             }
         }
         if (pickCur) CurrencyPicker(bookingCur, isEn(ctx)) { bookingCur = it; pickCur = false }
+        UhmCard {
+            Label(tr("Moms för bokningen", "VAT for the booking"))
+            se.snc.uhmolah.ui.EqualRow(8.dp) {
+                listOf("25", "12", "6", "0").forEach { p -> Choice("$p %", bookingVat == p, Modifier.weight(1f), singleLine = true) { bookingVat = p } }
+            }
+            OutlinedTextField(bookingVat, { v -> bookingVat = v.filter(Char::isDigit).take(2) }, label = { Text(tr("Moms %", "VAT %")) },
+                singleLine = true, keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number), modifier = Modifier.fillMaxWidth())
+        }
         GoldButton(tr("Spara bokning", "Save booking"), enabled = !busy && name.isNotBlank()) {
             busy = true
             scope.launch {
@@ -698,7 +720,8 @@ fun BookingEditScreen(id: String?, draft: BookingDraft, onBack: () -> Unit, onSa
                         date = d, endDate = if (endD.isBefore(d)) d else endD, allDay = allDay,
                         from = if (allDay) LocalTime.MIDNIGHT else from, to = if (allDay) LocalTime.of(23, 59) else to, name = name.trim(), company = company.trim(), orgNo = orgNo.trim(),
                         place = place.trim(), assignment = assignment.trim(), equipment = emptyList(), equipmentNote = equipmentText.trim(),
-                        ratePerHour = rate.toLongOrNull() ?: 0, unit = unit, currency = bookingCur)
+                        ratePerHour = rate.toLongOrNull() ?: 0, unit = unit, currency = bookingCur,
+                        vatPercent = bookingVat.toLongOrNull()?.coerceIn(0, 99) ?: Billing.vatPercent)
                     store.save(b)
                     se.snc.uhmolah.service.BookingAlarms.cancel(ctx, b.id)
                     se.snc.uhmolah.service.BookingAlarms.schedule(ctx, b)
@@ -738,7 +761,13 @@ fun BookingDetailScreen(id: String, onBack: () -> Unit, onOpenPdf: (Uri, String)
     fun refreshFiles() { files = storage.listBookingFiles(id) }
     fun update(f: (Booking) -> Booking) { b?.let { val n = f(it); store.save(n); b = n; if (n.status != it.status) se.snc.uhmolah.service.BookingAlarms.notify(ctx, n) } }
 
-    LaunchedEffect(b?.status) { while (b?.status == Booking.Status.RUNNING) { delay(1000); tick++ } }
+    LaunchedEffect(b?.status) {
+        while (b?.status == Booking.Status.RUNNING) {
+            delay(1000); tick++
+            // Bokad sluttid: timern har stannat av sig själv
+            if (b?.let { !LocalDateTime.now().isBefore(it.scheduledEnd) } == true) { b = store.get(id); refreshFiles() }
+        }
+    }
     // Öppen när bokad tid börjar: läs om, så att timern syns igång
     LaunchedEffect(b?.status, b?.scheduledStart) {
         val bb = b
@@ -792,6 +821,7 @@ fun BookingDetailScreen(id: String, onBack: () -> Unit, onOpenPdf: (Uri, String)
                     textAlign = TextAlign.Center, modifier = Modifier.fillMaxWidth())
                 Label(booking.hoursText(en, now) + " · " + booking.money(booking.amount(now)) + tr(" exkl. moms", " excl. VAT") +
                     " · " + booking.money(booking.total(now)) + tr(" inkl. moms", " incl. VAT"))
+                if (booking.active) Label("■ " + tr("Stannar automatiskt ", "Stops automatically ") + endText(booking, locale(ctx)))
                 Billing.tax(booking.amount(now))?.let { Label(tr("Skatt att avsätta (${Billing.taxPercent} %): ", "Tax to set aside (${Billing.taxPercent} %): ") + booking.money(it)) }
                 val p = booking.pauseSeconds(now)
                 if (p > 0) Label(tr("Pauser: ", "Pauses: ") + "${p / 3600} h ${(p / 60) % 60} min" + tr(" (räknas inte)", " (not charged)"))
@@ -876,9 +906,26 @@ fun BookingDetailScreen(id: String, onBack: () -> Unit, onOpenPdf: (Uri, String)
         val docFiles = files.filter { it.name.endsWith(".pdf") || it.name.endsWith(".docx") }.sortedBy { it.name }
         if (docFiles.isNotEmpty()) UhmCard {
             Label(tr("Dokument · PDF och DOCX", "Documents · PDF and DOCX"))
+            var editBank by remember { mutableStateOf(false) }
             docFiles.forEach { f ->
                 se.snc.uhmolah.ui.DocRow(f.name, tr("Dela", "Share"), { if (f.name.endsWith(".pdf")) onOpenPdf(f.uri, f.name) else open(ctx, f.uri, f.mime) }) {
                     Sharer.share(ctx, listOf(f.uri), f.mime, f.name)
+                }
+                // ✎ under varje dokument: fyll i IBAN och bank i efterhand, dokumenten skapas igen
+                androidx.compose.material3.TextButton(onClick = { editBank = true }) {
+                    Text("✎ " + tr("IBAN och bank", "IBAN and bank"), color = c.accentInk, fontSize = 12.sp, fontWeight = FontWeight.Bold)
+                }
+            }
+            if (editBank) se.snc.uhmolah.ui.BankEditDialog(onDismiss = { editBank = false }) {
+                editBank = false; busy = true
+                scope.launch {
+                    val cur = b!!
+                    withContext(Dispatchers.IO) {
+                        runCatching { docs.writeConfirmation(cur) }
+                        if (cur.status == Booking.Status.DONE) runCatching { docs.writeFinal(cur) }
+                    }
+                    busy = false; refreshFiles()
+                    status = trc(ctx, "Bankuppgifterna sparade och dokumenten uppdaterade", "Bank details saved and the documents updated")
                 }
             }
             GoldButton(tr("Dela alla dokument · PDF + DOCX", "Share all documents · PDF + DOCX"), Modifier.fillMaxWidth()) {

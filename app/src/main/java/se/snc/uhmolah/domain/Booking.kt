@@ -97,6 +97,10 @@ data class Booking(
     fun autoStarted(now: LocalDateTime = LocalDateTime.now()): Booking =
         if (status == Status.BOOKED && !now.isBefore(scheduledStart)) copy(startedAt = scheduledStart, status = Status.RUNNING) else this
 
+    /** Bokad sluttid har passerats: timern stannar på sluttiden (timmar, hela dagar och flera dagar). */
+    fun autoStopped(now: LocalDateTime = LocalDateTime.now()): Booking =
+        if (active && !now.isBefore(scheduledEnd)) stopped(maxOf(scheduledEnd, startedAt ?: scheduledEnd)) else this
+
     /** Ett tryck: igång → pausad, pausad → igång. Bokad (ej börjad) och klar ändras inte. */
     fun toggled(now: LocalDateTime = LocalDateTime.now()): Booking = when (status) {
         Status.BOOKED -> this
