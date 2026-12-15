@@ -20,8 +20,8 @@ android {
         applicationId = "se.snc.uhmolah"
         minSdk = 36 // LineageOS 23 (Android 16) och senare
         targetSdk = 36
-        versionCode = 21
-        versionName = "1.1.16"
+        versionCode = 22
+        versionName = "1.1.17"
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }
 
