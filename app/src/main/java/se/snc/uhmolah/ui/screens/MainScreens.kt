@@ -290,16 +290,11 @@ fun FinishedScreen(onOpenContract: () -> Unit, onShare: () -> Unit, onHome: () -
                 val mime = names.map { se.snc.uhmolah.storage.CaseStorage.mimeFor(it.substringAfterLast('.')) }.distinct().singleOrNull() ?: "*/*"
                 se.snc.uhmolah.contract.Sharer.share(ctx, uris, mime, if (names.size == 1) names[0] else r.serial.toString())
             }
-            // Dokumenten (PDF och DOCX): öppna eller dela var för sig
-            docNames.forEach { name -> se.snc.uhmolah.ui.DocRow(name, stringResource(R.string.share), { open(name) }) { share(listOf(name)) } }
             GoldButton(stringResource(R.string.share) + " · PDF + DOCX", Modifier.fillMaxWidth()) { share(docNames) }
-            r.files.forEach { name ->
-                Text(
-                    "• $name", fontFamily = FontFamily.Monospace, fontSize = 12.sp, color = c.accentInk,
-                    modifier = Modifier.fillMaxWidth().clickable { open(name) }.padding(vertical = 6.dp),
-                )
-            }
         }
+        // Alla filer i ärendemappen: dela en och en, valda eller alla tillsammans
+        val caseFiles = remember(r.serial, r.stop) { storage.listCaseFiles(r.serial).sortedBy { it.name } }
+        se.snc.uhmolah.ui.FileShareList(caseFiles, r.serial.toString()) { f -> open(f.name) }
         if (msg.isNotEmpty()) Label(msg)
         Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
             PlainButton(stringResource(R.string.edit_details), Modifier.weight(1f), onOpenContract)

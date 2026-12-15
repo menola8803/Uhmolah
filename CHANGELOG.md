@@ -12,6 +12,7 @@ Varje avsnitt visas i appen under Uppdateringar, på svenska eller engelska efte
 - Bokningar debiteras per påbörjad timme
 - Alla dokument sparas som både PDF och DOCX: faktura (samtal och bokning), bokningsbekräftelse, uppdragsrapport, anteckningar (nu Notes_BKG-….pdf/.docx i stället för .txt) och Redigera dokument (PDF och DOCX sparas alltid utöver valt format)
 - Alla PDF och DOCX kan delas: ↗ Dela vid varje dokument i ärendet och bokningen, Dela · PDF + DOCX för alla, och i dokumentvisaren, Redigera dokument och standarddokumenten
+- Alla filer kan delas en och en eller tillsammans: listan Alla filer (ärendet, bokningen, Dela) med ↗ per fil, kryssrutor, Dela valda och Dela alla
 - Bokningens dokument öppnas i appen: scrolla genom alla sidor, nyp för att zooma, dela eller öppna i annan app
 - Taxa efter samtalet: 9 kr/min, 200 kr/min eller eget pris per minut som skrivs in manuellt (Överenskommet pris i avtal och faktura)
 
@@ -25,6 +26,7 @@ Varje avsnitt visas i appen under Uppdateringar, på svenska eller engelska efte
 - Bookings are charged per commenced hour
 - All documents are saved as both PDF and DOCX: invoice (calls and bookings), booking confirmation, assignment report, notes (now Notes_BKG-….pdf/.docx instead of .txt) and Edit document (PDF and DOCX are always saved in addition to the chosen format)
 - All PDF and DOCX can be shared: ↗ Share next to each document in the case and the booking, Share · PDF + DOCX for all, and in the document viewer, Edit document and the default documents
+- All files can be shared one by one or together: the All files list (case, booking, Share) with ↗ per file, checkboxes, Share selected and Share all
 - The booking documents open in the app: scroll through all pages, pinch to zoom, share or open in another app
 - Rate after the call: SEK 9/min, SEK 200/min or your own price per minute entered manually (Agreed price in agreement and invoice)
 

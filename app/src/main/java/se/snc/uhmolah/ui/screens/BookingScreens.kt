@@ -638,8 +638,9 @@ fun BookingDetailScreen(id: String, onBack: () -> Unit, onOpenPdf: (Uri, String)
                 busy = false; refreshFiles(); status = tr("Dokumenten har skapats igen", "The documents have been created again")
             }
         }
-        if (files.isNotEmpty()) GoldButton(tr("Dela bokningen", "Share the booking")) {
-            Sharer.share(ctx, files.map { it.uri }, "*/*", id)
+        // Alla filer i bokningens mapp: dela en och en, valda eller alla tillsammans
+        se.snc.uhmolah.ui.FileShareList(files.sortedBy { it.name }, id) { f ->
+            if (f.name.endsWith(".pdf")) onOpenPdf(f.uri, f.name) else open(ctx, f.uri, f.mime)
         }
         status?.let { Text("✓ $it", color = c.ok, fontWeight = FontWeight.Bold, fontSize = 13.sp) }
         Label("Download/Uhmolah/Booking/$id/")

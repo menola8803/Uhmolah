@@ -568,12 +568,18 @@ fun ShareScreen(onBack: () -> Unit) {
         UhmCard(highlight = true) {
             Text(record.serial.toString(), color = c.ink, fontWeight = FontWeight.ExtraBold, fontSize = 18.sp)
             Label(stringResource(R.string.case_files_count, files.size))
-            files.forEach { Text(it.name, color = c.ink, fontSize = 13.sp) }
             GoldButton(stringResource(R.string.share_whole_case)) {
                 if (CaseSharer.shareCase(ctx, record.serial) == 0) status = ctx.getString(R.string.nothing_yet)
             }
             PlainButton(stringResource(R.string.copy_to_folder)) { pickFolder.launch(null) }
             Label(stringResource(R.string.share_whole_case_sub))
+        }
+        // En och en, valda eller alla tillsammans
+        se.snc.uhmolah.ui.FileShareList(files.sortedBy { it.name }, record.serial.toString()) { f ->
+            runCatching {
+                ctx.startActivity(android.content.Intent(android.content.Intent.ACTION_VIEW).setDataAndType(f.uri, f.mime)
+                    .addFlags(android.content.Intent.FLAG_GRANT_READ_URI_PERMISSION or android.content.Intent.FLAG_ACTIVITY_NEW_TASK))
+            }
         }
         if (status.isNotEmpty()) Label(status)
 
