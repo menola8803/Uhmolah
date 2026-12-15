@@ -423,8 +423,8 @@ fun BookingCard(b: Booking, docs: Int? = null, onStop: (() -> Unit)? = null, onD
     val tap = Modifier.pointerInput(b.id, running) {
         detectTapGestures(
             onTap = { onClick() },
-            onDoubleTap = if (running && onStop != null) { _: androidx.compose.ui.geometry.Offset -> onStop() } else null,
-            onLongPress = if (onDelete != null) { _: androidx.compose.ui.geometry.Offset -> askDelete = true } else null,
+            onDoubleTap = if (running && onStop != null) ({ _: androidx.compose.ui.geometry.Offset -> onStop() }) else null,
+            onLongPress = if (onDelete != null) ({ _: androidx.compose.ui.geometry.Offset -> askDelete = true }) else null,
         )
     }
     if (askDelete && onDelete != null) {
