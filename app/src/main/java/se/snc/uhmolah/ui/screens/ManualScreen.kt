@@ -88,7 +88,7 @@ object Manual {
         "Informationstid och debitering" to listOf(
             "De första sekunderna (0–60, ställs in under Inställningar › Debitering) är informationstid och kostar inget. Då informerar du motparten om att samtalet spelas in.",
             "När informationstiden har gått startar inspelning och debitering. Varje påbörjad minut därefter debiteras.",
-            "• Valuta: välj under Inställningar › Debitering › Valuta bland alla valutor (sök på kod eller namn). Alla belopp, avtal, fakturor och bokningar använder vald valuta; standard är SEK.",
+            "• Valuta: välj under Inställningar › Debitering › Valuta bland alla valutor: skriv i sökrutan (kod, namn eller land, t.ex. EUR, dollar, dirham) så visas träffarna direkt; utan sökning visas de vanligaste, och Visa alla visar hela listan. Alla belopp, avtal, fakturor och bokningar använder vald valuta; standard är SEK.",
             "• Standard: 9 kr per minut. Kritiskt läge: 200 kr per minut. Eget pris: skriv in valfritt antal kr per minut (Överenskommet pris i dokumenten; senaste priset föreslås nästa gång). Taxan väljs efter samtalet och kan ändras under Justera avtalet.",
             "• Moms 25 % läggs på. Exempel: 12 min 30 s med 60 s informationstid = 12 minuter = 108 kr + 27 kr moms = 135 kr.",
         ),
@@ -202,7 +202,7 @@ object Manual {
         "Information period and billing" to listOf(
             "The first seconds (0–60, set under Settings › Billing) are an information period and free of charge. Use them to tell the other party the call is recorded.",
             "When the information period has passed, recording and billing start. Every commenced minute after that is charged.",
-            "• Currency: choose under Settings › Billing › Currency among all currencies (search by code or name). All amounts, agreements, invoices and bookings use the chosen currency; the default is SEK.",
+            "• Currency: choose under Settings › Billing › Currency among all currencies: type in the search box (code, name or country, e.g. EUR, dollar, dirham) and the matches appear right away; without a search the most common are shown, and Show all shows the whole list. All amounts, agreements, invoices and bookings use the chosen currency; the default is SEK.",
             "• Standard: SEK 9 per minute. Critical situation: SEK 200 per minute. Own price: enter any SEK per minute (Agreed price in the documents; the last price is suggested next time). The rate is chosen after the call and can be changed under Adjust the agreement.",
             "• 25 % VAT is added. Example: 12 min 30 s with 60 s information period = 12 minutes = SEK 108 + SEK 27 VAT = SEK 135.",
         ),

@@ -7,7 +7,7 @@ Varje avsnitt visas i appen under Uppdateringar, på svenska eller engelska efte
 - Pågående bokning i Arkivet och kalenderlistan: tiden och beloppet tickar, dubbeltryck på kortet stoppar timern manuellt
 - Bokning: utrustning skrivs fritt i ett textfält (inga valknappar)
 - Bokning: pris per timme eller per minut; varje påbörjad timme eller minut debiteras
-- Valuta väljs under Inställningar › Debitering bland alla valutor, med sök; alla belopp, avtal, fakturor, bokningar och CSV använder vald valuta
+- Valuta väljs under Inställningar › Debitering bland alla valutor med en sökruta överst (kod eller namn, träffarna visas direkt); alla belopp, avtal, fakturor, bokningar och CSV använder vald valuta
 - Bokningens datum visas rätt för hela dagar och flera dagar
 - Nya automatiska tester för bokningens debitering, fri utrustning och valuta
 
@@ -16,7 +16,7 @@ Varje avsnitt visas i appen under Uppdateringar, på svenska eller engelska efte
 - Ongoing booking in the Archive and the calendar list: time and amount tick, double-tap the card to stop the timer manually
 - Booking: equipment is written freely in a text field (no choice buttons)
 - Booking: price per hour or per minute; every commenced hour or minute is charged
-- Currency is chosen under Settings › Billing among all currencies, with search; all amounts, agreements, invoices, bookings and CSV use the chosen currency
+- Currency is chosen under Settings › Billing among all currencies with a search box at the top (code or name, matches appear right away); all amounts, agreements, invoices, bookings and CSV use the chosen currency
 - The booking date is shown correctly for all-day and multi-day bookings
 - New automated tests for booking billing, free-text equipment and currency
 

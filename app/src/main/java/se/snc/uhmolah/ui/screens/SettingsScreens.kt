@@ -732,8 +732,8 @@ private fun CurrencyPicker(selected: String, en: Boolean, onPick: (String) -> Un
             .distinctBy { it.first }
             .sortedWith(compareBy<Pair<String, String>>({ val i = common.indexOf(it.first); if (i < 0) Int.MAX_VALUE else i }, { it.first }))
     }
-    var open by remember { mutableStateOf(false) }
     var query by remember { mutableStateOf("") }
+    var showAll by remember { mutableStateOf(false) }
     se.snc.uhmolah.ui.UhmCard {
         Row(verticalAlignment = Alignment.CenterVertically) {
             Text(if (en) "Currency" else "Valuta", fontWeight = FontWeight.ExtraBold, color = c.ink, modifier = Modifier.weight(1f))
@@ -741,24 +741,36 @@ private fun CurrencyPicker(selected: String, en: Boolean, onPick: (String) -> Un
         }
         Label((all.firstOrNull { it.first == selected }?.second ?: selected) +
             (if (en) " · used for all amounts, documents and invoices" else " · används för alla belopp, dokument och fakturor"))
-        se.snc.uhmolah.ui.PlainButton(if (open) (if (en) "Close the list" else "Stäng listan")
-            else (if (en) "Choose currency (${all.size})" else "Välj valuta (${all.size})")) { open = !open }
-        if (open) {
-            androidx.compose.material3.OutlinedTextField(query, { query = it },
-                label = { Text(if (en) "Search code or name" else "Sök kod eller namn") }, singleLine = true, modifier = Modifier.fillMaxWidth())
-            val q = query.trim()
-            all.filter { q.isBlank() || it.first.contains(q, true) || it.second.contains(q, true) }.forEach { (code, name) ->
-                val on = code == selected
-                Row(
-                    Modifier.fillMaxWidth().clickable { onPick(code) }.padding(vertical = 8.dp),
-                    verticalAlignment = Alignment.CenterVertically,
-                ) {
-                    Text(code, color = if (on) c.accentInk else c.ink, fontFamily = androidx.compose.ui.text.font.FontFamily.Monospace,
-                        fontWeight = if (on) FontWeight.ExtraBold else FontWeight.Normal, modifier = Modifier.width(56.dp))
-                    Text(name, color = if (on) c.accentInk else c.ink, fontSize = 14.sp, modifier = Modifier.weight(1f))
-                    if (on) Text("✓", color = c.accentInk, fontWeight = FontWeight.ExtraBold)
-                }
+        // Sökrutan står alltid överst: skriv kod, namn eller land (t.ex. "eur", "dirham", "norsk") – träffarna visas direkt
+        androidx.compose.material3.OutlinedTextField(query, { query = it; showAll = false },
+            label = { Text(if (en) "Search currency (code or name)" else "Sök valuta (kod eller namn)") },
+            placeholder = { Text(if (en) "e.g. EUR, dollar, dirham" else "t.ex. EUR, dollar, dirham") },
+            singleLine = true, modifier = Modifier.fillMaxWidth(),
+            trailingIcon = { if (query.isNotEmpty()) androidx.compose.material3.TextButton(onClick = { query = "" }) { Text("✕", color = c.mute) } })
+        val q = query.trim()
+        val hits = when {
+            q.isNotBlank() -> all.filter { it.first.startsWith(q, true) } +
+                all.filter { !it.first.startsWith(q, true) && (it.first.contains(q, true) || it.second.contains(q, true)) }
+            showAll -> all
+            else -> all.filter { it.first in common }
+        }
+        if (q.isBlank() && !showAll) Label(if (en) "Common currencies – or search above" else "Vanliga valutor – eller sök ovan")
+        if (q.isNotBlank() && hits.isEmpty()) Label(if (en) "No currency matches \"$q\"." else "Ingen valuta matchar \"$q\".")
+        // Högst 12 träffar åt gången, så att man aldrig behöver scrolla långt
+        hits.take(if (showAll) hits.size else 12).forEach { (code, name) ->
+            val on = code == selected
+            Row(
+                Modifier.fillMaxWidth().clickable { onPick(code); query = ""; showAll = false }.padding(vertical = 8.dp),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                Text(code, color = if (on) c.accentInk else c.ink, fontFamily = androidx.compose.ui.text.font.FontFamily.Monospace,
+                    fontWeight = if (on) FontWeight.ExtraBold else FontWeight.Normal, modifier = Modifier.width(56.dp))
+                Text(name, color = if (on) c.accentInk else c.ink, fontSize = 14.sp, modifier = Modifier.weight(1f))
+                if (on) Text("✓", color = c.accentInk, fontWeight = FontWeight.ExtraBold)
             }
         }
+        if (q.isNotBlank() && hits.size > 12) Label(if (en) "${hits.size - 12} more – type more letters" else "${hits.size - 12} till – skriv fler bokstäver")
+        if (q.isBlank()) se.snc.uhmolah.ui.PlainButton(if (showAll) (if (en) "Show common only" else "Visa bara vanliga")
+            else (if (en) "Show all ${all.size} currencies" else "Visa alla ${all.size} valutor")) { showAll = !showAll }
     }
 }
