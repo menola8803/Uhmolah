@@ -109,16 +109,6 @@ fun HomeScreen(onStarted: () -> Unit, onSettings: () -> Unit, onArchive: () -> U
             Label(stringResource(R.string.next_serial))
             Text(next.toString(), color = c.accentInk, fontFamily = FontFamily.Monospace, fontSize = 18.sp)
         }
-        // Bokningar: nästa bokning, tryck för kalendern.
-        run {
-            val en = se.snc.uhmolah.AppSettings(ctx).language == "en"
-            val upcoming = remember { se.snc.uhmolah.storage.BookingStore(ctx).all()
-                .firstOrNull { !it.date.isBefore(java.time.LocalDate.now()) && it.status != se.snc.uhmolah.domain.Booking.Status.DONE } }
-            se.snc.uhmolah.ui.GoldOutlineButton(
-                (if (en) "Bookings" else "Bokningar") + (upcoming?.let { " · ${it.date.dayOfMonth}/${it.date.monthValue} ${it.from}" } ?: ""),
-                onClick = onBookings,
-            )
-        }
 
         Box(Modifier.fillMaxWidth(), contentAlignment = Alignment.Center) {
             Column(
@@ -138,10 +128,23 @@ fun HomeScreen(onStarted: () -> Unit, onSettings: () -> Unit, onArchive: () -> U
             Triple(Source.DUAL_VIDEO, R.string.src_video, se.snc.uhmolah.ui.SourceIcon.VIDEO),
             Triple(Source.MEDIA, R.string.src_media, se.snc.uhmolah.ui.SourceIcon.SCREEN),
         )
+        // Fyra rutor, två och två: Röst, Video / Skärm, Bokning (öppnar kalendern; visar nästa bokning).
+        val en = settings.language == "en"
+        val upcoming = remember { se.snc.uhmolah.storage.BookingStore(ctx).all()
+            .filter { !it.endDate.isBefore(java.time.LocalDate.now()) && it.status != se.snc.uhmolah.domain.Booking.Status.DONE }
+            .minByOrNull { it.date.atTime(it.from) } }
+        val bookingLabel = (if (en) "Booking" else "Bokning") +
+            (upcoming?.let { "\n" + "${it.date.dayOfMonth}/${it.date.monthValue}" + if (it.allDay) "" else " ${it.from}" } ?: "")
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            options.forEach { (s, label, icon) ->
+            options.take(2).forEach { (s, label, icon) ->
                 Choice(stringResource(label), source == s, Modifier.weight(1f).heightIn(min = 92.dp), icon = icon) { source = s; settings.source = s }
             }
+        }
+        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            options.drop(2).forEach { (s, label, icon) ->
+                Choice(stringResource(label), source == s, Modifier.weight(1f).heightIn(min = 92.dp), icon = icon) { source = s; settings.source = s }
+            }
+            Choice(bookingLabel, false, Modifier.weight(1f).heightIn(min = 92.dp), icon = se.snc.uhmolah.ui.SourceIcon.CALENDAR, onClick = onBookings)
         }
         Text(stringResource(when (source) {
             Source.DUAL_VIDEO -> R.string.src_video_sub

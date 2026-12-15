@@ -92,7 +92,7 @@ object Manual {
             "• Moms 25 % läggs på. Exempel: 12 min 30 s med 60 s informationstid = 12 minuter = 108 kr + 27 kr moms = 135 kr.",
         ),
         "Bokningar" to listOf(
-            "• Startsidan › Bokningar öppnar kalendern med vyerna Dag, Vecka och Månad. ‹ › bläddrar.",
+            "• Startsidan › Källa › Bokning (rutan med kalenderikonen bredvid Skärminspelning, visar nästa bokning) öppnar kalendern med vyerna Dag, Vecka och Månad. ‹ › bläddrar.",
             "• Dag: tryck en gång på en tid = en bokning på 1 timme därifrån. Håll in på starttiden, dra fingret till sluttiden och släpp = bokning för den tiden (15 minuter per steg). Boka hela dagen finns under tidslinjen.",
             "• Vecka och Månad: tryck på en dag = dagens vy. Håll in på startdagen, dra till slutdagen och släpp = bokning för hela dagarna. Boka hela veckan / hela månaden finns under kalendern.",
             "• Spara kalendern som CSV: alla bokningar sparas i en fil med eget nummer i egen mapp, t.ex. Download/Uhmolah/Booking/CAL-2026-000001/CAL-2026-000001-Bookings.csv (öppnas i Excel eller Google Kalkylark). Varje export får nytt nummer, så inget skrivs över. Filen kan delas direkt.",
@@ -203,7 +203,7 @@ object Manual {
             "• 25 % VAT is added. Example: 12 min 30 s with 60 s information period = 12 minutes = SEK 108 + SEK 27 VAT = SEK 135.",
         ),
         "Bookings" to listOf(
-            "• Start page › Bookings opens the calendar with the views Day, Week and Month. ‹ › browses.",
+            "• Start page › Source › Booking (the tile with the calendar icon next to Screen recording, shows the next booking) opens the calendar with the views Day, Week and Month. ‹ › browses.",
             "• Day: tap a time once = a 1-hour booking from there. Hold on the start time, drag your finger to the end time and release = a booking for that time (15-minute steps). Book the whole day is below the timeline.",
             "• Week and Month: tap a day = its day view. Hold on the start day, drag to the end day and release = a booking for the whole days. Book the whole week / whole month is below the calendar.",
             "• Save the calendar as CSV: all bookings are saved in a file with its own number in its own folder, e.g. Download/Uhmolah/Booking/CAL-2026-000001/CAL-2026-000001-Bookings.csv (opens in Excel or Google Sheets). Each export gets a new number, so nothing is overwritten. The file can be shared right away.",

@@ -263,7 +263,7 @@ fun androidx.compose.ui.Modifier.sideScrollbar(
 })
 
 /** Små linjeikoner för inspelningssätten (ritas i knappens textfärg). */
-enum class SourceIcon { MIC, VIDEO, SCREEN }
+enum class SourceIcon { MIC, VIDEO, SCREEN, CALENDAR }
 
 @Composable
 fun SourceIconView(icon: SourceIcon, color: androidx.compose.ui.graphics.Color, modifier: Modifier = Modifier.size(26.dp)) {
@@ -301,6 +301,15 @@ fun SourceIconView(icon: SourceIcon, color: androidx.compose.ui.graphics.Color, 
                 }
                 drawPath(tri, color)
                 drawArc(color, -50f, 100f, false, androidx.compose.ui.geometry.Offset(0.66f * w, 0.32f * h), androidx.compose.ui.geometry.Size(0.22f * w, 0.26f * h), style = st)
+            }
+            SourceIcon.CALENDAR -> {
+                // Kalender: blad, ringar, rubrikrad och en markerad dag
+                drawRoundRect(color, androidx.compose.ui.geometry.Offset(0.10f * w, 0.18f * h), androidx.compose.ui.geometry.Size(0.80f * w, 0.74f * h),
+                    androidx.compose.ui.geometry.CornerRadius(0.08f * w), style = st)
+                line(0.10f, 0.40f, 0.90f, 0.40f)
+                line(0.32f, 0.08f, 0.32f, 0.26f); line(0.68f, 0.08f, 0.68f, 0.26f)
+                drawRoundRect(color, androidx.compose.ui.geometry.Offset(0.56f * w, 0.56f * h), androidx.compose.ui.geometry.Size(0.20f * w, 0.20f * h),
+                    androidx.compose.ui.geometry.CornerRadius(0.03f * w))
             }
         }
     }
