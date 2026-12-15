@@ -158,6 +158,27 @@ fun DocRow(name: String, shareText: String, onOpen: () -> Unit, onShare: () -> U
     }
 }
 
+/**
+ * Av/på-knapp som syns tydligt i båda lägena: På = guldspår och mörk knopp, Av = ljus knopp på mörkt spår med
+ * guldkant. Texten "På"/"Av" står bredvid.
+ */
+@Composable
+fun GoldSwitch(checked: Boolean, onCheckedChange: (Boolean) -> Unit) {
+    val c = LocalUhm.current
+    val en = se.snc.uhmolah.AppSettings(androidx.compose.ui.platform.LocalContext.current).language == "en"
+    Row(verticalAlignment = Alignment.CenterVertically) {
+        Text(if (checked) (if (en) "On" else "På") else (if (en) "Off" else "Av"), color = if (checked) c.accentInk else c.mute,
+            fontWeight = FontWeight.Bold, fontSize = 13.sp, modifier = Modifier.padding(end = 8.dp))
+        androidx.compose.material3.Switch(
+            checked = checked, onCheckedChange = onCheckedChange,
+            colors = androidx.compose.material3.SwitchDefaults.colors(
+                checkedThumbColor = c.onGold, checkedTrackColor = c.gold, checkedBorderColor = c.gold,
+                uncheckedThumbColor = c.ink.copy(alpha = 0.85f), uncheckedTrackColor = c.surface, uncheckedBorderColor = c.gold.copy(alpha = 0.7f),
+            ),
+        )
+    }
+}
+
 /** Valbar ruta (källa, tema, språk, format). */
 @Composable
 fun Choice(text: String, selected: Boolean, modifier: Modifier = Modifier, singleLine: Boolean = false, icon: SourceIcon? = null, onClick: () -> Unit) {

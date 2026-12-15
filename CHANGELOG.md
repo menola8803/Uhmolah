@@ -2,6 +2,12 @@
 
 Varje avsnitt visas i appen under Uppdateringar, på svenska eller engelska efter appens språk. Svenska först, sedan rubriken ### English och samma punkter på engelska. Manualen i appen (ManualScreen.kt) och README uppdateras i samma version som funktionen.
 
+## 1.1.17
+- Av/på-knapparna syns tydligt i båda lägena (guld när på, ljus knopp med guldkant när av) och har texten På/Av bredvid – t.ex. Skatt att avsätta, Hela dagen, samtalsfrågan och widgeten
+
+### English
+- The on/off switches are clearly visible in both states (gold when on, light knob with a gold border when off) and show On/Off next to them – e.g. Tax to set aside, All day, the call question and the widget
+
 ## 1.1.16
 - Bokning: ⏸ Pausa / ▶ Fortsätt och ■ Stoppa och avsluta ligger direkt under timern (förut låg stopp längst ner, svår att hitta)
 - Pågående bokning i Arkivet och kalenderlistan: tiden och beloppet tickar, dubbeltryck på kortet stoppar timern manuellt

@@ -285,7 +285,7 @@ fun SettingsScreen(
                 UhmCard {
                     Row(verticalAlignment = Alignment.CenterVertically) {
                         Text(if (lang == "en") "Tax to set aside" else "Skatt att avsätta", fontWeight = FontWeight.ExtraBold, color = c.ink, modifier = Modifier.weight(1f))
-                        androidx.compose.material3.Switch(taxOn, { taxOn = it; savedMsg = null })
+                        se.snc.uhmolah.ui.GoldSwitch(taxOn, { taxOn = it; savedMsg = null })
                     }
                     if (taxOn) androidx.compose.material3.OutlinedTextField(taxPct, { v -> taxPct = v.filter(Char::isDigit).take(2); savedMsg = null },
                         label = { Text(if (lang == "en") "Tax %" else "Skatt %") }, singleLine = true, modifier = Modifier.fillMaxWidth(),
@@ -326,14 +326,14 @@ fun SettingsScreen(
                     Text(stringResource(R.string.ask_on_calls), color = c.ink, fontWeight = FontWeight.Bold)
                     Label(stringResource(R.string.ask_on_calls_sub))
                 }
-                androidx.compose.material3.Switch(askCalls, { askCalls = it; savedMsg = null })
+                se.snc.uhmolah.ui.GoldSwitch(askCalls, { askCalls = it; savedMsg = null })
             }
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Column(Modifier.weight(1f)) {
                     Text(stringResource(R.string.floating_widget), color = c.ink, fontWeight = FontWeight.Bold)
                     Label(stringResource(R.string.floating_widget_sub))
                 }
-                androidx.compose.material3.Switch(widgetOn, { widgetOn = it; savedMsg = null })
+                se.snc.uhmolah.ui.GoldSwitch(widgetOn, { widgetOn = it; savedMsg = null })
             }
             Label(stringResource(R.string.camera_choice))
                     se.snc.uhmolah.ui.EqualRow(8.dp) {
@@ -500,7 +500,7 @@ fun SignatureSetupScreen(onBack: () -> Unit) {
             Slider(value = s.sealRotationDeg, onValueChange = { s = s.copy(sealRotationDeg = it); status = null }, valueRange = -45f..45f)
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Text(stringResource(R.string.seal_over_signature), color = c.ink, modifier = Modifier.weight(1f))
-                Switch(checked = s.sealOverSignature, onCheckedChange = { s = s.copy(sealOverSignature = it); status = null })
+                se.snc.uhmolah.ui.GoldSwitch(s.sealOverSignature, { s = s.copy(sealOverSignature = it); status = null })
             }
         }
         Label(stringResource(R.string.one_signature_one_seal))

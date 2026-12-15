@@ -111,7 +111,7 @@ fun InfoMessageSettings(draft: InfoMessageDraft) {
                 Text(stringResource(R.string.info_message_follow), color = c.ink, fontWeight = FontWeight.Bold)
                 Label(stringResource(R.string.info_message_follow_sub))
             }
-            Switch(draft.follow, { draft.follow = it })
+            se.snc.uhmolah.ui.GoldSwitch(draft.follow, { draft.follow = it })
         }
     }
 
@@ -193,14 +193,14 @@ fun InfoMessageSettings(draft: InfoMessageDraft) {
                 Text(stringResource(R.string.info_message_auto), color = c.ink, fontWeight = FontWeight.Bold)
                 Label(stringResource(R.string.info_message_auto_sub))
             }
-            Switch(draft.auto, { draft.auto = it })
+            se.snc.uhmolah.ui.GoldSwitch(draft.auto, { draft.auto = it })
         }
         Row(verticalAlignment = Alignment.CenterVertically) {
             Column(Modifier.weight(1f)) {
                 Text(stringResource(R.string.info_message_speaker), color = c.ink, fontWeight = FontWeight.Bold)
                 Label(stringResource(R.string.info_message_speaker_sub))
             }
-            Switch(draft.speaker, { draft.speaker = it })
+            se.snc.uhmolah.ui.GoldSwitch(draft.speaker, { draft.speaker = it })
         }
     }
 }

@@ -653,7 +653,7 @@ fun BookingEditScreen(id: String?, draft: BookingDraft, onBack: () -> Unit, onSa
             }
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Text(tr("Hela dagen/dagarna", "All day / days"), color = c.ink, fontWeight = FontWeight.Bold, modifier = Modifier.weight(1f))
-                androidx.compose.material3.Switch(allDay, { allDay = it })
+                se.snc.uhmolah.ui.GoldSwitch(allDay, { allDay = it })
             }
             if (!allDay) se.snc.uhmolah.ui.EqualRow(8.dp) {
                 PlainButton(tr("Från ", "From ") + from, Modifier.weight(1f)) {
