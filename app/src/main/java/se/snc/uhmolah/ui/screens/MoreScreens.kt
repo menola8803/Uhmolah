@@ -296,6 +296,22 @@ fun ArchiveScreen(onBack: () -> Unit, onOpen: () -> Unit, onOpenBooking: (String
             Choice((if (en) "In progress" else "Pågående") + " (${ongoingBookings.size + ongoingCases.size})", ongoingTab, Modifier.weight(1f)) { ongoingTab = true }
             Choice((if (en) "Completed" else "Avklarade") + " (${doneBookings.size + doneCases.size})", !ongoingTab, Modifier.weight(1f)) { ongoingTab = false }
         }
+        // Överblick: hur många som är igång eller pausade och vad de är värda just nu (räknas upp varje sekund)
+        val activeB = bookings.filter { it.active }
+        if (ongoingTab && activeB.isNotEmpty()) {
+            var sec by remember { mutableStateOf(0) }
+            androidx.compose.runtime.LaunchedEffect(activeB.size) { while (true) { kotlinx.coroutines.delay(1000); sec++ } }
+            val now = java.time.LocalDateTime.now().also { sec }
+            se.snc.uhmolah.ui.UhmCard(highlight = true) {
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Text((if (en) "▶ ${activeB.count { it.status == se.snc.uhmolah.domain.Booking.Status.RUNNING }} running · ⏸ ${activeB.count { it.status == se.snc.uhmolah.domain.Booking.Status.PAUSED }} paused"
+                        else "▶ ${activeB.count { it.status == se.snc.uhmolah.domain.Booking.Status.RUNNING }} igång · ⏸ ${activeB.count { it.status == se.snc.uhmolah.domain.Booking.Status.PAUSED }} pausade"),
+                        color = c.ink, fontWeight = FontWeight.ExtraBold, modifier = Modifier.weight(1f))
+                    Text(Billing.formatSek(activeB.sumOf { it.total(now) }), color = c.accentInk, fontWeight = FontWeight.ExtraBold, fontSize = 20.sp)
+                }
+                Label(if (en) "Running total of all started bookings, incl. VAT" else "Löpande summa för alla startade bokningar, inkl. moms")
+            }
+        }
         val shownBookings = if (ongoingTab) ongoingBookings else doneBookings
         val shownCases = if (ongoingTab) ongoingCases else doneCases
         if (shownBookings.isEmpty() && shownCases.isEmpty()) Label(stringResource(R.string.nothing_yet))

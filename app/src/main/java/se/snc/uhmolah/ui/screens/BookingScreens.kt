@@ -476,15 +476,21 @@ fun BookingCard(b: Booking, docs: Int? = null, onStop: (() -> Unit)? = null, onD
         }
         Label(listOf(b.name, b.company + (if (b.orgNo.isNotBlank()) " (${b.orgNo})" else "")).filter { it.isNotBlank() }.joinToString(" · "))
         Label(listOf(b.place, b.assignment, if (b.ratePerHour > 0) Billing.formatSek(b.ratePerHour) + "/" + b.unitShort() else "").filter { it.isNotBlank() }.joinToString(" · "))
-        if (active) {
+        // Startad: tiden och priset räknas upp på kortet (stoppad: slutbeloppet)
+        if (b.status != Booking.Status.BOOKED) {
             val now = LocalDateTime.now().also { tick }
             val s = b.seconds(now)
             Row(verticalAlignment = Alignment.CenterVertically) {
-                Text((if (running) "● " else "⏸ ") + "%d:%02d:%02d".format(s / 3600, (s / 60) % 60, s % 60), color = if (running) c.record else c.accentInk, fontSize = 26.sp,
+                Text((if (running) "● " else if (b.status == Booking.Status.PAUSED) "⏸ " else "") + "%d:%02d:%02d".format(s / 3600, (s / 60) % 60, s % 60),
+                    color = if (running) c.record else if (active) c.accentInk else c.mute, fontSize = 24.sp,
                     fontWeight = FontWeight.ExtraBold, fontFamily = FontFamily.Monospace, modifier = Modifier.weight(1f))
-                Text(Billing.formatSek(b.total(now)), color = c.accentInk, fontWeight = FontWeight.ExtraBold)
+                Column(horizontalAlignment = Alignment.End) {
+                    Text(Billing.formatSek(b.total(now)), color = c.accentInk, fontWeight = FontWeight.ExtraBold, fontSize = 22.sp)
+                    Text(tr("inkl. moms", "incl. VAT"), color = c.mute, fontSize = 11.sp)
+                }
             }
-            Label(b.hoursText(isEn(ctx), now) + tr(" · inkl. moms", " · incl. VAT"))
+            Label("${b.startedHours(now)} × " + Billing.formatSek(b.ratePerHour) + "/" + b.unitShort() + " = " +
+                Billing.formatSek(b.amount(now)) + tr(" exkl. moms", " excl. VAT"))
         }
         // Vad ett tryck gör just nu
         if (onToggle != null) Text(when (b.status) {
