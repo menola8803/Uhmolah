@@ -36,10 +36,12 @@ class DocExporter(private val context: Context) {
         val rendered = (0 until pages.count).map { i -> renderPage(pages, i, items.filter { it.page == i }, record, company) }
         val draft = if (finished) "" else "_utkast"
         val name = "${baseName}_${record.serial}$draft"
-        // Valt format först (det är det som delas); PDF och DOCX sparas alltid också.
+        // Valt format först; PDF och DOCX sparas och delas alltid också.
         val chosen = make(format, rendered, pages, record, name)
-        listOf(ExportFormat.PDF, ExportFormat.DOCX).filter { it != format }.forEach { runCatching { make(it, rendered, pages, record, name) } }
-        return chosen
+        val extra = listOf(ExportFormat.PDF, ExportFormat.DOCX).filter { it != format }
+            .flatMap { runCatching { make(it, rendered, pages, record, name) }.getOrDefault(emptyList()) }
+        // Delas: valt format plus PDF och DOCX
+        return chosen + extra
     }
 
     private fun make(format: ExportFormat, rendered: List<Bitmap>, pages: Pages, record: CaseRecord, name: String): List<Uri> {

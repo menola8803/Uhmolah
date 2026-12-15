@@ -124,6 +124,16 @@ fun PlainButton(text: String, modifier: Modifier = Modifier, onClick: () -> Unit
     GoldOutlineButton(text, modifier, true, onClick)
 }
 
+/** Ett dokument i en lista: tryck på namnet för att öppna, ↗ Dela till höger. */
+@Composable
+fun DocRow(name: String, shareText: String, onOpen: () -> Unit, onShare: () -> Unit) {
+    val c = LocalUhm.current
+    Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+        PlainButton(name, Modifier.weight(1f), onOpen)
+        GoldOutlineButton("↗ $shareText", Modifier.width(96.dp), true, onShare)
+    }
+}
+
 /** Valbar ruta (källa, tema, språk, format). */
 @Composable
 fun Choice(text: String, selected: Boolean, modifier: Modifier = Modifier, singleLine: Boolean = false, icon: SourceIcon? = null, onClick: () -> Unit) {

@@ -328,6 +328,18 @@ fun DefaultContractScreen(invoice: Boolean = false, onBack: () -> Unit, onEdit: 
                 storage.findDemo(name)?.let { onEdit(it.toString()) } ?: run { status = ctx.getString(R.string.file_missing, name) }
             } else status = ctx.getString(R.string.export_failed, "")
         }
+        // Dela standarddokumentet som PDF och DOCX
+        PlainButton(stringResource(R.string.share) + " · PDF + DOCX") {
+            if (createDemoFiles(ctx, force = true)) {
+                val storage = se.snc.uhmolah.storage.CaseStorage(ctx)
+                val pdf = if (invoice) "Demo-" + se.snc.uhmolah.contract.InvoiceWriter.fileName(ctx, r)
+                    else "Demo-${se.snc.uhmolah.contract.ContractText.fileBase(r)}.pdf"
+                val names = listOf(pdf, pdf.removeSuffix(".pdf") + ".docx")
+                val uris = names.mapNotNull { storage.findDemo(it) }
+                if (uris.isEmpty()) status = ctx.getString(R.string.file_missing, names.joinToString())
+                else se.snc.uhmolah.contract.Sharer.share(ctx, uris, "*/*", pdf.removeSuffix(".pdf"))
+            } else status = ctx.getString(R.string.export_failed, "")
+        }
         if (status.isNotEmpty()) Label(status)
         if (invoice) se.snc.uhmolah.contract.InvoicePreview(r, company) else se.snc.uhmolah.contract.ContractPreview(r, company)
     }

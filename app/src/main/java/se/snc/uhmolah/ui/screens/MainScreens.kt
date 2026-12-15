@@ -281,7 +281,19 @@ fun FinishedScreen(onOpenContract: () -> Unit, onShare: () -> Unit, onHome: () -
         UhmCard {
             Text("Download/Uhmolah/${r.serial.caseFolderName}/", fontFamily = FontFamily.Monospace, fontSize = 11.sp, color = c.mute)
             Label(stringResource(R.string.tap_to_open))
-            (listOf("${se.snc.uhmolah.contract.ContractText.fileBase(r)}.pdf", "${se.snc.uhmolah.contract.ContractText.fileBase(r)}.docx", se.snc.uhmolah.contract.InvoiceWriter.fileName(ctx, r), se.snc.uhmolah.contract.InvoiceWriter.docxName(se.snc.uhmolah.contract.InvoiceWriter.fileName(ctx, r))) + r.files).forEach { name ->
+            val inv = se.snc.uhmolah.contract.InvoiceWriter.fileName(ctx, r)
+            val docNames = listOf("${se.snc.uhmolah.contract.ContractText.fileBase(r)}.pdf", "${se.snc.uhmolah.contract.ContractText.fileBase(r)}.docx",
+                inv, se.snc.uhmolah.contract.InvoiceWriter.docxName(inv))
+            fun share(names: List<String>) {
+                val uris = names.mapNotNull { storage.find(r.serial, it) }
+                if (uris.isEmpty()) { msg = ctx.getString(R.string.file_missing, names.joinToString()); return }
+                val mime = names.map { se.snc.uhmolah.storage.CaseStorage.mimeFor(it.substringAfterLast('.')) }.distinct().singleOrNull() ?: "*/*"
+                se.snc.uhmolah.contract.Sharer.share(ctx, uris, mime, if (names.size == 1) names[0] else r.serial.toString())
+            }
+            // Dokumenten (PDF och DOCX): öppna eller dela var för sig
+            docNames.forEach { name -> se.snc.uhmolah.ui.DocRow(name, stringResource(R.string.share), { open(name) }) { share(listOf(name)) } }
+            GoldButton(stringResource(R.string.share) + " · PDF + DOCX", Modifier.fillMaxWidth()) { share(docNames) }
+            r.files.forEach { name ->
                 Text(
                     "• $name", fontFamily = FontFamily.Monospace, fontSize = 12.sp, color = c.accentInk,
                     modifier = Modifier.fillMaxWidth().clickable { open(name) }.padding(vertical = 6.dp),

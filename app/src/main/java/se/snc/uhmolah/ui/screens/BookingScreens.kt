@@ -622,7 +622,14 @@ fun BookingDetailScreen(id: String, onBack: () -> Unit, onOpenPdf: (Uri, String)
         val docs = files.filter { it.name.endsWith(".pdf") || it.name.endsWith(".docx") }.sortedBy { it.name }
         if (docs.isNotEmpty()) UhmCard {
             Label(tr("Dokument · PDF och DOCX", "Documents · PDF and DOCX"))
-            docs.forEach { f -> PlainButton(f.name) { if (f.name.endsWith(".pdf")) onOpenPdf(f.uri, f.name) else open(ctx, f.uri, f.mime) } }
+            docs.forEach { f ->
+                se.snc.uhmolah.ui.DocRow(f.name, tr("Dela", "Share"), { if (f.name.endsWith(".pdf")) onOpenPdf(f.uri, f.name) else open(ctx, f.uri, f.mime) }) {
+                    Sharer.share(ctx, listOf(f.uri), f.mime, f.name)
+                }
+            }
+            GoldButton(tr("Dela alla dokument · PDF + DOCX", "Share all documents · PDF + DOCX"), Modifier.fillMaxWidth()) {
+                Sharer.share(ctx, docs.map { it.uri }, "*/*", booking.id)
+            }
         }
         if (booking.status == Booking.Status.DONE) PlainButton(tr("Skapa dokumenten igen", "Create the documents again"), Modifier.fillMaxWidth()) {
             busy = true
