@@ -263,7 +263,7 @@ fun SettingsScreen(
                         Text(stringResource(R.string.info_period), fontWeight = FontWeight.ExtraBold, color = c.ink, modifier = Modifier.weight(1f))
                         Text("$infoSec s", color = c.accentInk, fontWeight = FontWeight.ExtraBold)
                     }
-                    Slider(value = infoSec.toFloat(), onValueChange = { infoSec = it.toInt(); savedMsg = null },
+                    Slider(colors = se.snc.uhmolah.ui.goldSliderColors(), value = infoSec.toFloat(), onValueChange = { infoSec = it.toInt(); savedMsg = null },
                         valueRange = 0f..60f, steps = 11)
                     Label(stringResource(R.string.info_period_sub))
                 }
@@ -493,11 +493,11 @@ fun SignatureSetupScreen(onBack: () -> Unit) {
                 TextButton(onClick = { pickSeal.launch("image/png") }) { Text(stringResource(R.string.upload_png), color = c.accentInk) }
             }
             Label(stringResource(R.string.seal_size, s.sealSizePx))
-            Slider(value = s.sealSizePx.toFloat(), onValueChange = { s = s.copy(sealSizePx = it.toInt()); status = null }, valueRange = 40f..160f)
+            Slider(colors = se.snc.uhmolah.ui.goldSliderColors(), value = s.sealSizePx.toFloat(), onValueChange = { s = s.copy(sealSizePx = it.toInt()); status = null }, valueRange = 40f..160f)
             Label(stringResource(R.string.seal_opacity, (s.sealOpacity * 100).toInt()))
-            Slider(value = s.sealOpacity, onValueChange = { s = s.copy(sealOpacity = it); status = null }, valueRange = 0.1f..1f)
+            Slider(colors = se.snc.uhmolah.ui.goldSliderColors(), value = s.sealOpacity, onValueChange = { s = s.copy(sealOpacity = it); status = null }, valueRange = 0.1f..1f)
             Label(stringResource(R.string.seal_rotation, s.sealRotationDeg.toInt()))
-            Slider(value = s.sealRotationDeg, onValueChange = { s = s.copy(sealRotationDeg = it); status = null }, valueRange = -45f..45f)
+            Slider(colors = se.snc.uhmolah.ui.goldSliderColors(), value = s.sealRotationDeg, onValueChange = { s = s.copy(sealRotationDeg = it); status = null }, valueRange = -45f..45f)
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Text(stringResource(R.string.seal_over_signature), color = c.ink, modifier = Modifier.weight(1f))
                 se.snc.uhmolah.ui.GoldSwitch(s.sealOverSignature, { s = s.copy(sealOverSignature = it); status = null })
@@ -669,7 +669,7 @@ fun UpdateScreen(onBack: () -> Unit) {
                     Label(stringResource(R.string.whats_new))
                     Text(r.notes, color = c.ink, fontSize = 14.sp)
                 }
-                if (progress >= 0f) LinearProgressIndicator(progress = { progress }, modifier = Modifier.fillMaxWidth())
+                if (progress >= 0f) LinearProgressIndicator(progress = { progress }, modifier = Modifier.fillMaxWidth(), color = c.gold, trackColor = c.mute.copy(alpha = 0.35f))
                 GoldButton(stringResource(R.string.download_install), enabled = progress < 0f) {
                     scope.launch {
                         progress = 0f

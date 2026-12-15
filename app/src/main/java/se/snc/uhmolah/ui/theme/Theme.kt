@@ -33,12 +33,24 @@ val LocalUhm = staticCompositionLocalOf { LightUhm }
 @Composable
 fun UhmolahTheme(dark: Boolean, content: @Composable () -> Unit) {
     val c = if (dark) DarkUhm else LightUhm
+    // Alla Material-färger satta, så att inga reglage blir mörkt-på-mörkt (av-lägen, kryssrutor, reglage, fältkanter)
+    val mid = c.mute.copy(alpha = 0.55f)
     val scheme = if (dark) darkColorScheme(
-        primary = c.gold, onPrimary = c.onGold, background = c.ground, onBackground = c.ink,
-        surface = c.surface, onSurface = c.ink, outline = c.line, secondary = c.accentInk,
+        primary = c.gold, onPrimary = c.onGold, primaryContainer = c.gold.copy(alpha = 0.25f), onPrimaryContainer = c.ink,
+        secondary = c.accentInk, onSecondary = c.onGold, secondaryContainer = mid, onSecondaryContainer = c.ink,
+        tertiary = c.gold, onTertiary = c.onGold,
+        background = c.ground, onBackground = c.ink, surface = c.surface, onSurface = c.ink,
+        surfaceVariant = c.subtle, onSurfaceVariant = c.mute, surfaceContainerHighest = mid, surfaceContainerHigh = c.subtle,
+        surfaceContainer = c.surface, surfaceContainerLow = c.surface, surfaceContainerLowest = c.ground,
+        outline = mid, outlineVariant = c.line, error = c.warn,
     ) else lightColorScheme(
-        primary = c.gold, onPrimary = c.onGold, background = c.ground, onBackground = c.ink,
-        surface = c.surface, onSurface = c.ink, outline = c.line, secondary = c.accentInk,
+        primary = c.gold, onPrimary = c.onGold, primaryContainer = c.gold.copy(alpha = 0.25f), onPrimaryContainer = c.ink,
+        secondary = c.accentInk, onSecondary = Color.White, secondaryContainer = mid, onSecondaryContainer = c.ink,
+        tertiary = c.gold, onTertiary = c.onGold,
+        background = c.ground, onBackground = c.ink, surface = c.surface, onSurface = c.ink,
+        surfaceVariant = c.subtle, onSurfaceVariant = c.mute, surfaceContainerHighest = mid, surfaceContainerHigh = c.subtle,
+        surfaceContainer = c.surface, surfaceContainerLow = c.surface, surfaceContainerLowest = c.ground,
+        outline = mid, outlineVariant = c.line, error = c.warn,
     )
     androidx.compose.runtime.CompositionLocalProvider(LocalUhm provides c) {
         MaterialTheme(colorScheme = scheme, content = content)

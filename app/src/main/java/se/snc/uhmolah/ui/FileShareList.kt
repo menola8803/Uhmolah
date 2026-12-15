@@ -45,13 +45,13 @@ fun FileShareList(files: List<CaseStorage.CaseFile>, title: String, onOpen: (Cas
         Row(Modifier.fillMaxWidth().clickable {
             if (picked.size == files.size) picked.clear() else { picked.clear(); picked.addAll(files.map { it.uri }) }
         }, verticalAlignment = Alignment.CenterVertically) {
-            Checkbox(picked.size == files.size, null, colors = CheckboxDefaults.colors(checkedColor = c.gold, checkmarkColor = c.onGold))
+            Checkbox(picked.size == files.size, null, colors = goldCheckboxColors())
             Label(if (en) "Select all" else "Markera alla")
         }
         files.forEach { f ->
             Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(4.dp)) {
                 Checkbox(f.uri in picked, { on -> if (on) picked.add(f.uri) else picked.remove(f.uri) },
-                    colors = CheckboxDefaults.colors(checkedColor = c.gold, checkmarkColor = c.onGold))
+                    colors = goldCheckboxColors())
                 Column(Modifier.weight(1f).clickable { onOpen(f) }) {
                     Text(f.name, color = c.accentInk, fontFamily = FontFamily.Monospace, fontSize = 12.sp, maxLines = 2, overflow = TextOverflow.Ellipsis)
                     if (f.sizeBytes > 0) Label(if (f.sizeBytes > 1024 * 1024) "%.1f MB".format(f.sizeBytes / 1048576.0) else "${(f.sizeBytes / 1024).coerceAtLeast(1)} kB")

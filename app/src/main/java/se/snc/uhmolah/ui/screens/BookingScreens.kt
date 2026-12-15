@@ -498,7 +498,7 @@ fun DeleteDialog(title: String, folder: String, fileCount: Int, deleteFilesDefau
                 Text(trc(ctx, "Den tas bort ur listan. Det går inte att ångra.", "It is removed from the list. This cannot be undone."), color = c.ink, fontSize = 14.sp)
                 if (fileCount > 0) Row(Modifier.fillMaxWidth().clickable { withFiles = !withFiles }, verticalAlignment = Alignment.CenterVertically) {
                     androidx.compose.material3.Checkbox(withFiles, null,
-                        colors = androidx.compose.material3.CheckboxDefaults.colors(checkedColor = c.warn, checkmarkColor = c.onGold))
+                        colors = se.snc.uhmolah.ui.goldCheckboxColors())
                     Text(trc(ctx, "Ta även bort filerna ($fileCount) i $folder", "Also delete the files ($fileCount) in $folder"), color = c.ink, fontSize = 13.sp)
                 }
                 if (fileCount > 0 && !withFiles) Text(trc(ctx, "Filerna finns kvar i mappen.", "The files stay in the folder."), color = c.mute, fontSize = 12.sp)

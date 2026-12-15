@@ -3,9 +3,11 @@
 Varje avsnitt visas i appen under Uppdateringar, på svenska eller engelska efter appens språk. Svenska först, sedan rubriken ### English och samma punkter på engelska. Manualen i appen (ManualScreen.kt) och README uppdateras i samma version som funktionen.
 
 ## 1.1.17
+- Alla reglage syns tydligt i både ljust och mörkt tema: kryssrutor med guldram, skjutreglage med synligt spår, fältkanter och förloppsindikator
 - Av/på-knapparna syns tydligt i båda lägena (guld när på, ljus knopp med guldkant när av) och har texten På/Av bredvid – t.ex. Skatt att avsätta, Hela dagen, samtalsfrågan och widgeten
 
 ### English
+- All controls are clearly visible in both light and dark theme: checkboxes with a gold frame, sliders with a visible track, field borders and the progress bar
 - The on/off switches are clearly visible in both states (gold when on, light knob with a gold border when off) and show On/Off next to them – e.g. Tax to set aside, All day, the call question and the widget
 
 ## 1.1.16

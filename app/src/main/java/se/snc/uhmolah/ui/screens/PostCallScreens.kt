@@ -232,11 +232,10 @@ private fun MediaPlayers(r: CaseRecord, withDocuments: Boolean = false) {
                 }
                 val here = if (loaded == f.name) posMs else 0
                 if (durMs > 0) {
-                    androidx.compose.material3.Slider(
+                    androidx.compose.material3.Slider(colors = se.snc.uhmolah.ui.goldSliderColors(),
                         value = here.coerceIn(0, durMs).toFloat(),
                         onValueChange = { v -> load(f)?.seekTo(v.toInt()); posMs = v.toInt() },
                         valueRange = 0f..durMs.toFloat(),
-                        colors = androidx.compose.material3.SliderDefaults.colors(thumbColor = c.gold, activeTrackColor = c.gold, inactiveTrackColor = c.line),
                     )
                     fun mmss(ms: Int) = "%d:%02d".format(ms / 60000, (ms / 1000) % 60)
                     Row { Label(mmss(here)); Spacer(Modifier.weight(1f)); Label(mmss(durMs)) }

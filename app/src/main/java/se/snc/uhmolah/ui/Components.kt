@@ -179,6 +179,21 @@ fun GoldSwitch(checked: Boolean, onCheckedChange: (Boolean) -> Unit) {
     }
 }
 
+/** Reglage i guld med tydligt spår även till höger om knoppen. */
+@Composable
+fun goldSliderColors() = LocalUhm.current.let { c ->
+    androidx.compose.material3.SliderDefaults.colors(
+        thumbColor = c.gold, activeTrackColor = c.gold, inactiveTrackColor = c.mute.copy(alpha = 0.45f),
+        activeTickColor = c.onGold, inactiveTickColor = c.ink.copy(alpha = 0.6f),
+    )
+}
+
+/** Kryssruta: guld när ikryssad, tydlig ram när inte. */
+@Composable
+fun goldCheckboxColors() = LocalUhm.current.let { c ->
+    androidx.compose.material3.CheckboxDefaults.colors(checkedColor = c.gold, checkmarkColor = c.onGold, uncheckedColor = c.gold.copy(alpha = 0.8f))
+}
+
 /** Valbar ruta (källa, tema, språk, format). */
 @Composable
 fun Choice(text: String, selected: Boolean, modifier: Modifier = Modifier, singleLine: Boolean = false, icon: SourceIcon? = null, onClick: () -> Unit) {
