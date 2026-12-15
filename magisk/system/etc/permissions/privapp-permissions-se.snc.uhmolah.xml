@@ -1,8 +1,9 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Lets Uhmolah, as a system app, record call audio (both parties). -->
+<!-- Lets Uhmolah, as a system app, record call audio (both parties) and know when an outgoing call is answered. -->
 <permissions>
     <privapp-permissions package="se.snc.uhmolah">
         <permission name="android.permission.CAPTURE_AUDIO_OUTPUT" />
         <permission name="android.permission.CAPTURE_VOICE_COMMUNICATION_OUTPUT" />
+        <permission name="android.permission.READ_PRECISE_PHONE_STATE" />
     </privapp-permissions>
 </permissions>

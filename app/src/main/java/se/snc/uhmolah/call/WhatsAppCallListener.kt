@@ -49,11 +49,21 @@ class WhatsAppCallListener : NotificationListenerService() {
         return text.contains("video", ignoreCase = true)
     }
 
+    /** WhatsApp-notisen säger att det ringer upp / ringer (svenska, engelska och några fler språk). */
+    private fun isRingingText(sbn: StatusBarNotification): Boolean {
+        val x = sbn.notification.extras
+        val t = listOf(Notification.EXTRA_TEXT, Notification.EXTRA_SUB_TEXT, Notification.EXTRA_BIG_TEXT)
+            .joinToString(" ") { x.getCharSequence(it)?.toString().orEmpty() }.lowercase()
+        return RINGING_WORDS.any { t.contains(it) }
+    }
+
     override fun onNotificationPosted(sbn: StatusBarNotification) {
         if (!isWhatsAppCall(sbn)) return
         val current = RecordingSession.current.value
         // Första samtalsnotisen avgör riktningen: ringer (inkommande) eller pågående direkt (uppringt).
         if (CallInfo.whatsAppIncoming == null) CallInfo.whatsAppIncoming = !isConnected(sbn)
+        val ringingText = isRingingText(sbn)
+        if (ringingText) CallInfo.whatsAppRingingSeen = true
         // Samtalsmenyn ovanpå WhatsApp (Starta timer, Info, Stoppa), som vid telefonsamtal.
         run {
             val t = sbn.notification.extras.getCharSequence(Notification.EXTRA_TITLE)?.toString()?.trim()
@@ -68,7 +78,13 @@ class WhatsAppCallListener : NotificationListenerService() {
                 if (current.channel != ch) RecordingSession.update { it.copy(channel = ch) }
             }
             // Ärendet startades medan det ringde: samtalet är nu besvarat.
-            if (current.source == Source.APP_CALL && current.waitingForAnswer && isConnected(sbn)) RecorderService.answered(this)
+            if (current.source == Source.APP_CALL && current.waitingForAnswer) {
+                val answered = if (current.incoming == false)
+                    // Uppringt: besvarat när notisen inte längre säger "ringer upp" (eller visar tid).
+                    !ringingText && (CallInfo.whatsAppRingingSeen || sbn.notification.extras.getBoolean(Notification.EXTRA_SHOW_CHRONOMETER, false))
+                else isConnected(sbn)
+                if (answered) RecorderService.answered(this)
+            }
             return
         }
         if (!se.snc.uhmolah.AppSettings(this).askOnCalls) return
@@ -111,6 +127,7 @@ class WhatsAppCallListener : NotificationListenerService() {
             getSystemService(NotificationManager::class.java).cancel(Notifications.ID_CALL)
             CallMenu.hide(this)
             CallInfo.whatsAppIncoming = null
+            CallInfo.whatsAppRingingSeen = false
             val cur = RecordingSession.current.value
             if (cur?.source == Source.APP_CALL) {
                 if (cur.waitingForAnswer) RecorderService.cancelUnanswered(this) else RecorderService.stop(this)
@@ -126,5 +143,11 @@ class WhatsAppCallListener : NotificationListenerService() {
             val me = ComponentName(context, WhatsAppCallListener::class.java).flattenToString()
             return flat.split(':').any { it == me }
         }
+
+        private val RINGING_WORDS = listOf(
+            "calling", "ringing", "connecting", "ringer", "ringer upp", "ansluter", "rings",
+            "llamando", "sonando", "appel en cours", "sonnerie", "anrufen", "klingelt", "chiamata",
+            "يتصل", "جارٍ الاتصال", "يرن", "звоним", "вызов",
+        )
     }
 }

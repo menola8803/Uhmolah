@@ -72,6 +72,45 @@ class RecorderService : LifecycleService() {
         autoInfoMessage(updated)
     }
 
+    // ---- Utgående samtal: vänta på svar ----
+
+    private var preciseWatcher: se.snc.uhmolah.call.PreciseCallWatcher? = null
+
+    private fun canWatchPrecise() =
+        checkSelfPermission("android.permission.READ_PRECISE_PHONE_STATE") == android.content.pm.PackageManager.PERMISSION_GRANTED
+
+    /**
+     * Telefon: exakt samtalsläge (systemapp). "Pågår" (ACTIVE) = besvarat. Kommer inget besked inom 3 s
+     * startar timern direkt, som förut, så att inget samtal går förlorat.
+     * WhatsApp: notisen visar "ringer upp" tills motparten svarar (WhatsAppCallListener). Har den inte visat
+     * det inom 3 s startar timern direkt.
+     */
+    @Suppress("DEPRECATION")
+    private fun watchOutgoingAnswer(source: Source) {
+        var heard = false
+        if (source == Source.PHONE_CALL) runCatching {
+            val tm = getSystemService(android.telephony.TelephonyManager::class.java)
+            val w = se.snc.uhmolah.call.PreciseCallWatcher(mainExecutor) { state ->
+                heard = true
+                if (state == se.snc.uhmolah.call.PreciseCallWatcher.STATE_ACTIVE) { answered(); stopPreciseWatch() }
+            }
+            tm.listen(w, se.snc.uhmolah.call.PreciseCallWatcher.LISTEN_PRECISE_CALL_STATE)
+            preciseWatcher = w
+        }
+        handler.postDelayed({
+            val r = RecordingSession.current.value ?: return@postDelayed
+            if (!r.waitingForAnswer) return@postDelayed
+            val noSignal = if (source == Source.PHONE_CALL) !heard else !se.snc.uhmolah.call.CallInfo.whatsAppRingingSeen
+            if (noSignal) { stopPreciseWatch(); answered() }
+        }, 3000)
+    }
+
+    @Suppress("DEPRECATION")
+    private fun stopPreciseWatch() {
+        preciseWatcher?.let { w -> runCatching { getSystemService(android.telephony.TelephonyManager::class.java).listen(w, 0) } }
+        preciseWatcher = null
+    }
+
     /** Informationsmeddelandet automatiskt vid telefon- och WhatsApp-samtal (Inställningar › Debitering). */
     private fun autoInfoMessage(r: CaseRecord) {
         if ((r.source == Source.PHONE_CALL || r.source == Source.APP_CALL) && !r.waitingForAnswer &&
@@ -80,6 +119,7 @@ class RecorderService : LifecycleService() {
 
     /** Samtalet besvarades inte: inget ärende, inga filer, inga dokument. */
     private fun cancelUnanswered() {
+        stopPreciseWatch()
         val r = RecordingSession.current.value ?: run { stopSelf(); return }
         if (!r.waitingForAnswer) return
         handler.removeCallbacksAndMessages(null)
@@ -119,7 +159,7 @@ class RecorderService : LifecycleService() {
                 Source.valueOf(intent.getStringExtra(EXTRA_SOURCE) ?: Source.MICROPHONE.name),
                 intent.getStringExtra(EXTRA_PHONE),
                 manual = intent.getBooleanExtra(EXTRA_MANUAL, false),
-                armed = intent.getBooleanExtra(EXTRA_ARMED, false),
+                armedIn = intent.getBooleanExtra(EXTRA_ARMED, false),
                 name = intent.getStringExtra(EXTRA_NAME),
             )
             ACTION_SET_PHONE -> intent.getStringExtra(EXTRA_PHONE)?.takeIf { it.isNotBlank() }?.let { p ->
@@ -144,8 +184,12 @@ class RecorderService : LifecycleService() {
         return START_NOT_STICKY
     }
 
-    private fun start(source: Source, phone: String?, manual: Boolean = false, armed: Boolean = false, name: String? = null) {
+    private fun start(source: Source, phone: String?, manual: Boolean = false, armedIn: Boolean = false, name: String? = null) {
         if (RecordingSession.isRecording) return
+        // Utgående samtal (telefon och WhatsApp): timern startar först när motparten svarar.
+        val outgoing = (source == Source.PHONE_CALL && !armedIn && se.snc.uhmolah.call.CallInfo.phoneIncoming == false) ||
+            (source == Source.APP_CALL && !armedIn && se.snc.uhmolah.call.CallInfo.whatsAppIncoming == false)
+        val armed = armedIn || (outgoing && (source == Source.APP_CALL || canWatchPrecise()))
         // Notisen kan ta bort sig själv först när tjänsten har tagit över.
         getSystemService(android.app.NotificationManager::class.java).cancel(Notifications.ID_CALL)
         val serial = SerialStore(this).takeNext()
@@ -153,11 +197,12 @@ class RecorderService : LifecycleService() {
             waitingForAnswer = armed, infoSeconds = se.snc.uhmolah.AppSettings(this).infoSeconds,
             counterpartName = name.orEmpty(),
             incoming = when (source) {
-                Source.PHONE_CALL -> if (armed) true else se.snc.uhmolah.call.CallInfo.phoneIncoming
-                Source.APP_CALL -> if (armed) true else se.snc.uhmolah.call.CallInfo.whatsAppIncoming
+                Source.PHONE_CALL -> if (armedIn) true else se.snc.uhmolah.call.CallInfo.phoneIncoming
+                Source.APP_CALL -> if (armedIn) true else se.snc.uhmolah.call.CallInfo.whatsAppIncoming
                 else -> null
             })
         RecordingSession.start(record)
+        if (outgoing && armed) watchOutgoingAnswer(source)
         autoInfoMessage(record)
         Place.lookup(this) { place -> RecordingSession.update { it.copy(place = place) } }
 
@@ -339,6 +384,7 @@ class RecorderService : LifecycleService() {
     private var screenUri: Uri? = null
 
     private fun stopAndFinish() {
+        stopPreciseWatch()
         val current = RecordingSession.current.value ?: run { stopSelf(); return }
         InfoMessagePlayer.stop(this)
         // Telefonnummer som saknas (utgående samtal, eller numret kom för sent): senaste samtalet i samtalsloggen.

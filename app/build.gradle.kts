@@ -61,6 +61,8 @@ android {
 }
 
 dependencies {
+    // Bara för kompilering: PreciseCallState (när ett utgående samtal besvaras).
+    compileOnly(project(":stubs"))
     implementation(libs.androidx.core.ktx)
     implementation(libs.androidx.appcompat)
     implementation(libs.androidx.lifecycle.runtime.ktx)

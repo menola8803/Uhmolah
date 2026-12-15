@@ -16,3 +16,4 @@ dependencyResolutionManagement {
 
 rootProject.name = "Uhmolah"
 include(":app")
+include(":stubs")

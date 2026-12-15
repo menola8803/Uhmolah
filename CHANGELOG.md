@@ -2,6 +2,16 @@
 
 Varje avsnitt visas i appen under Uppdateringar, på svenska eller engelska efter appens språk. Svenska först, sedan rubriken ### English och samma punkter på engelska. Manualen i appen (ManualScreen.kt) och README uppdateras i samma version som funktionen.
 
+## 1.1.14
+
+- Utgående samtal (telefon och WhatsApp): timern startar när motparten svarar, inte när du ringer upp; ringtiden debiteras inte. Ett uppringt samtal som inte besvaras tas bort. Kräver rotmodulen 1.1.14 (uppdatera modulen och starta om). Ger telefonen inget besked startar timern direkt som förut
+- Avtalet, punkt 3.3: vid samtal startar timern när samtalet besvaras
+
+### English
+
+- Outgoing calls (phone and WhatsApp): the timer starts when the other party answers, not when you dial; ringing time is not charged. A placed call that is not answered is removed. Requires root module 1.1.14 (update the module and reboot). If the phone gives no signal, the timer starts at once as before
+- The agreement, section 3.3: for calls, the timer starts when the call is answered
+
 ## 1.1.13
 
 - Informationsmeddelandets text kan ändras (✎ Text), sparas, ångras och återställas till originalet; ny standardtext ("Hi. … please end this conversation now …")
