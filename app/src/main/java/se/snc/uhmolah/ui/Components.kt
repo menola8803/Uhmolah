@@ -189,8 +189,9 @@ fun DocRow(name: String, shareText: String, onOpen: () -> Unit, onShare: () -> U
             contentPadding = androidx.compose.foundation.layout.PaddingValues(horizontal = 12.dp, vertical = 6.dp),
             colors = ButtonDefaults.outlinedButtonColors(containerColor = c.surface, contentColor = c.accentInk),
         ) {
-            Text(base, fontWeight = FontWeight.Bold, fontSize = 13.sp, maxLines = 1, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis,
-                modifier = Modifier.weight(1f))
+            // Bryts bara efter "_" (t.ex. "Booking_" / "BKG-2026-000001"), aldrig inne i numret: bindestreck görs icke-brytande
+            Text(base.replace("-", "\u2011").replace("_", "_\u200B"), fontWeight = FontWeight.Bold, fontSize = 13.sp, maxLines = 2,
+                lineHeight = 16.sp, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis, modifier = Modifier.weight(1f))
             if (ext.isNotEmpty()) Text(ext, color = c.onGold, fontSize = 11.sp, fontWeight = FontWeight.ExtraBold,
                 modifier = Modifier.padding(start = 6.dp).background(c.gold, RoundedCornerShape(6.dp)).padding(horizontal = 6.dp, vertical = 2.dp))
         }
