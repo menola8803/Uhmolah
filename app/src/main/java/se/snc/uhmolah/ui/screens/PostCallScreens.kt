@@ -158,7 +158,7 @@ private fun MediaPlayers(r: CaseRecord, withDocuments: Boolean = false) {
                         runCatching { ctx.startActivity(view) }
                     },
                     contentAlignment = Alignment.Center,
-                ) { Text("▤", color = c.gold, fontWeight = FontWeight.ExtraBold) }
+                ) { Text("▤", color = c.accentInk, fontWeight = FontWeight.ExtraBold) }
                 Column(Modifier.weight(1f)) {
                     Text(f.name, color = c.ink, fontFamily = FontFamily.Monospace, fontSize = 12.sp)
                     Label(stringResource(R.string.document_file) + " · " +
@@ -212,7 +212,7 @@ private fun MediaPlayers(r: CaseRecord, withDocuments: Boolean = false) {
                         }
                     },
                     contentAlignment = Alignment.Center,
-                ) { Text(if (playing == f.name) "❚❚" else "▶", color = c.gold, fontWeight = FontWeight.ExtraBold) }
+                ) { Text(if (playing == f.name) "❚❚" else "▶", color = c.accentInk, fontWeight = FontWeight.ExtraBold) }
                 Column(Modifier.weight(1f)) {
                     Text(f.name, color = c.ink, fontFamily = FontFamily.Monospace, fontSize = 12.sp)
                     Label("${kind.label(if (AppSettings(ctx).language == "en") "en" else "sv")} · " +

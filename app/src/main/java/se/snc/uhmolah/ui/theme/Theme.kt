@@ -44,7 +44,8 @@ fun UhmolahTheme(dark: Boolean, content: @Composable () -> Unit) {
         surfaceContainer = c.surface, surfaceContainerLow = c.surface, surfaceContainerLowest = c.ground,
         outline = mid, outlineVariant = c.line, error = c.warn,
     ) else lightColorScheme(
-        primary = c.gold, onPrimary = c.onGold, primaryContainer = c.gold.copy(alpha = 0.25f), onPrimaryContainer = c.ink,
+        // Ljust tema: mörkare guld som huvudfärg, så att fokuserade fält, ledtexter och markeringar syns på vit bakgrund
+        primary = c.accentInk, onPrimary = Color.White, primaryContainer = c.gold.copy(alpha = 0.25f), onPrimaryContainer = c.ink,
         secondary = c.accentInk, onSecondary = Color.White, secondaryContainer = mid, onSecondaryContainer = c.ink,
         tertiary = c.gold, onTertiary = c.onGold,
         background = c.ground, onBackground = c.ink, surface = c.surface, onSurface = c.ink,

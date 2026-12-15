@@ -120,7 +120,8 @@ fun GoldOutlineButton(text: String, modifier: Modifier = Modifier, enabled: Bool
         onClick = onClick, enabled = enabled,
         modifier = modifier.fillRowHeight(LocalFillHeight.current).heightIn(min = 52.dp).fillMaxWidth(),
         shape = RoundedCornerShape(22.dp),
-        border = BorderStroke(1.5.dp, c.gold.copy(alpha = if (enabled) 0.7f else 0.3f)),
+        // Ljust tema: mörkare guldkant så att knappen syns på ljus bakgrund
+        border = BorderStroke(1.5.dp, (if (dark) c.gold else c.accentInk).copy(alpha = if (enabled) (if (dark) 0.7f else 0.6f) else 0.3f)),
         colors = ButtonDefaults.outlinedButtonColors(
             containerColor = if (dark) c.surface else c.gold.copy(alpha = 0.08f),
             contentColor = if (dark) c.gold else c.accentInk,
@@ -171,9 +172,13 @@ fun GoldSwitch(checked: Boolean, onCheckedChange: (Boolean) -> Unit) {
             fontWeight = FontWeight.Bold, fontSize = 13.sp, modifier = Modifier.padding(end = 8.dp))
         androidx.compose.material3.Switch(
             checked = checked, onCheckedChange = onCheckedChange,
-            colors = androidx.compose.material3.SwitchDefaults.colors(
+            colors = if (c.ground.luminance() < 0.5f) androidx.compose.material3.SwitchDefaults.colors(
                 checkedThumbColor = c.onGold, checkedTrackColor = c.gold, checkedBorderColor = c.gold,
                 uncheckedThumbColor = c.ink.copy(alpha = 0.85f), uncheckedTrackColor = c.surface, uncheckedBorderColor = c.gold.copy(alpha = 0.7f),
+            ) else androidx.compose.material3.SwitchDefaults.colors(
+                // Ljust tema: på = mörkare guld med vit knopp, av = grå knopp på ljust spår med mörkare guldkant
+                checkedThumbColor = androidx.compose.ui.graphics.Color.White, checkedTrackColor = c.accentInk, checkedBorderColor = c.accentInk,
+                uncheckedThumbColor = c.mute, uncheckedTrackColor = c.subtle, uncheckedBorderColor = c.accentInk.copy(alpha = 0.8f),
             ),
         )
     }
@@ -182,8 +187,10 @@ fun GoldSwitch(checked: Boolean, onCheckedChange: (Boolean) -> Unit) {
 /** Reglage i guld med tydligt spår även till höger om knoppen. */
 @Composable
 fun goldSliderColors() = LocalUhm.current.let { c ->
+    // Ljust tema: mörkare guld (syns på vitt)
+    val g = if (c.ground.luminance() < 0.5f) c.gold else c.accentInk
     androidx.compose.material3.SliderDefaults.colors(
-        thumbColor = c.gold, activeTrackColor = c.gold, inactiveTrackColor = c.mute.copy(alpha = 0.45f),
+        thumbColor = g, activeTrackColor = g, inactiveTrackColor = c.mute.copy(alpha = 0.45f),
         activeTickColor = c.onGold, inactiveTickColor = c.ink.copy(alpha = 0.6f),
     )
 }
@@ -191,7 +198,8 @@ fun goldSliderColors() = LocalUhm.current.let { c ->
 /** Kryssruta: guld när ikryssad, tydlig ram när inte. */
 @Composable
 fun goldCheckboxColors() = LocalUhm.current.let { c ->
-    androidx.compose.material3.CheckboxDefaults.colors(checkedColor = c.gold, checkmarkColor = c.onGold, uncheckedColor = c.gold.copy(alpha = 0.8f))
+    val g = if (c.ground.luminance() < 0.5f) c.gold else c.accentInk
+    androidx.compose.material3.CheckboxDefaults.colors(checkedColor = g, checkmarkColor = if (g == c.gold) c.onGold else androidx.compose.ui.graphics.Color.White, uncheckedColor = g.copy(alpha = 0.85f))
 }
 
 /** Valbar ruta (källa, tema, språk, format). */
@@ -202,7 +210,9 @@ fun Choice(text: String, selected: Boolean, modifier: Modifier = Modifier, singl
         onClick = onClick, modifier = modifier.fillRowHeight(LocalFillHeight.current).heightIn(min = 48.dp),
         shape = RoundedCornerShape(12.dp),
         contentPadding = androidx.compose.foundation.layout.PaddingValues(horizontal = 8.dp, vertical = 8.dp),
-        border = BorderStroke(if (selected) 1.5.dp else 1.dp, if (selected) c.gold.copy(alpha = 0.7f) else c.line),
+        border = BorderStroke(if (selected) 1.5.dp else 1.dp,
+            if (c.ground.luminance() < 0.5f) (if (selected) c.gold.copy(alpha = 0.7f) else c.line)
+            else (if (selected) c.accentInk.copy(alpha = 0.7f) else c.mute.copy(alpha = 0.35f))),
         colors = ButtonDefaults.outlinedButtonColors(
             containerColor = if (selected) c.gold.copy(alpha = 0.10f) else c.surface,
             contentColor = if (selected) (if (c.ground.luminance() < 0.5f) c.gold else c.accentInk) else c.mute,
@@ -216,7 +226,7 @@ fun Choice(text: String, selected: Boolean, modifier: Modifier = Modifier, singl
                 maxLines = if (singleLine) 1 else 2, softWrap = !singleLine, textAlign = androidx.compose.ui.text.style.TextAlign.Center)
             if (selected) androidx.compose.foundation.layout.Box(
                 Modifier.padding(top = 4.dp).size(width = 18.dp, height = 3.dp)
-                    .background(c.gold, RoundedCornerShape(2.dp)),
+                    .background(if (c.ground.luminance() < 0.5f) c.gold else c.accentInk, RoundedCornerShape(2.dp)),
             )
         }
     }
