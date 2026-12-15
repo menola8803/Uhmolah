@@ -347,7 +347,7 @@ private fun DayRangeGrid(
 }
 
 @Composable
-private fun BookingCard(b: Booking, onClick: () -> Unit) {
+fun BookingCard(b: Booking, docs: Int? = null, onClick: () -> Unit) {
     val c = LocalUhm.current
     val ctx = LocalContext.current
     val loc = locale(ctx)
@@ -368,7 +368,7 @@ private fun BookingCard(b: Booking, onClick: () -> Unit) {
         }
         Label(listOf(b.name, b.company + (if (b.orgNo.isNotBlank()) " (${b.orgNo})" else "")).filter { it.isNotBlank() }.joinToString(" · "))
         Label(listOf(b.place, b.assignment, if (b.ratePerHour > 0) Billing.formatSek(b.ratePerHour) + "/h" else "").filter { it.isNotBlank() }.joinToString(" · "))
-        Text(b.id, color = c.mute, fontFamily = FontFamily.Monospace, fontSize = 11.sp)
+        Text(b.id + (docs?.let { " · " + tr("$it dokument", "$it documents") } ?: ""), color = c.mute, fontFamily = FontFamily.Monospace, fontSize = 11.sp)
     }
 }
 

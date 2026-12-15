@@ -14,6 +14,8 @@ Varje avsnitt visas i appen under Uppdateringar, på svenska eller engelska efte
 - Alla PDF och DOCX kan delas: ↗ Dela vid varje dokument i ärendet och bokningen, Dela · PDF + DOCX för alla, och i dokumentvisaren, Redigera dokument och standarddokumenten
 - Alla filer kan delas en och en eller tillsammans: listan Alla filer (ärendet, bokningen, Dela) med ↗ per fil, kryssrutor, Dela valda och Dela alla
 - Startsidan: Bokning ligger under Källa som fjärde ruta med kalenderikon (Röst, Video / Skärm, Bokning) och visar nästa bokning
+- Arkivet visar bokningar och ärenden i flikarna Pågående och Avklarade; varje bokning med antal dokument
+- Bokningens dokument följer språkvalet (svenska eller engelska)
 - Bokningens dokument öppnas i appen: scrolla genom alla sidor, nyp för att zooma, dela eller öppna i annan app
 - Taxa efter samtalet: 9 kr/min, 200 kr/min eller eget pris per minut som skrivs in manuellt (Överenskommet pris i avtal och faktura)
 
@@ -29,6 +31,8 @@ Varje avsnitt visas i appen under Uppdateringar, på svenska eller engelska efte
 - All PDF and DOCX can be shared: ↗ Share next to each document in the case and the booking, Share · PDF + DOCX for all, and in the document viewer, Edit document and the default documents
 - All files can be shared one by one or together: the All files list (case, booking, Share) with ↗ per file, checkboxes, Share selected and Share all
 - Start page: Booking sits under Source as a fourth tile with a calendar icon (Voice, Video / Screen, Booking) and shows the next booking
+- The archive shows bookings and cases in the tabs In progress and Completed; each booking with its number of documents
+- The booking documents follow the language setting (Swedish or English)
 - The booking documents open in the app: scroll through all pages, pinch to zoom, share or open in another app
 - Rate after the call: SEK 9/min, SEK 200/min or your own price per minute entered manually (Agreed price in agreement and invoice)
 

@@ -113,7 +113,7 @@ class MainActivity : AppCompatActivity() {
                                 onSeal = { nav.navigate("signature") },
                             )
                         }
-                        composable("archive") { ArchiveScreen(onBack = { nav.popBackStack() }, onOpen = { nav.navigate("agreement") }) }
+                        composable("archive") { ArchiveScreen(onBack = { nav.popBackStack() }, onOpen = { nav.navigate("agreement") }, onOpenBooking = { id -> nav.navigate("booking/$id") }) }
                         composable("permissions") { PermissionsScreen { nav.popBackStack() } }
                         composable("defaultContract") { DefaultContractScreen(invoice = false, onBack = { nav.popBackStack() }, onEdit = { u -> nav.navigate("editor/" + Uri.encode(u)) }) }
                         composable("defaultInvoice") { DefaultContractScreen(invoice = true, onBack = { nav.popBackStack() }, onEdit = { u -> nav.navigate("editor/" + Uri.encode(u)) }) }

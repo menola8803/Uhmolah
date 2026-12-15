@@ -55,6 +55,7 @@ import se.snc.uhmolah.domain.demoRecord
 import se.snc.uhmolah.service.FloatingWidgetService
 import se.snc.uhmolah.service.RecordingSession
 import se.snc.uhmolah.storage.CaseArchive
+import se.snc.uhmolah.ui.Choice
 import se.snc.uhmolah.ui.GoldButton
 import se.snc.uhmolah.ui.Header
 import se.snc.uhmolah.ui.Label
@@ -261,20 +262,45 @@ fun SetupScreen(onDone: () -> Unit, onSignature: () -> Unit, onSeal: () -> Unit)
 // ---------------- Arkiv ----------------
 
 @Composable
-fun ArchiveScreen(onBack: () -> Unit, onOpen: () -> Unit) {
+fun ArchiveScreen(onBack: () -> Unit, onOpen: () -> Unit, onOpenBooking: (String) -> Unit = {}) {
     val c = LocalUhm.current
     val ctx = LocalContext.current
+    val en = AppSettings(ctx).language == "en"
     val archive = remember { CaseArchive(ctx) }
+    val bookingStore = remember { se.snc.uhmolah.storage.BookingStore(ctx) }
+    val caseStorage = remember { se.snc.uhmolah.storage.CaseStorage(ctx) }
     var list by remember { mutableStateOf(archive.all()) }
+    val bookings = remember { bookingStore.all() }
+    // Antal dokument (PDF och DOCX) i varje boknings mapp
+    val docCount = remember(bookings) {
+        bookings.associate { b -> b.id to runCatching { caseStorage.listBookingFiles(b.id).count { it.name.endsWith(".pdf") || it.name.endsWith(".docx") } }.getOrDefault(0) }
+    }
     var confirmDelete by remember { mutableStateOf<String?>(null) }
+    // Två flikar: Pågående (bokade och pågående bokningar, ofärdiga ärenden) och Avklarade (klara bokningar, färdiga ärenden)
+    var ongoingTab by remember { mutableStateOf(true) }
+    val ongoingBookings = bookings.filter { it.status != se.snc.uhmolah.domain.Booking.Status.DONE }.sortedBy { it.date.atTime(it.from) }
+    val doneBookings = bookings.filter { it.status == se.snc.uhmolah.domain.Booking.Status.DONE }.sortedByDescending { it.stoppedAt ?: it.date.atTime(it.to) }
+    val ongoingCases = list.filter { !it.finished }
+    val doneCases = list.filter { it.finished }
     Column(
         Modifier.fillMaxSize().background(c.ground).verticalScroll(rememberScrollState()).padding(16.dp),
         verticalArrangement = Arrangement.spacedBy(10.dp),
     ) {
         Header(stringResource(R.string.archive), onBack = onBack)
         Label("Download / Uhmolah")
-        if (list.isEmpty()) Label(stringResource(R.string.nothing_yet))
-        list.forEach { r ->
+        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            Choice((if (en) "In progress" else "Pågående") + " (${ongoingBookings.size + ongoingCases.size})", ongoingTab, Modifier.weight(1f)) { ongoingTab = true }
+            Choice((if (en) "Completed" else "Avklarade") + " (${doneBookings.size + doneCases.size})", !ongoingTab, Modifier.weight(1f)) { ongoingTab = false }
+        }
+        val shownBookings = if (ongoingTab) ongoingBookings else doneBookings
+        val shownCases = if (ongoingTab) ongoingCases else doneCases
+        if (shownBookings.isEmpty() && shownCases.isEmpty()) Label(stringResource(R.string.nothing_yet))
+        if (shownBookings.isNotEmpty()) {
+            Text((if (en) "Bookings" else "Bokningar") + " · Download/Uhmolah/Booking/", color = c.ink, fontWeight = FontWeight.ExtraBold)
+            shownBookings.forEach { b -> BookingCard(b, docCount[b.id]) { onOpenBooking(b.id) } }
+        }
+        if (shownCases.isNotEmpty()) Text((if (en) "Calls and recordings" else "Samtal och inspelningar"), color = c.ink, fontWeight = FontWeight.ExtraBold)
+        shownCases.forEach { r ->
             Column(
                 Modifier.fillMaxWidth().background(c.surface).border(1.dp, c.line).clickable { RecordingSession.show(r); onOpen() }.padding(12.dp),
                 verticalArrangement = Arrangement.spacedBy(2.dp),

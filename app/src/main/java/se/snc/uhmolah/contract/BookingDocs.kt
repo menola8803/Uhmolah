@@ -11,11 +11,11 @@ import se.snc.uhmolah.storage.CaseStorage
 import java.time.format.DateTimeFormatter
 
 /**
- * Alla dokument sparas som både PDF och DOCX.
+ * Alla dokument sparas som både PDF och DOCX, på språket i Inställningar › Språk (svenska eller engelska).
  *  - Notes_BKG-….pdf/.docx: anteckningarna
  * Dokumenten för en bokning, i samma stil som avtalet, i Download/Uhmolah/Booking/BKG-…/:
- *  - Booking_BKG-….pdf/.docx: bokningsbekräftelse (engelska), skapas när bokningen sparas
- *  - Report_BKG-….pdf/.docx: uppdragsrapport (engelska) med tid, utrustning, filer och anteckningar
+ *  - Booking_BKG-….pdf/.docx: bokningsbekräftelse, skapas när bokningen sparas
+ *  - Report_BKG-….pdf/.docx: uppdragsrapport med tid, utrustning, filer och anteckningar
  *  - Faktura_/Invoice_BKG-….pdf/.docx: faktura på appens språk, timpris × påbörjade timmar + 25 % moms
  */
 class BookingDocs(private val context: Context) {
@@ -28,15 +28,15 @@ class BookingDocs(private val context: Context) {
     fun reportBase(b: Booking) = "Report_${b.id}"
     fun invoiceName(b: Booking) = (if (lang == "en") "Invoice_" else "Faktura_") + b.id + ".pdf"
 
-    fun writeConfirmation(b: Booking) { write(b, confirmationBase(b), confirmation(b, co), docx = true) }
+    fun writeConfirmation(b: Booking) { write(b, confirmationBase(b), confirmation(b, co, lang), docx = true) }
 
     /** Rapport, faktura och anteckningar när uppdraget avslutas. */
     fun writeFinal(b: Booking) {
         val files = storage.listBookingFiles(b.id).filter { isMedia(it.name) }
-        write(b, reportBase(b), report(b, co, files), docx = true)
+        write(b, reportBase(b), report(b, co, files, lang), docx = true)
         write(b, invoiceName(b).removeSuffix(".pdf"), invoice(b, co, lang), docx = true, sealOnly = true)
         // Anteckningarna som dokument (PDF och DOCX)
-        if (b.notes.isNotBlank() || b.fileNotes.isNotEmpty()) write(b, "Notes_${b.id}", notes(b, co), docx = true, sealOnly = true)
+        if (b.notes.isNotBlank() || b.fileNotes.isNotEmpty()) write(b, "Notes_${b.id}", notes(b, co, lang), docx = true, sealOnly = true)
     }
 
     private fun write(b: Booking, base: String, doc: ContractText.Doc, docx: Boolean, sealOnly: Boolean = false) {
@@ -71,90 +71,102 @@ class BookingDocs(private val context: Context) {
         fun isMedia(name: String) = name.substringAfterLast('.').lowercase() in setOf("jpg", "jpeg", "png", "mp4", "ogg", "m4a", "mp3")
         private fun sek(v: Long, en: Boolean) = if (en) "SEK " + Billing.formatSek(v).removeSuffix(" kr") else Billing.formatSek(v)
         private fun or(v: String, ph: String = "–") = v.ifBlank { ph }
-        private fun header(co: Company) = "Org. no. ${co.orgNumber}  |  ${co.website}"
+        private fun header(co: Company, en: Boolean = true) = (if (en) "Org. no. " else "Org.nr ") + "${co.orgNumber}  |  ${co.website}"
 
-        private fun client(b: Booking) = listOf(b.name, b.company, b.orgNo.takeIf { it.isNotBlank() }?.let { "reg. no. $it" })
+        private fun client(b: Booking, en: Boolean = true) = listOf(b.name, b.company, b.orgNo.takeIf { it.isNotBlank() }?.let { (if (en) "reg. no. " else "org.nr ") + it })
             .filterNotNull().filter { it.isNotBlank() }.joinToString(", ").ifBlank { "______________________" }
 
-        fun confirmation(b: Booking, co: Company): ContractText.Doc {
+        /** Bokningsbekräftelse på valt språk (Inställningar › Språk). */
+        fun confirmation(b: Booking, co: Company, lang: String = "en"): ContractText.Doc {
+            val en = lang == "en"
+            fun t(e: String, sv: String) = if (en) e else sv
             val blocks = listOf(
-                Block.Title(co.name.uppercase(), "Booking Confirmation", "Assignment with the CEO of SNC – ${b.id}"),
-                Block.Para(listOf(Span("This confirms the booking below. The assignment is charged at the hourly rate for every commenced hour, excluding 25 % VAT. Payment terms are ${co.paymentDays} days net from the invoice date."))),
-                Block.Heading("1.", "BOOKING"),
-                Block.Table(listOf("Item", "Details"), listOf(
-                    listOf("Booking no.", b.id),
-                    listOf("Date and time", b.whenText(true)),
-                    listOf("Place", or(b.place)),
-                    listOf("Client", client(b)),
-                    listOf("Assignment", or(b.assignment)),
-                    listOf("Equipment", or(b.equipmentText(true))),
-                    listOf("Hourly rate", sek(b.ratePerHour, true) + " per commenced hour (excl. VAT)"),
+                Block.Title(co.name.uppercase(), t("Booking Confirmation", "Bokningsbekräftelse"), t("Assignment with the CEO of SNC", "Uppdrag med SNC:s vd") + " – ${b.id}"),
+                Block.Para(listOf(Span(t(
+                    "This confirms the booking below. The assignment is charged at the hourly rate for every commenced hour, excluding 25 % VAT. Payment terms are ${co.paymentDays} days net from the invoice date.",
+                    "Härmed bekräftas bokningen nedan. Uppdraget debiteras med timpriset för varje påbörjad timme, exklusive 25 % moms. Betalningsvillkor ${co.paymentDays} dagar netto från fakturadatum.")))),
+                Block.Heading("1.", t("BOOKING", "BOKNING")),
+                Block.Table(listOf(t("Item", "Uppgift"), t("Details", "Detaljer")), listOf(
+                    listOf(t("Booking no.", "Bokningsnummer"), b.id),
+                    listOf(t("Date and time", "Datum och tid"), b.whenText(en)),
+                    listOf(t("Place", "Plats"), or(b.place)),
+                    listOf(t("Client", "Kund"), client(b, en)),
+                    listOf(t("Assignment", "Uppdrag"), or(b.assignment)),
+                    listOf(t("Equipment", "Utrustning"), or(b.equipmentText(en))),
+                    listOf(t("Hourly rate", "Timpris"), sek(b.ratePerHour, en) + t(" per commenced hour (excl. VAT)", " per påbörjad timme (exkl. moms)")),
                 ), listOf(0.30f, 0.70f)),
-                Block.Heading("2.", "COMPANY"),
-                Block.Para(listOf(Span("${co.name}, company reg. no. ${co.orgNumber}, represented by ${co.ceoName}, CEO. www.${co.website}"))),
-                Block.PlaceDate("Place:", b.place, "Date:", java.time.LocalDate.now().format(D)),
-                Block.Signatures("For Scandinavian Nexum\nConsulting AB (SNC)", "", "Signature",
-                    "${co.ceoName} CEO", "Company reg. no. ${co.orgNumber}", "", ""),
+                Block.Heading("2.", t("COMPANY", "FÖRETAG")),
+                Block.Para(listOf(Span(t("${co.name}, company reg. no. ${co.orgNumber}, represented by ${co.ceoName}, CEO. www.${co.website}",
+                    "${co.name}, org.nr ${co.orgNumber}, företrätt av ${co.ceoName}, vd. www.${co.website}")))),
+                Block.PlaceDate(t("Place:", "Ort:"), b.place, t("Date:", "Datum:"), java.time.LocalDate.now().format(D)),
+                Block.Signatures(t("For Scandinavian Nexum\nConsulting AB (SNC)", "För Scandinavian Nexum\nConsulting AB (SNC)"), "", t("Signature", "Underskrift"),
+                    "${co.ceoName} " + t("CEO", "vd"), t("Company reg. no. ", "Org.nr ") + co.orgNumber, "", ""),
             )
-            return ContractText.Doc(blocks, header(co), "${co.name} – Booking Confirmation", "Page", "of")
+            return ContractText.Doc(blocks, header(co, en), "${co.name} – " + t("Booking Confirmation", "Bokningsbekräftelse"), t("Page", "Sida"), t("of", "av"))
         }
 
-        fun report(b: Booking, co: Company, files: List<CaseStorage.CaseFile>): ContractText.Doc {
+        /** Uppdragsrapport på valt språk. */
+        fun report(b: Booking, co: Company, files: List<CaseStorage.CaseFile>, lang: String = "en"): ContractText.Doc {
+            val en = lang == "en"
+            fun t(e: String, sv: String) = if (en) e else sv
             val time = (b.startedAt?.toLocalTime()?.withNano(0)?.toString() ?: "–") + " – " +
                 (b.stoppedAt?.toLocalTime()?.withNano(0)?.toString() ?: "–") +
-                " (" + b.durationText() + " = " + b.hoursText(true) + ")"
+                " (" + b.durationText() + " = " + b.hoursText(en) + ")"
             val fileRows = files.map { f ->
                 val kb = f.sizeBytes / 1024
                 listOf(f.name, (if (kb > 1024) "%.1f MB".format(java.util.Locale.ROOT, kb / 1024.0) else "$kb kB"), or(b.fileNotes[f.name] ?: ""))
             }
             val blocks = buildList {
-                add(Block.Title(co.name.uppercase(), "Assignment Report", "Booking ${b.id}"))
-                add(Block.Heading("1.", "ASSIGNMENT"))
-                add(Block.Table(listOf("Item", "Details"), listOf(
-                    listOf("Booking no.", b.id),
-                    listOf("Client", client(b)),
-                    listOf("Booked", b.whenText(true)),
-                    listOf("Place", or(b.place)),
-                    listOf("Assignment", or(b.assignment)),
-                    listOf("Equipment", or(b.equipmentText(true))),
-                    listOf("Time spent", time),
-                    listOf("Hourly rate", sek(b.ratePerHour, true) + " per commenced hour"),
-                    listOf("Time charged", "${b.startedHours()} × " + sek(b.ratePerHour, true)),
-                    listOf("Amount excl. VAT", sek(b.amount(), true)),
-                    listOf("VAT ${Billing.VAT_PERCENT} %", sek(b.vat(), true)),
-                    listOf("Total incl. VAT", sek(b.total(), true)),
+                add(Block.Title(co.name.uppercase(), t("Assignment Report", "Uppdragsrapport"), t("Booking ", "Bokning ") + b.id))
+                add(Block.Heading("1.", t("ASSIGNMENT", "UPPDRAG")))
+                add(Block.Table(listOf(t("Item", "Uppgift"), t("Details", "Detaljer")), listOf(
+                    listOf(t("Booking no.", "Bokningsnummer"), b.id),
+                    listOf(t("Client", "Kund"), client(b, en)),
+                    listOf(t("Booked", "Bokat"), b.whenText(en)),
+                    listOf(t("Place", "Plats"), or(b.place)),
+                    listOf(t("Assignment", "Uppdrag"), or(b.assignment)),
+                    listOf(t("Equipment", "Utrustning"), or(b.equipmentText(en))),
+                    listOf(t("Time spent", "Använd tid"), time),
+                    listOf(t("Hourly rate", "Timpris"), sek(b.ratePerHour, en) + t(" per commenced hour", " per påbörjad timme")),
+                    listOf(t("Time charged", "Debiterad tid"), "${b.startedHours()} × " + sek(b.ratePerHour, en)),
+                    listOf(t("Amount excl. VAT", "Belopp exkl. moms"), sek(b.amount(), en)),
+                    listOf(t("VAT", "Moms") + " ${Billing.VAT_PERCENT} %", sek(b.vat(), en)),
+                    listOf(t("Total incl. VAT", "Totalt inkl. moms"), sek(b.total(), en)),
                 ), listOf(0.30f, 0.70f)))
-                add(Block.Heading("2.", "FILES AND NOTES"))
-                if (fileRows.isEmpty()) add(Block.Para(listOf(Span("No photos, videos or recordings."))))
-                else add(Block.Table(listOf("File", "Size", "Note"), fileRows, listOf(0.42f, 0.14f, 0.44f)))
-                if (b.notes.isNotBlank()) add(Block.Para(listOf(Span("Notes: ", true), Span(b.notes))))
-                add(Block.PlaceDate("Place:", b.place, "Date:", (b.stoppedAt ?: b.startedAt)?.toLocalDate()?.format(D) ?: b.date.format(D)))
-                add(Block.Signatures("For Scandinavian Nexum\nConsulting AB (SNC)", "", "Signature",
-                    "${co.ceoName} CEO", "Company reg. no. ${co.orgNumber}", "", ""))
+                add(Block.Heading("2.", t("FILES AND NOTES", "FILER OCH ANTECKNINGAR")))
+                if (fileRows.isEmpty()) add(Block.Para(listOf(Span(t("No photos, videos or recordings.", "Inga foton, videor eller inspelningar.")))))
+                else add(Block.Table(listOf(t("File", "Fil"), t("Size", "Storlek"), t("Note", "Anteckning")), fileRows, listOf(0.42f, 0.14f, 0.44f)))
+                if (b.notes.isNotBlank()) add(Block.Para(listOf(Span(t("Notes: ", "Anteckningar: "), true), Span(b.notes))))
+                add(Block.PlaceDate(t("Place:", "Ort:"), b.place, t("Date:", "Datum:"), (b.stoppedAt ?: b.startedAt)?.toLocalDate()?.format(D) ?: b.date.format(D)))
+                add(Block.Signatures(t("For Scandinavian Nexum\nConsulting AB (SNC)", "För Scandinavian Nexum\nConsulting AB (SNC)"), "", t("Signature", "Underskrift"),
+                    "${co.ceoName} " + t("CEO", "vd"), t("Company reg. no. ", "Org.nr ") + co.orgNumber, "", ""))
             }
-            return ContractText.Doc(blocks, header(co), "${co.name} – Assignment Report", "Page", "of")
+            return ContractText.Doc(blocks, header(co, en), "${co.name} – " + t("Assignment Report", "Uppdragsrapport"), t("Page", "Sida"), t("of", "av"))
         }
 
-        fun notes(b: Booking, co: Company): ContractText.Doc {
+        /** Anteckningarna på valt språk. */
+        fun notes(b: Booking, co: Company, lang: String = "en"): ContractText.Doc {
+            val en = lang == "en"
+            fun t(e: String, sv: String) = if (en) e else sv
             val blocks = mutableListOf<Block>(
-                Block.Title(co.name.uppercase(), "Notes", "Booking ${b.id}"),
-                Block.Table(listOf("Item", "Details"), listOf(
-                    listOf("Booking no.", b.id),
-                    listOf("Client", client(b)),
-                    listOf("Date and time", b.whenText(true)),
-                    listOf("Place", or(b.place)),
-                    listOf("Assignment", or(b.assignment)),
+                Block.Title(co.name.uppercase(), t("Notes", "Anteckningar"), t("Booking ", "Bokning ") + b.id),
+                Block.Table(listOf(t("Item", "Uppgift"), t("Details", "Detaljer")), listOf(
+                    listOf(t("Booking no.", "Bokningsnummer"), b.id),
+                    listOf(t("Client", "Kund"), client(b, en)),
+                    listOf(t("Date and time", "Datum och tid"), b.whenText(en)),
+                    listOf(t("Place", "Plats"), or(b.place)),
+                    listOf(t("Assignment", "Uppdrag"), or(b.assignment)),
                 ), listOf(0.32f, 0.68f)),
             )
             if (b.notes.isNotBlank()) {
-                blocks += Block.Heading("1.", "GENERAL NOTES")
+                blocks += Block.Heading("1.", t("GENERAL NOTES", "ALLMÄNNA ANTECKNINGAR"))
                 b.notes.split("\n").filter { it.isNotBlank() }.forEach { blocks += Block.Para(listOf(Span(it))) }
             }
             if (b.fileNotes.isNotEmpty()) {
-                blocks += Block.Heading(if (b.notes.isNotBlank()) "2." else "1.", "NOTES PER FILE")
-                blocks += Block.Table(listOf("File", "Note"), b.fileNotes.map { (f, n) -> listOf(f, n) }, listOf(0.42f, 0.58f))
+                blocks += Block.Heading(if (b.notes.isNotBlank()) "2." else "1.", t("NOTES PER FILE", "ANTECKNINGAR PER FIL"))
+                blocks += Block.Table(listOf(t("File", "Fil"), t("Note", "Anteckning")), b.fileNotes.map { (f, n) -> listOf(f, n) }, listOf(0.42f, 0.58f))
             }
-            return ContractText.Doc(blocks, header(co), "${co.name} – Notes ${b.id}", "Page", "of")
+            return ContractText.Doc(blocks, header(co, en), "${co.name} – " + t("Notes", "Anteckningar") + " ${b.id}", t("Page", "Sida"), t("of", "av"))
         }
 
         fun invoice(b: Booking, co: Company, lang: String): ContractText.Doc {
@@ -196,7 +208,7 @@ class BookingDocs(private val context: Context) {
                     else "Betala senast på förfallodagen och ange fakturanumret ${b.id} som referens."))),
                 ContractText.paymentDetails(co, en, b.id),
             )
-            return ContractText.Doc(blocks, header(co), co.name + if (en) " – Invoice" else " – Faktura", if (en) "Page" else "Sida", if (en) "of" else "av")
+            return ContractText.Doc(blocks, header(co, en), co.name + if (en) " – Invoice" else " – Faktura", if (en) "Page" else "Sida", if (en) "of" else "av")
         }
     }
 }
