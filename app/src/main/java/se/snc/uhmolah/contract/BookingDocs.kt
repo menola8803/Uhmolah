@@ -69,7 +69,7 @@ class BookingDocs(private val context: Context) {
     companion object {
         private val D = DateTimeFormatter.ISO_LOCAL_DATE
         fun isMedia(name: String) = name.substringAfterLast('.').lowercase() in setOf("jpg", "jpeg", "png", "mp4", "ogg", "m4a", "mp3")
-        private fun sek(v: Long, en: Boolean) = if (en) "SEK " + Billing.formatSek(v).removeSuffix(" kr") else Billing.formatSek(v)
+        private fun sek(v: Long, en: Boolean) = Billing.money(v, en)
         private fun or(v: String, ph: String = "–") = v.ifBlank { ph }
         private fun header(co: Company, en: Boolean = true) = (if (en) "Org. no. " else "Org.nr ") + "${co.orgNumber}  |  ${co.website}"
 
@@ -83,8 +83,8 @@ class BookingDocs(private val context: Context) {
             val blocks = listOf(
                 Block.Title(co.name.uppercase(), t("Booking Confirmation", "Bokningsbekräftelse"), t("Assignment with the CEO of SNC", "Uppdrag med SNC:s vd") + " – ${b.id}"),
                 Block.Para(listOf(Span(t(
-                    "This confirms the booking below. The assignment is charged at the hourly rate for every commenced hour, excluding 25 % VAT. Payment terms are ${co.paymentDays} days net from the invoice date.",
-                    "Härmed bekräftas bokningen nedan. Uppdraget debiteras med timpriset för varje påbörjad timme, exklusive 25 % moms. Betalningsvillkor ${co.paymentDays} dagar netto från fakturadatum.")))),
+                    "This confirms the booking below. The assignment is charged at the agreed rate ${b.perUnitText(true)}, excluding 25 % VAT. Payment terms are ${co.paymentDays} days net from the invoice date.",
+                    "Härmed bekräftas bokningen nedan. Uppdraget debiteras med överenskommet pris ${b.perUnitText(false)}, exklusive 25 % moms. Betalningsvillkor ${co.paymentDays} dagar netto från fakturadatum.")))),
                 Block.Heading("1.", t("BOOKING", "BOKNING")),
                 Block.Table(listOf(t("Item", "Uppgift"), t("Details", "Detaljer")), listOf(
                     listOf(t("Booking no.", "Bokningsnummer"), b.id),
@@ -93,7 +93,7 @@ class BookingDocs(private val context: Context) {
                     listOf(t("Client", "Kund"), client(b, en)),
                     listOf(t("Assignment", "Uppdrag"), or(b.assignment)),
                     listOf(t("Equipment", "Utrustning"), or(b.equipmentText(en))),
-                    listOf(t("Hourly rate", "Timpris"), sek(b.ratePerHour, en) + t(" per commenced hour (excl. VAT)", " per påbörjad timme (exkl. moms)")),
+                    listOf(t("Rate", "Pris"), sek(b.ratePerHour, en) + " " + b.perUnitText(en) + t(" (excl. VAT)", " (exkl. moms)")),
                 ), listOf(0.30f, 0.70f)),
                 Block.Heading("2.", t("COMPANY", "FÖRETAG")),
                 Block.Para(listOf(Span(t("${co.name}, company reg. no. ${co.orgNumber}, represented by ${co.ceoName}, CEO. www.${co.website}",
@@ -127,7 +127,7 @@ class BookingDocs(private val context: Context) {
                     listOf(t("Assignment", "Uppdrag"), or(b.assignment)),
                     listOf(t("Equipment", "Utrustning"), or(b.equipmentText(en))),
                     listOf(t("Time spent", "Använd tid"), time),
-                    listOf(t("Hourly rate", "Timpris"), sek(b.ratePerHour, en) + t(" per commenced hour", " per påbörjad timme")),
+                    listOf(t("Rate", "Pris"), sek(b.ratePerHour, en) + " " + b.perUnitText(en)),
                     listOf(t("Time charged", "Debiterad tid"), "${b.startedHours()} × " + sek(b.ratePerHour, en)),
                     listOf(t("Amount excl. VAT", "Belopp exkl. moms"), sek(b.amount(), en)),
                     listOf(t("VAT", "Moms") + " ${Billing.VAT_PERCENT} %", sek(b.vat(), en)),
@@ -195,7 +195,7 @@ class BookingDocs(private val context: Context) {
                     listOf(if (en) "Booked" else "Bokat", b.whenText(en)),
                     listOf(if (en) "Place" else "Plats", or(b.place)),
                     listOf(if (en) "Time" else "Tid", b.durationText() + " = " + b.hoursText(en)),
-                    listOf(if (en) "Hourly rate" else "Timpris", sek(b.ratePerHour, en) + if (en) " per commenced hour" else " per påbörjad timme"),
+                    listOf(if (en) "Rate" else "Pris", sek(b.ratePerHour, en) + " " + b.perUnitText(en)),
                     listOf(if (en) "Time charged" else "Debiterad tid", "${b.startedHours()} × " + sek(b.ratePerHour, en)),
                 ), listOf(0.34f, 0.66f)),
                 Block.Table(listOf(if (en) "Amount" else "Belopp", ""), listOf(

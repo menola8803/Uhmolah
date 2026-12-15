@@ -58,12 +58,12 @@ class BookingStore(private val context: Context) {
         val rows = all().map { b ->
             listOf(b.id, b.date.toString(), b.endDate.toString(), if (b.allDay) "" else b.from.toString(), if (b.allDay) "" else b.to.toString(),
                 if (b.allDay) "1" else "0", b.name, b.company, b.orgNo, b.place, b.assignment, b.equipmentText(false),
-                b.ratePerHour.toString(), b.status.name, b.startedAt?.withNano(0)?.toString() ?: "", b.stoppedAt?.withNano(0)?.toString() ?: "",
+                b.ratePerHour.toString(), b.unitShort(), se.snc.uhmolah.domain.Billing.currency, b.status.name, b.startedAt?.withNano(0)?.toString() ?: "", b.stoppedAt?.withNano(0)?.toString() ?: "",
                 b.startedHours().toString(), b.amount().toString(), b.total().toString(),
                 "Download/Uhmolah/Booking/${b.id}/").joinToString(";") { q(it) }
         }
         val header = listOf("Booking no.", "Date", "End date", "From", "To", "All day", "Name", "Company", "Reg. no.", "Place",
-            "Assignment", "Equipment", "Rate SEK/h", "Status", "Started", "Stopped", "Commenced hours", "Amount excl. VAT", "Total incl. VAT", "Folder")
+            "Assignment", "Equipment", "Rate", "Per", "Currency", "Status", "Started", "Stopped", "Commenced units", "Amount excl. VAT", "Total incl. VAT", "Folder")
             .joinToString(";") { q(it) }
         val text = "\uFEFF" + (listOf(header) + rows).joinToString("\r\n") + "\r\n"
         val st = CaseStorage(context)
@@ -96,6 +96,7 @@ class BookingStore(private val context: Context) {
         put("notes", b.notes); put("fileNotes", JSONObject(b.fileNotes as Map<*, *>))
         put("startedAt", b.startedAt?.toString() ?: ""); put("stoppedAt", b.stoppedAt?.toString() ?: ""); put("status", b.status.name)
         put("endDate", b.endDate.toString()); put("allDay", b.allDay)
+        put("equipmentNote", b.equipmentNote); put("unit", b.unit.name)
     }
 
     private fun fromJson(o: JSONObject): Booking {
@@ -113,6 +114,8 @@ class BookingStore(private val context: Context) {
             status = runCatching { Booking.Status.valueOf(o.optString("status")) }.getOrDefault(Booking.Status.BOOKED),
             endDate = o.optString("endDate").takeIf { it.isNotBlank() }?.let(LocalDate::parse) ?: LocalDate.parse(o.getString("date")),
             allDay = o.optBoolean("allDay", false),
+            equipmentNote = o.optString("equipmentNote"),
+            unit = runCatching { Booking.RateUnit.valueOf(o.optString("unit")) }.getOrDefault(Booking.RateUnit.HOUR),
         )
     }
 }

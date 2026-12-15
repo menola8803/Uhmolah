@@ -35,7 +35,7 @@
     <string name="line_width">Linjetjocklek · %1$d px</string>
     <string name="manual_update">Manuell uppdatering</string>
     <string name="manual_update_sub">Appen söker bara när du trycker på knappen. Dina ärenden, avtal och inspelningar finns kvar.</string>
-    <string name="min1_info_price">%1$d s info · 9 / 200 kr/min</string>
+    <string name="min1_info_price">%1$d s info · %2$s per min</string>
     <string name="new_version">NY VERSION</string>
     <string name="next_serial">Nästa serienummer</string>
     <string name="nothing_yet">Inget ärende ännu.</string>

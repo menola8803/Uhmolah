@@ -9,7 +9,8 @@ import kotlin.math.roundToLong
 /**
  * En bokning: tid, kund, plats, uppdrag, utrustning och timpris. Egen nummerserie BKG-ÅÅÅÅ-NNNNNN och egen
  * mapp Download/Uhmolah/Booking/BKG-…/ med bokningsbekräftelse, foto, video, röst, anteckningar,
- * uppdragsrapport och faktura. Varje påbörjad timme debiteras: timpris × påbörjade timmar, plus 25 % moms.
+ * uppdragsrapport och faktura. Pris per timme eller per minut ([unit]); varje påbörjad timme eller minut
+ * debiteras: pris × påbörjade enheter, plus 25 % moms. Belopp i vald valuta (Billing.currency).
  */
 data class Booking(
     val id: String,
@@ -21,9 +22,9 @@ data class Booking(
     val orgNo: String = "",
     val place: String = "",
     val assignment: String = "",
-    /** Utrustning: nycklar ur [EQUIPMENT] eller fri text. */
+    /** Utrustning från äldre bokningar: nycklar ur [EQUIPMENT] eller fri text. Nya bokningar använder [equipmentNote]. */
     val equipment: List<String> = emptyList(),
-    /** Pris per timme i kronor, exklusive moms. */
+    /** Pris per [unit] (timme eller minut) i vald valuta, exklusive moms. (Namnet är kvar från när det alltid var per timme.) */
     val ratePerHour: Long = 0,
     val notes: String = "",
     /** Anteckning per fil (filnamn → text), skrivs in i rapporten. */
@@ -35,7 +36,13 @@ data class Booking(
     val endDate: LocalDate = date,
     /** Hela dagen/dagarna (ingen klocktid). */
     val allDay: Boolean = false,
+    /** Utrustning, skriven fritt (t.ex. "Mobil, kamera, dator"). */
+    val equipmentNote: String = "",
+    /** Priset gäller per timme eller per minut. */
+    val unit: RateUnit = RateUnit.HOUR,
 ) {
+    enum class RateUnit(val seconds: Long) { HOUR(3600), MINUTE(60) }
+
     /** Dagarna bokningen täcker. */
     fun covers(day: LocalDate) = !day.isBefore(date) && !day.isAfter(endDate)
 
@@ -54,11 +61,20 @@ data class Booking(
         return Duration.between(s, stoppedAt ?: now).seconds.coerceAtLeast(0)
     }
 
-    /** Påbörjade timmar: 1 h 29 min = 2 h, 2 h 00 min = 2 h, 0 s = 0 h. */
-    fun startedHours(now: LocalDateTime = LocalDateTime.now()): Long = (seconds(now) + 3599) / 3600
+    /** Påbörjade enheter: per timme 1 h 29 min = 2, 2 h 00 min = 2; per minut 10 min 5 s = 11; 0 s = 0. */
+    fun startedHours(now: LocalDateTime = LocalDateTime.now()): Long = (seconds(now) + unit.seconds - 1) / unit.seconds
 
-    /** Varje påbörjad timme: timpris × påbörjade timmar. */
+    /** Varje påbörjad timme eller minut: pris × påbörjade enheter. */
     fun amount(now: LocalDateTime = LocalDateTime.now()): Long = ratePerHour * startedHours(now)
+
+    /** "per påbörjad timme" / "per commenced minute" */
+    fun perUnitText(en: Boolean): String = when (unit) {
+        RateUnit.HOUR -> if (en) "per commenced hour" else "per påbörjad timme"
+        RateUnit.MINUTE -> if (en) "per commenced minute" else "per påbörjad minut"
+    }
+
+    /** Kort enhet: "h" eller "min". */
+    fun unitShort(): String = if (unit == RateUnit.HOUR) "h" else "min"
     fun vat(now: LocalDateTime = LocalDateTime.now()): Long = (amount(now) * Billing.VAT_PERCENT / 100.0).roundToLong()
     fun total(now: LocalDateTime = LocalDateTime.now()): Long = amount(now) + vat(now)
 
@@ -67,16 +83,20 @@ data class Booking(
         val s = seconds(now); return "${s / 3600} h ${(s / 60) % 60} min"
     }
 
-    /** Debiterad tid, t.ex. "2 commenced hours" / "2 påbörjade timmar". */
+    /** Debiterad tid, t.ex. "2 commenced hours" / "2 påbörjade timmar" / "11 påbörjade minuter". */
     fun hoursText(en: Boolean, now: LocalDateTime = LocalDateTime.now()): String {
-        val h = startedHours(now)
-        return if (en) "$h commenced hour" + (if (h == 1L) "" else "s") else "$h påbörjad" + (if (h == 1L) " timme" else "e timmar")
+        val h = startedHours(now); val one = h == 1L
+        return when (unit) {
+            RateUnit.HOUR -> if (en) "$h commenced hour" + (if (one) "" else "s") else "$h påbörjad" + (if (one) " timme" else "e timmar")
+            RateUnit.MINUTE -> if (en) "$h commenced minute" + (if (one) "" else "s") else "$h påbörjad" + (if (one) " minut" else "e minuter")
+        }
     }
 
     /** Filnamn i mappen: BKG-2026-000001-F01.jpg (foto), -V01.mp4 (video), -R01.ogg (röst). */
     fun fileName(letter: Char, index: Int, ext: String) = "$id-$letter${index.toString().padStart(2, '0')}.$ext"
 
-    fun equipmentText(en: Boolean) = equipment.joinToString(", ") { k -> EQUIPMENT[k]?.let { if (en) it.second else it.first } ?: k }
+    fun equipmentText(en: Boolean) = (equipment.map { k -> EQUIPMENT[k]?.let { if (en) it.second else it.first } ?: k } +
+        listOfNotNull(equipmentNote.trim().ifBlank { null })).joinToString(", ")
 
     companion object {
         /** Utrustning att välja i bokningen: nyckel → (svenska, engelska). */

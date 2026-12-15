@@ -116,7 +116,7 @@ fun HomeScreen(onStarted: () -> Unit, onSettings: () -> Unit, onArchive: () -> U
                 horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.Center,
             ) {
                 Text("00:00", color = c.ink, fontSize = 48.sp, fontWeight = FontWeight.ExtraBold)
-                Text(stringResource(R.string.min1_info_price, settings.infoSeconds), color = c.mute, fontSize = 13.sp,
+                Text(stringResource(R.string.min1_info_price, settings.infoSeconds, Billing.money(9) + " / " + Billing.money(200)), color = c.mute, fontSize = 13.sp,
                     textAlign = TextAlign.Center, modifier = Modifier.padding(horizontal = 28.dp))
             }
         }
@@ -235,8 +235,8 @@ fun RecordingScreen(onCancelled: () -> Unit = {}, onFinished: () -> Unit) {
         )
         if (r?.source != Source.DUAL_VIDEO) SineWaves(Modifier.fillMaxWidth().height(60.dp), c.gold)
         se.snc.uhmolah.ui.EqualRow(10.dp) {
-            UhmCard(Modifier.weight(1f)) { Label("9 kr/min"); Text(Billing.formatSek(std.amountSek), color = c.ink, fontSize = 20.sp, fontWeight = FontWeight.ExtraBold) }
-            UhmCard(Modifier.weight(1f)) { Label("200 kr/min"); Text(Billing.formatSek(crit.amountSek), color = c.accentInk, fontSize = 20.sp, fontWeight = FontWeight.ExtraBold) }
+            UhmCard(Modifier.weight(1f)) { Label(Billing.perMinute(9)); Text(Billing.formatSek(std.amountSek), color = c.ink, fontSize = 20.sp, fontWeight = FontWeight.ExtraBold) }
+            UhmCard(Modifier.weight(1f)) { Label(Billing.perMinute(200)); Text(Billing.formatSek(crit.amountSek), color = c.accentInk, fontSize = 20.sp, fontWeight = FontWeight.ExtraBold) }
         }
         Spacer(Modifier.weight(1f))
         GoldButton(stringResource(R.string.stop_and_finish)) { RecorderService.stop(ctx); onFinished() }

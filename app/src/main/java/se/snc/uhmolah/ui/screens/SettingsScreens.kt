@@ -19,6 +19,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
@@ -109,6 +110,8 @@ fun SettingsScreen(
     val savedInfo = LicenseKey.parse(savedKey)
     val active = LicenseKey.isValid(savedKey)
     var infoSec by remember { mutableIntStateOf(settings.infoSeconds) }
+    var currency by remember { mutableStateOf(settings.currency) }
+    var savedCurrency by remember { mutableStateOf(currency) }
     val infoDraft = remember { InfoMessageDraft(ctx) }
     // Senast sparade värden per meny; jämförs med fälten för att visa "inte sparat".
     var savedCompany by remember { mutableStateOf(settings.ceoName to settings.companyOrgNumber) }
@@ -142,7 +145,7 @@ fun SettingsScreen(
                     "license" to (stringResource(R.string.license_key) to if (active) stringResource(R.string.license_active_badge) else stringResource(R.string.license_missing_short)),
                     "company" to (stringResource(R.string.company_details) to settings.companyOrgNumber),
                     "bank" to (stringResource(R.string.bank_details) to bank.ibanFormatted.ifBlank { stringResource(R.string.not_filled_in) }),
-                    "billing" to (stringResource(R.string.billing) to "$infoSec s · 9 / 200 kr" + if (lang == "en") " / own" else " / eget"),
+                    "billing" to (stringResource(R.string.billing) to "$infoSec s · " + se.snc.uhmolah.domain.Billing.currency + (if (lang == "en") " · 9 / 200 / own" else " · 9 / 200 / eget")),
                     "media" to (stringResource(R.string.media) to stringResource(R.string.media_summary)),
                     "signature" to (stringResource(R.string.signature_seal) to stringResource(R.string.signatures_count)),
                     "templates" to (stringResource(R.string.documents_templates) to if (lang == "en") "Agreement, invoice" else "Avtal, faktura"),
@@ -261,14 +264,16 @@ fun SettingsScreen(
                 }
                 // Informationsmeddelanden: standard (låst) och egna, med text och ljudfil; följer appens språk
                 InfoMessageSettings(infoDraft)
+                CurrencyPicker(currency, lang == "en") { currency = it; savedMsg = null }
                 UhmCard {
-                    RowKV(stringResource(R.string.rate_per_minute), "9 kr / 200 kr")
+                    RowKV(stringResource(R.string.rate_per_minute), se.snc.uhmolah.domain.Billing.money(9) + " / " + se.snc.uhmolah.domain.Billing.money(200))
                     RowKV(stringResource(R.string.serial_prefix), "UHM-${LocalDate.now().year}-")
                     RowKV(stringResource(R.string.case_folder), "Download/Uhmolah/UHM-${LocalDate.now().year}-000001")
                     RowKV(stringResource(R.string.demo_folder), "/Download/Demo")
                 }
-                SaveBar(dirty = infoSec != savedInfoSec || infoDraft.dirty, savedText = savedMsg) {
+                SaveBar(dirty = infoSec != savedInfoSec || infoDraft.dirty || currency != savedCurrency, savedText = savedMsg) {
                     settings.infoSeconds = infoSec; savedInfoSec = infoSec
+                    settings.currency = currency; savedCurrency = currency
                     infoDraft.save(ctx)
                     savedMsg = ctx.getString(R.string.saved_billing)
                 }
@@ -707,6 +712,53 @@ fun SystemModeCard() {
             !chk.runsAsSystemApp -> Label(stringResource(R.string.module_hint_reboot))
             !chk.permissionGranted -> Label(stringResource(R.string.module_hint_permission))
             !chk.screenWithoutAsking -> Label(stringResource(R.string.module_hint_screen))
+        }
+    }
+}
+
+
+/**
+ * Valuta för alla belopp: alla valutor (ISO 4217) som telefonen känner till, med kod och namn på appens språk.
+ * Sök på kod eller namn; vald valuta överst. Vanliga valutor visas först.
+ */
+@Composable
+private fun CurrencyPicker(selected: String, en: Boolean, onPick: (String) -> Unit) {
+    val c = se.snc.uhmolah.ui.theme.LocalUhm.current
+    val loc = if (en) java.util.Locale.ENGLISH else java.util.Locale.forLanguageTag("sv")
+    val common = listOf("SEK", "EUR", "USD", "GBP", "NOK", "DKK", "CHF", "AED", "SAR", "IQD", "TRY", "JPY", "CNY")
+    val all = remember(en) {
+        java.util.Currency.getAvailableCurrencies()
+            .map { it.currencyCode to it.getDisplayName(loc).replaceFirstChar { ch -> ch.titlecase(loc) } }
+            .distinctBy { it.first }
+            .sortedWith(compareBy<Pair<String, String>>({ val i = common.indexOf(it.first); if (i < 0) Int.MAX_VALUE else i }, { it.first }))
+    }
+    var open by remember { mutableStateOf(false) }
+    var query by remember { mutableStateOf("") }
+    se.snc.uhmolah.ui.UhmCard {
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            Text(if (en) "Currency" else "Valuta", fontWeight = FontWeight.ExtraBold, color = c.ink, modifier = Modifier.weight(1f))
+            Text(selected, color = c.accentInk, fontWeight = FontWeight.ExtraBold)
+        }
+        Label((all.firstOrNull { it.first == selected }?.second ?: selected) +
+            (if (en) " · used for all amounts, documents and invoices" else " · används för alla belopp, dokument och fakturor"))
+        se.snc.uhmolah.ui.PlainButton(if (open) (if (en) "Close the list" else "Stäng listan")
+            else (if (en) "Choose currency (${all.size})" else "Välj valuta (${all.size})")) { open = !open }
+        if (open) {
+            androidx.compose.material3.OutlinedTextField(query, { query = it },
+                label = { Text(if (en) "Search code or name" else "Sök kod eller namn") }, singleLine = true, modifier = Modifier.fillMaxWidth())
+            val q = query.trim()
+            all.filter { q.isBlank() || it.first.contains(q, true) || it.second.contains(q, true) }.forEach { (code, name) ->
+                val on = code == selected
+                Row(
+                    Modifier.fillMaxWidth().clickable { onPick(code) }.padding(vertical = 8.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    Text(code, color = if (on) c.accentInk else c.ink, fontFamily = androidx.compose.ui.text.font.FontFamily.Monospace,
+                        fontWeight = if (on) FontWeight.ExtraBold else FontWeight.Normal, modifier = Modifier.width(56.dp))
+                    Text(name, color = if (on) c.accentInk else c.ink, fontSize = 14.sp, modifier = Modifier.weight(1f))
+                    if (on) Text("✓", color = c.accentInk, fontWeight = FontWeight.ExtraBold)
+                }
+            }
         }
     }
 }

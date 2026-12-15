@@ -370,7 +370,7 @@ fun BookingCard(b: Booking, docs: Int? = null, onClick: () -> Unit) {
             }, color = if (b.status == Booking.Status.DONE) c.mute else c.ok, fontWeight = FontWeight.ExtraBold, fontSize = 12.sp)
         }
         Label(listOf(b.name, b.company + (if (b.orgNo.isNotBlank()) " (${b.orgNo})" else "")).filter { it.isNotBlank() }.joinToString(" · "))
-        Label(listOf(b.place, b.assignment, if (b.ratePerHour > 0) Billing.formatSek(b.ratePerHour) + "/h" else "").filter { it.isNotBlank() }.joinToString(" · "))
+        Label(listOf(b.place, b.assignment, if (b.ratePerHour > 0) Billing.formatSek(b.ratePerHour) + "/" + b.unitShort() else "").filter { it.isNotBlank() }.joinToString(" · "))
         Text(b.id + (docs?.let { " · " + tr("$it dokument", "$it documents") } ?: ""), color = c.mute, fontFamily = FontFamily.Monospace, fontSize = 11.sp)
     }
 }
@@ -395,9 +395,10 @@ fun BookingEditScreen(id: String?, draft: BookingDraft, onBack: () -> Unit, onSa
     var orgNo by remember { mutableStateOf(existing?.orgNo ?: "") }
     var place by remember { mutableStateOf(existing?.place ?: "") }
     var assignment by remember { mutableStateOf(existing?.assignment ?: "") }
-    var equipment by remember { mutableStateOf(existing?.equipment ?: listOf("mobile")) }
-    var other by remember { mutableStateOf("") }
+    // Utrustning skrivs fritt (äldre bokningars val följer med som text)
+    var equipmentText by remember { mutableStateOf(existing?.equipmentText(isEn(ctx)) ?: "") }
     var rate by remember { mutableStateOf(existing?.ratePerHour?.takeIf { it > 0 }?.toString() ?: "") }
+    var unit by remember { mutableStateOf(existing?.unit ?: Booking.RateUnit.HOUR) }
     var status by remember { mutableStateOf<String?>(null) }
     var busy by remember { mutableStateOf(false) }
     val loc = locale(ctx)
@@ -440,30 +441,25 @@ fun BookingEditScreen(id: String?, draft: BookingDraft, onBack: () -> Unit, onSa
         UhmCard {
             Label(tr("Uppdrag", "Assignment"))
             OutlinedTextField(assignment, { assignment = it }, label = { Text(tr("Beskrivning", "Description")) }, minLines = 2, modifier = Modifier.fillMaxWidth())
-            Label(tr("Utrustning", "Equipment"))
-            Booking.EQUIPMENT.entries.chunked(3).forEach { row ->
-                se.snc.uhmolah.ui.EqualRow(6.dp) {
-                    row.forEach { (k, names) ->
-                        val on = k in equipment
-                        Choice(if (isEn(ctx)) names.second else names.first, on, Modifier.weight(1f)) {
-                            equipment = if (on) equipment - k else equipment + k
-                        }
-                    }
-                    repeat(3 - row.size) { Spacer(Modifier.weight(1f)) }
-                }
-            }
-            equipment.filter { it !in Booking.EQUIPMENT.keys }.forEach { k ->
-                Choice(k, true, Modifier.fillMaxWidth(), singleLine = true) { equipment = equipment - k }
-            }
-            Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
-                OutlinedTextField(other, { other = it }, label = { Text(tr("Annat", "Other")) }, singleLine = true, modifier = Modifier.weight(1f))
-                PlainButton("+", Modifier.size(56.dp, 52.dp)) { other.trim().takeIf { it.isNotBlank() }?.let { equipment = equipment + it; other = "" } }
-            }
+            OutlinedTextField(equipmentText, { equipmentText = it }, label = { Text(tr("Utrustning", "Equipment")) },
+                placeholder = { Text(tr("T.ex. mobil, kamera, dator", "E.g. mobile phone, camera, computer")) },
+                minLines = 2, modifier = Modifier.fillMaxWidth())
         }
         UhmCard {
-            OutlinedTextField(rate, { v -> rate = v.filter(Char::isDigit) }, label = { Text(tr("Pris per timme (kr)", "Hourly rate (SEK)")) },
+            Label(tr("Pris", "Rate"))
+            // Pris per timme eller per minut, i valutan från Inställningar › Debitering
+            se.snc.uhmolah.ui.EqualRow(8.dp) {
+                Choice(tr("Per timme", "Per hour"), unit == Booking.RateUnit.HOUR, Modifier.weight(1f), singleLine = true) { unit = Booking.RateUnit.HOUR }
+                Choice(tr("Per minut", "Per minute"), unit == Booking.RateUnit.MINUTE, Modifier.weight(1f), singleLine = true) { unit = Booking.RateUnit.MINUTE }
+            }
+            val cur = Billing.unit()
+            OutlinedTextField(rate, { v -> rate = v.filter(Char::isDigit).take(7) },
+                label = { Text(if (unit == Booking.RateUnit.HOUR) tr("Pris per timme ($cur)", "Price per hour ($cur)") else tr("Pris per minut ($cur)", "Price per minute ($cur)")) },
                 singleLine = true, keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number), modifier = Modifier.fillMaxWidth())
-            Label(tr("Exklusive moms 25 %. Varje påbörjad timme debiteras (1 h 10 min = 2 timmar).", "Excluding 25 % VAT. Every commenced hour is charged (1 h 10 min = 2 hours)."))
+            Label(if (unit == Booking.RateUnit.HOUR)
+                tr("Exklusive moms 25 %. Varje påbörjad timme debiteras (1 h 10 min = 2 timmar).", "Excluding 25 % VAT. Every commenced hour is charged (1 h 10 min = 2 hours).")
+            else tr("Exklusive moms 25 %. Varje påbörjad minut debiteras (10 min 5 s = 11 minuter).", "Excluding 25 % VAT. Every commenced minute is charged (10 min 5 s = 11 minutes)."))
+            Label(tr("Valuta: ", "Currency: ") + Billing.currency + tr(" (ändras i Inställningar › Debitering)", " (change in Settings › Billing)"))
         }
         GoldButton(tr("Spara bokning", "Save booking"), enabled = !busy && name.isNotBlank()) {
             busy = true
@@ -473,7 +469,8 @@ fun BookingEditScreen(id: String?, draft: BookingDraft, onBack: () -> Unit, onSa
                     val b = (existing ?: Booking(bid, d, from, to)).copy(
                         date = d, endDate = if (endD.isBefore(d)) d else endD, allDay = allDay,
                         from = if (allDay) LocalTime.MIDNIGHT else from, to = if (allDay) LocalTime.of(23, 59) else to, name = name.trim(), company = company.trim(), orgNo = orgNo.trim(),
-                        place = place.trim(), assignment = assignment.trim(), equipment = equipment, ratePerHour = rate.toLongOrNull() ?: 0)
+                        place = place.trim(), assignment = assignment.trim(), equipment = emptyList(), equipmentNote = equipmentText.trim(),
+                        ratePerHour = rate.toLongOrNull() ?: 0, unit = unit)
                     store.save(b)
                     runCatching { BookingDocs(ctx).writeConfirmation(b) }
                     b
@@ -541,11 +538,11 @@ fun BookingDetailScreen(id: String, onBack: () -> Unit, onOpenPdf: (Uri, String)
     Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(20.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
         Header(booking.company.ifBlank { booking.name }, crumb = booking.id, onBack = onBack)
         UhmCard(highlight = booking.status == Booking.Status.RUNNING) {
-            Label(booking.date.toString() + " · ${booking.from}–${booking.to}" + (if (booking.place.isNotBlank()) " · ${booking.place}" else ""))
+            Label(booking.whenText(en) + (if (booking.place.isNotBlank()) " · ${booking.place}" else ""))
             RowKV(tr("Kund", "Client"), listOf(booking.name, booking.company, booking.orgNo).filter { it.isNotBlank() }.joinToString(", "))
             if (booking.assignment.isNotBlank()) RowKV(tr("Uppdrag", "Assignment"), booking.assignment)
-            if (booking.equipment.isNotEmpty()) RowKV(tr("Utrustning", "Equipment"), booking.equipmentText(en))
-            RowKV(tr("Timpris", "Hourly rate"), Billing.formatSek(booking.ratePerHour) + tr(" exkl. moms", " excl. VAT"))
+            if (booking.equipmentText(en).isNotBlank()) RowKV(tr("Utrustning", "Equipment"), booking.equipmentText(en))
+            RowKV(tr("Pris", "Rate"), Billing.formatSek(booking.ratePerHour) + "/" + booking.unitShort() + tr(" exkl. moms", " excl. VAT"))
             if (booking.status != Booking.Status.BOOKED) {
                 val s = booking.seconds(now)
                 Text("%d:%02d:%02d".format(s / 3600, (s / 60) % 60, s % 60), color = c.ink, fontSize = 44.sp, fontWeight = FontWeight.ExtraBold,
@@ -561,7 +558,18 @@ fun BookingDetailScreen(id: String, onBack: () -> Unit, onOpenPdf: (Uri, String)
                 }
                 PlainButton(tr("Ändra bokningen", "Change the booking"), onClick = onEdit)
             }
-            Booking.Status.RUNNING -> {}
+            // Stopp direkt under timern: stoppar tiden och skapar rapport, faktura och anteckningar (PDF och DOCX)
+            Booking.Status.RUNNING -> GoldButton(tr("■ Stoppa timern och avsluta uppdraget", "■ Stop the timer and finish the assignment"), enabled = !busy) {
+                if (recorder != null) stopVoice()
+                busy = true
+                update { it.copy(stoppedAt = LocalDateTime.now(), status = Booking.Status.DONE) }
+                scope.launch {
+                    val done = b!!
+                    withContext(Dispatchers.IO) { runCatching { docs.writeFinal(done) } }
+                    busy = false; refreshFiles()
+                    status = trc(ctx, "Timern är stoppad. Rapport och faktura har sparats i Booking/${done.id}/", "The timer is stopped. Report and invoice have been saved in Booking/${done.id}/")
+                }
+            }
             Booking.Status.DONE -> Text("✓ " + tr("Uppdraget är avslutat. Rapport och faktura finns i mappen.", "The assignment is finished. Report and invoice are in the folder."),
                 color = c.ok, fontWeight = FontWeight.Bold, fontSize = 13.sp)
         }
@@ -609,17 +617,6 @@ fun BookingDetailScreen(id: String, onBack: () -> Unit, onOpenPdf: (Uri, String)
         OutlinedTextField(notes, { v -> notes = v; update { it.copy(notes = v) } }, label = { Text(tr("Anteckningar", "Notes")) },
             minLines = 4, modifier = Modifier.fillMaxWidth())
 
-        if (booking.status == Booking.Status.RUNNING) GoldButton(tr("■ Avsluta uppdraget och skapa dokument", "■ Finish the assignment and create documents"), enabled = !busy) {
-            if (recorder != null) stopVoice()
-            busy = true
-            update { it.copy(stoppedAt = LocalDateTime.now(), status = Booking.Status.DONE) }
-            scope.launch {
-                val done = b!!
-                withContext(Dispatchers.IO) { runCatching { docs.writeFinal(done) } }
-                busy = false; refreshFiles()
-                status = trc(ctx, "Rapport och faktura har sparats i Booking/${done.id}/", "Report and invoice have been saved in Booking/${done.id}/")
-            }
-        }
         // Dokumenten i mappen
         // Varje dokument finns som PDF (öppnas i appen) och DOCX (Word, öppnas i annan app)
         val docFiles = files.filter { it.name.endsWith(".pdf") || it.name.endsWith(".docx") }.sortedBy { it.name }

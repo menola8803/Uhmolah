@@ -2,6 +2,22 @@
 
 Varje avsnitt visas i appen under Uppdateringar, på svenska eller engelska efter appens språk. Svenska först, sedan rubriken ### English och samma punkter på engelska. Manualen i appen (ManualScreen.kt) och README uppdateras i samma version som funktionen.
 
+## 1.1.16
+- Bokning: ■ Stoppa timern och avsluta uppdraget ligger direkt under timern (förut längst ner, svår att hitta)
+- Bokning: utrustning skrivs fritt i ett textfält (inga valknappar)
+- Bokning: pris per timme eller per minut; varje påbörjad timme eller minut debiteras
+- Valuta väljs under Inställningar › Debitering bland alla valutor, med sök; alla belopp, avtal, fakturor, bokningar och CSV använder vald valuta
+- Bokningens datum visas rätt för hela dagar och flera dagar
+- Nya automatiska tester för bokningens debitering, fri utrustning och valuta
+
+### English
+- Booking: ■ Stop the timer and finish the assignment is right below the timer (before at the bottom, hard to find)
+- Booking: equipment is written freely in a text field (no choice buttons)
+- Booking: price per hour or per minute; every commenced hour or minute is charged
+- Currency is chosen under Settings › Billing among all currencies, with search; all amounts, agreements, invoices, bookings and CSV use the chosen currency
+- The booking date is shown correctly for all-day and multi-day bookings
+- New automated tests for booking billing, free-text equipment and currency
+
 ## 1.1.15
 - Alla knappar och rutor som står bredvid varandra är lika höga, även när en text bryts på två rader (Inställningar, Källa, val, Spara/Dela och övriga knapprader)
 - Inställningar: alla rutor lika stora; Debitering visar 9 / 200 kr / eget; Dokument och mallar har en undertext

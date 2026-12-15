@@ -34,7 +34,7 @@
     <string name="line_width">Line width · %1$d px</string>
     <string name="manual_update">Manual update</string>
     <string name="manual_update_sub">The app only checks when you press the button. Your cases, contracts and recordings are kept.</string>
-    <string name="min1_info_price">%1$d s info · SEK 9 / 200 per min</string>
+    <string name="min1_info_price">%1$d s info · %2$s per min</string>
     <string name="new_version">NEW VERSION</string>
     <string name="next_serial">Next serial number</string>
     <string name="nothing_yet">No case yet.</string>

@@ -68,7 +68,7 @@ class InvoiceWriter(private val context: Context) {
             val d = DateTimeFormatter.ISO_LOCAL_DATE
             val date = (r.stop ?: r.start).toLocalDate()
             val due = date.plusDays(co.paymentDays.toLong())
-            fun sek(v: Long) = if (en) "SEK " + Billing.formatSek(v).removeSuffix(" kr") else Billing.formatSek(v)
+            fun sek(v: Long) = Billing.money(v, en)
             val rateName = ContractText.rateName(r.rate, en)
             val channel = r.channel.label(lang)
             val buyer = listOf(r.counterpartName, r.organisation).filter { it.isNotBlank() }.joinToString(", ")

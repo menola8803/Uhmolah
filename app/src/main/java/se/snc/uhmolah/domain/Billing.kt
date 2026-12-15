@@ -45,9 +45,25 @@ object Billing {
     /** "12 min 30 s" */
     fun formatDuration(seconds: Long): String = "${seconds / 60} min ${"%02d".format(seconds % 60)} s"
 
-    /** "2 400 kr" med mellanslag som tusentalsavgränsare. */
-    fun formatSek(amount: Long): String {
-        val digits = amount.toString().reversed().chunked(3).joinToString(" ").reversed()
-        return "$digits kr"
-    }
+    /** Vald valuta (ISO 4217, Inställningar › Debitering › Valuta). Standard SEK. */
+    @Volatile var currency: String = "SEK"
+
+    /** Appens språk är engelska (sätts från inställningarna). */
+    @Volatile var english: Boolean = false
+
+    private fun digits(amount: Long) =
+        (if (amount < 0) "-" else "") + kotlin.math.abs(amount).toString().reversed().chunked(3).joinToString(" ").reversed()
+
+    /** Valutans tecken: svenska kronor "kr" på svenska, annars koden (SEK, EUR, USD …). */
+    fun unit(en: Boolean = english): String = if (currency == "SEK" && !en) "kr" else currency
+
+    /** Belopp i vald valuta: "2 400 kr" (svenska, SEK), "SEK 2 400" (engelska) eller "2 400 EUR" / "EUR 2 400". */
+    fun money(amount: Long, en: Boolean = english): String =
+        if (en) "$currency ${digits(amount)}" else "${digits(amount)} ${unit(false)}"
+
+    /** Pris per minut, t.ex. "9 kr/min", "SEK 9/min", "9 EUR/min". */
+    fun perMinute(price: Long, en: Boolean = english): String = money(price, en) + "/min"
+
+    /** Belopp i appens språk och vald valuta (namnet är kvar sedan valutan alltid var SEK). */
+    fun formatSek(amount: Long): String = money(amount, english)
 }

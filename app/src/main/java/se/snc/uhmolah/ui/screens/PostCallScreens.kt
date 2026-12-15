@@ -287,7 +287,7 @@ fun DetailsScreen(onBack: () -> Unit, onDone: () -> Unit) {
             RowKV(stringResource(R.string.channel), channelLabel(r.channel))
             RowKV(stringResource(R.string.start), r.start.format(CaseRecord.STAMP))
             RowKV(stringResource(R.string.stop), r.stop?.format(CaseRecord.STAMP) ?: "–")
-            RowKV(stringResource(R.string.rate), "${r.pricePerMinute} kr/min · ${Billing.formatSek(r.billing.totalInclVatSek)}")
+            RowKV(stringResource(R.string.rate), "${Billing.perMinute(r.pricePerMinute)} · ${Billing.formatSek(r.billing.totalInclVatSek)}")
         }
         GoldButton(stringResource(if (busy) R.string.creating_documents else R.string.ok_create_documents), enabled = !busy) {
             busy = true
@@ -441,13 +441,13 @@ private fun rememberManual(ctx: android.content.Context, manual: String) {
 private fun RatePicker(rate: Rate, manual: String, onRate: (Rate) -> Unit, onManual: (String) -> Unit) {
     val ctx = LocalContext.current
     se.snc.uhmolah.ui.EqualRow(8.dp) {
-        Choice(stringResource(R.string.rate_standard), rate == Rate.STANDARD, Modifier.weight(1f)) { onRate(Rate.STANDARD) }
-        Choice(stringResource(R.string.rate_critical), rate == Rate.CRITICAL, Modifier.weight(1f)) { onRate(Rate.CRITICAL) }
+        Choice(Billing.perMinute(9) + " · " + trc(ctx, "standard", "standard"), rate == Rate.STANDARD, Modifier.weight(1f)) { onRate(Rate.STANDARD) }
+        Choice(Billing.perMinute(200) + " · " + trc(ctx, "kritiskt", "critical"), rate == Rate.CRITICAL, Modifier.weight(1f)) { onRate(Rate.CRITICAL) }
     }
-    Choice(trc(ctx, "Eget pris · kr/min", "Own price · SEK/min"), rate == Rate.MANUAL, Modifier.fillMaxWidth()) { onRate(Rate.MANUAL) }
+    Choice(trc(ctx, "Eget pris · ${Billing.unit()}/min", "Own price · ${Billing.unit()}/min"), rate == Rate.MANUAL, Modifier.fillMaxWidth()) { onRate(Rate.MANUAL) }
     if (rate == Rate.MANUAL) OutlinedTextField(
         manual, { v -> onManual(v.filter(Char::isDigit).take(6)) },
-        label = { Text(trc(ctx, "Pris per minut (kr, exkl. moms)", "Price per minute (SEK, excl. VAT)")) },
+        label = { Text(trc(ctx, "Pris per minut (${Billing.unit()}, exkl. moms)", "Price per minute (${Billing.unit()}, excl. VAT)")) },
         singleLine = true, modifier = Modifier.fillMaxWidth(),
         keyboardOptions = androidx.compose.foundation.text.KeyboardOptions(keyboardType = androidx.compose.ui.text.input.KeyboardType.Number),
     )

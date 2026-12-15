@@ -120,7 +120,7 @@ object ContractText {
         Rate.STANDARD -> if (en) "Standard interaction and advice" else "Standardinteraktion och rådgivning"
     }
 
-    private fun sek(v: Long, en: Boolean) = if (en) "SEK " + Billing.formatSek(v).removeSuffix(" kr") else Billing.formatSek(v)
+    private fun sek(v: Long, en: Boolean) = Billing.money(v, en)
 
     private fun interactionRows(r: CaseRecord, en: Boolean): List<List<String>> {
         val b = r.billing
@@ -202,16 +202,16 @@ object ContractText {
             Block.Clause("3.4", t("By continuing the interaction after the information period, the Counterparty accepts the terms of this Agreement. A Counterparty who does not accept the terms should end the interaction during the information period.")),
             Block.Heading("4.", "FEES"),
             Block.Table(listOf("Type of interaction", "Fee"), listOf(
-                listOf("Standard interaction and advice", "SEK 9 per minute (excl. VAT)"),
-                listOf("Critical situations (see section 5)", "SEK 200 per minute (excl. VAT)"),
-            ) + (if (r.rate == Rate.MANUAL) listOf(listOf("Agreed price for this interaction", "SEK ${r.manualPrice} per minute (excl. VAT)")) else emptyList()) + listOf(
+                listOf("Standard interaction and advice", "${Billing.money(9, true)} per minute (excl. VAT)"),
+                listOf("Critical situations (see section 5)", "${Billing.money(200, true)} per minute (excl. VAT)"),
+            ) + (if (r.rate == Rate.MANUAL) listOf(listOf("Agreed price for this interaction", "${Billing.money(r.manualPrice, true)} per minute (excl. VAT)")) else emptyList()) + listOf(
                 listOf("Information period ($info seconds)", "Free of charge"),
             ), listOf(0.46f, 0.54f)),
             Block.Clause("4.1", t("Time is charged per commenced minute after the information period, based on the time recorded by SNC.")),
             Block.Clause("4.2", t("VAT and any other applicable taxes are added to all fees in accordance with applicable law.")),
-            Block.Heading("5.", "CRITICAL SITUATIONS – SEK 200 PER MINUTE"),
+            Block.Heading("5.", "CRITICAL SITUATIONS – ${Billing.money(200, true)} PER MINUTE"),
             Block.Clause("5.1", t("A critical situation exists where the Counterparty's request or conduct requires the CEO's immediate or prioritised attention and thereby prevents the CEO from carrying out his work for SNC. Examples include urgent demands for an immediate response, escalations, unscheduled interruptions and requests made outside agreed times.")),
-            Block.Clause("5.2", listOf(Span("Interaction in a critical situation is charged at "), Span("SEK 200 (two hundred Swedish kronor) per minute", true), Span(", excluding VAT."))),
+            Block.Clause("5.2", listOf(Span("Interaction in a critical situation is charged at "), Span(Billing.money(200, true) + (if (Billing.currency == "SEK") " (two hundred Swedish kronor)" else "") + " per minute", true), Span(", excluding VAT."))),
             Block.Clause("5.3", t("The CEO decides whether a situation is critical. Where reasonably practicable, the Counterparty shall be informed before or at the start of the interaction that the critical-situation rate applies.")),
             Block.Heading("6.", "RELATIONSHIP TO ASSIGNMENT AGREEMENTS"),
             Block.Clause("6.1", t("Fees under this Agreement are charged in addition to, and separately from, any assignment agreement or other service agreement between the Counterparty and SNC or ${co.ceoName}.")),
@@ -276,16 +276,16 @@ object ContractText {
             Block.Clause("3.4", t("Genom att fortsätta interaktionen efter informationstiden godkänner Motparten villkoren i detta Avtal. En Motpart som inte godkänner villkoren bör avsluta interaktionen under informationstiden.")),
             Block.Heading("4.", "ARVODEN"),
             Block.Table(listOf("Typ av interaktion", "Arvode"), listOf(
-                listOf("Standardinteraktion och rådgivning", "9 kr per minut (exkl. moms)"),
-                listOf("Kritiska situationer (se punkt 5)", "200 kr per minut (exkl. moms)"),
-            ) + (if (r.rate == Rate.MANUAL) listOf(listOf("Överenskommet pris för denna interaktion", "${r.manualPrice} kr per minut (exkl. moms)")) else emptyList()) + listOf(
+                listOf("Standardinteraktion och rådgivning", "${Billing.money(9, false)} per minut (exkl. moms)"),
+                listOf("Kritiska situationer (se punkt 5)", "${Billing.money(200, false)} per minut (exkl. moms)"),
+            ) + (if (r.rate == Rate.MANUAL) listOf(listOf("Överenskommet pris för denna interaktion", "${Billing.money(r.manualPrice, false)} per minut (exkl. moms)")) else emptyList()) + listOf(
                 listOf("Informationstid ($info sekunder)", "Kostnadsfri"),
             ), listOf(0.46f, 0.54f)),
             Block.Clause("4.1", t("Tid debiteras per påbörjad minut efter informationstiden, baserat på den tid som SNC har registrerat.")),
             Block.Clause("4.2", t("Moms och andra tillämpliga skatter tillkommer på alla arvoden enligt gällande lag.")),
-            Block.Heading("5.", "KRITISKA SITUATIONER – 200 KR PER MINUT"),
+            Block.Heading("5.", "KRITISKA SITUATIONER – ${Billing.money(200, false).uppercase()} PER MINUT"),
             Block.Clause("5.1", t("En kritisk situation föreligger när Motpartens begäran eller agerande kräver VD:s omedelbara eller prioriterade uppmärksamhet och därmed hindrar VD från att utföra sitt arbete för SNC. Exempel är krav på omedelbart svar, eskaleringar, oplanerade avbrott och förfrågningar utanför överenskomna tider.")),
-            Block.Clause("5.2", listOf(Span("Interaktion i en kritisk situation debiteras med "), Span("200 kr (tvåhundra svenska kronor) per minut", true), Span(", exklusive moms."))),
+            Block.Clause("5.2", listOf(Span("Interaktion i en kritisk situation debiteras med "), Span(Billing.money(200, false) + (if (Billing.currency == "SEK") " (tvåhundra svenska kronor)" else "") + " per minut", true), Span(", exklusive moms."))),
             Block.Clause("5.3", t("VD avgör om en situation är kritisk. När det är praktiskt möjligt ska Motparten informeras före eller i början av interaktionen om att taxan för kritiska situationer gäller.")),
             Block.Heading("6.", "FÖRHÅLLANDE TILL UPPDRAGSAVTAL"),
             Block.Clause("6.1", t("Arvoden enligt detta Avtal debiteras utöver, och separat från, eventuella uppdragsavtal eller andra tjänsteavtal mellan Motparten och SNC eller ${co.ceoName}.")),

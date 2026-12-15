@@ -140,7 +140,16 @@ class AppSettings(context: Context) {
     /** "sv" eller "en". Sparas av Android per app (fungerar även i systemets språkinställningar). */
     var language: String
         get() = AppCompatDelegate.getApplicationLocales().toLanguageTags().ifBlank { "sv" }.take(2)
-        set(v) = AppCompatDelegate.setApplicationLocales(LocaleListCompat.forLanguageTags(v))
+            .also { se.snc.uhmolah.domain.Billing.english = it == "en" }
+        set(v) { AppCompatDelegate.setApplicationLocales(LocaleListCompat.forLanguageTags(v)); se.snc.uhmolah.domain.Billing.english = v == "en" }
+
+    /** Valuta för alla belopp (ISO 4217-kod, t.ex. SEK, EUR, USD). */
+    var currency: String
+        get() = (prefs.getString("currency", "SEK") ?: "SEK").also { se.snc.uhmolah.domain.Billing.currency = it }
+        set(v) { prefs.edit().putString("currency", v).apply(); se.snc.uhmolah.domain.Billing.currency = v }
+
+    /** Läser valuta och språk till beräkningen (vid start och innan dokument skapas). */
+    fun applyMoney() { currency; language }
 }
 
 enum class IconChoice { DARK, LIGHT }
