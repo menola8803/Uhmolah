@@ -8,7 +8,8 @@ Varje avsnitt visas i appen under Uppdateringar, på svenska eller engelska efte
 - Avtalet, punkt 3.3: vid samtal startar timern när samtalet besvaras
 - Bokningar: kalender med ny bokning (datum, tid, namn, företag och org.nr, plats, uppdrag, utrustning, timpris), bokningsbekräftelse, uppdraget med timer, foto, video, röst och anteckningar per fil, uppdragsrapport och faktura per påbörjad timme. Egen nummerserie BKG och egen mapp Download/Uhmolah/Booking/BKG-…/
 - Kalendern: vyerna Dag, Vecka och Månad; tryck = 1 timme, håll in och dra från start till slut och släpp; dra över dagar för flera hela dagar; boka hela dagen, veckan eller månaden; filerna får bokningens nummer i namnet och listas i rapporten
-- Kalendern sparas som CSV: Download/Uhmolah/Booking/Bookings.csv
+- Kalendern sparas som CSV med eget nummer i egen mapp: Download/Uhmolah/Booking/CAL-ÅÅÅÅ-NNNNNN/CAL-…-Bookings.csv; inget skrivs över
+- Bokningar debiteras per påbörjad timme
 
 ### English
 
@@ -16,7 +17,8 @@ Varje avsnitt visas i appen under Uppdateringar, på svenska eller engelska efte
 - The agreement, section 3.3: for calls, the timer starts when the call is answered
 - Bookings: calendar with new booking (date, time, name, company and reg. no., place, assignment, equipment, hourly rate), booking confirmation, the assignment with timer, photo, video, voice and a note per file, assignment report and invoice per commenced hour. Own number series BKG and own folder Download/Uhmolah/Booking/BKG-…/
 - The calendar: Day, Week and Month views; tap = 1 hour, hold and drag from start to end and release; drag across days for several whole days; book the whole day, week or month; files get the booking number in their name and are listed in the report
-- The calendar is saved as CSV: Download/Uhmolah/Booking/Bookings.csv
+- The calendar is saved as CSV with its own number in its own folder: Download/Uhmolah/Booking/CAL-YYYY-NNNNNN/CAL-…-Bookings.csv; nothing is overwritten
+- Bookings are charged per commenced hour
 
 ## 1.1.13
 

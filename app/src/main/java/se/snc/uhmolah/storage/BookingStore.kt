@@ -44,14 +44,16 @@ class BookingStore(private val context: Context) {
         val list = all().filter { it.id != b.id } + b
         val arr = JSONArray(); list.forEach { arr.put(toJson(it)) }
         file.writeText(arr.toString())
-        exportCsv()
     }
 
     /**
-     * Kalendern som CSV (öppnas i Excel, Google Kalkylark, LibreOffice): Download/Uhmolah/Booking/Bookings.csv.
-     * Skrivs om varje gång en bokning sparas eller tas bort. Semikolon som avgränsare, UTF-8 med BOM.
+     * Kalendern som CSV (öppnas i Excel, Google Kalkylark, LibreOffice). Varje export får ett eget nummer i
+     * serien CAL-ÅÅÅÅ-NNNNNN och en egen mapp, så att inget skrivs över:
+     * Download/Uhmolah/Booking/CAL-…/CAL-…-Bookings.csv. Semikolon som avgränsare, UTF-8 med BOM.
+     * Returnerar (nummer, uri) eller null vid fel.
      */
-    fun exportCsv() = runCatching {
+    fun exportCsv(): Pair<String, android.net.Uri>? = runCatching {
+        val calId = takeNextCalId()
         fun q(v: String) = "\"" + v.replace("\"", "\"\"") + "\""
         val rows = all().map { b ->
             listOf(b.id, b.date.toString(), b.endDate.toString(), if (b.allDay) "" else b.from.toString(), if (b.allDay) "" else b.to.toString(),
@@ -65,18 +67,26 @@ class BookingStore(private val context: Context) {
             .joinToString(";") { q(it) }
         val text = "\uFEFF" + (listOf(header) + rows).joinToString("\r\n") + "\r\n"
         val st = CaseStorage(context)
-        val path = "${android.os.Environment.DIRECTORY_DOWNLOADS}/${CaseStorage.APP_FOLDER}/${CaseStorage.BOOKING_FOLDER}/"
-        val uri = st.findIn(path, CSV_NAME) ?: st.createIn(path, CSV_NAME, "text/csv")
+        val name = csvName(calId)
+        val uri = st.createIn(st.bookingPath(calId), name, "text/csv")
         st.write(uri) { it.write(text.toByteArray(Charsets.UTF_8)) }
+        calId to uri
+    }.getOrNull()
+
+    /** Egen nummerserie för kalenderexporter: CAL-ÅÅÅÅ-NNNNNN, börjar om på 1 varje år. */
+    private fun takeNextCalId(today: LocalDate = LocalDate.now()): String {
+        val year = prefs.getInt("cal_year", 0); val seq = prefs.getInt("cal_seq", 0)
+        val next = if (year == today.year) seq + 1 else 1
+        prefs.edit().putInt("cal_year", today.year).putInt("cal_seq", next).apply()
+        return "CAL-${today.year}-${next.toString().padStart(6, '0')}"
     }
 
-    companion object { const val CSV_NAME = "Bookings.csv" }
+    companion object { fun csvName(calId: String) = "$calId-Bookings.csv" }
 
     @Synchronized
     fun remove(id: String) {
         val arr = JSONArray(); all().filter { it.id != id }.forEach { arr.put(toJson(it)) }
         file.writeText(arr.toString())
-        exportCsv()
     }
 
     private fun toJson(b: Booking) = JSONObject().apply {

@@ -178,14 +178,21 @@ fun BookingsScreen(onBack: () -> Unit, onNew: (BookingDraft) -> Unit, onOpen: (S
         Label(tr("Bokningar i vyn", "Bookings in view"))
         if (list.isEmpty()) Label(tr("Inga bokningar.", "No bookings."))
         list.forEach { b -> BookingCard(b) { onOpen(b.id) } }
-        // Hela kalendern som CSV (Excel, Google Kalkylark): Download/Uhmolah/Booking/Bookings.csv
-        PlainButton(tr("Kalendern som CSV", "Calendar as CSV")) {
-            store.exportCsv()
-            val path = "${android.os.Environment.DIRECTORY_DOWNLOADS}/${CaseStorage.APP_FOLDER}/${CaseStorage.BOOKING_FOLDER}/"
-            CaseStorage(ctx).findIn(path, BookingStore.CSV_NAME)?.let { Sharer.share(ctx, listOf(it), "text/csv", BookingStore.CSV_NAME) }
+        // Hela kalendern som CSV med eget nummer: Download/Uhmolah/Booking/CAL-…/CAL-…-Bookings.csv
+        var lastCsv by remember { mutableStateOf<String?>(null) }
+        PlainButton(tr("Spara kalendern som CSV", "Save the calendar as CSV")) {
+            val r = store.exportCsv()
+            if (r == null) {
+                android.widget.Toast.makeText(ctx, tr("Kunde inte spara CSV", "Could not save CSV"), android.widget.Toast.LENGTH_LONG).show()
+            } else {
+                lastCsv = r.first
+                android.widget.Toast.makeText(ctx, tr("Sparat: ", "Saved: ") + BookingStore.csvName(r.first), android.widget.Toast.LENGTH_LONG).show()
+                Sharer.share(ctx, listOf(r.second), "text/csv", BookingStore.csvName(r.first))
+            }
         }
-        Label(tr("Sparas i Download/Uhmolah/Booking/ (varje bokning i egen mapp, kalendern i Bookings.csv)",
-            "Saved in Download/Uhmolah/Booking/ (each booking in its own folder, the calendar in Bookings.csv)"))
+        lastCsv?.let { Label(tr("✓ Sparat i Download/Uhmolah/Booking/$it/", "✓ Saved in Download/Uhmolah/Booking/$it/")) }
+        Label(tr("Varje export får ett eget nummer (CAL-…) och en egen mapp under Booking, så inget skrivs över.",
+            "Each export gets its own number (CAL-…) and its own folder under Booking, so nothing is overwritten."))
     }
 }
 
