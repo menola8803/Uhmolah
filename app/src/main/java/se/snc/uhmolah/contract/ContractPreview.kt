@@ -69,7 +69,16 @@ private fun DocPreview(record: CaseRecord, company: Company, invoice: Boolean, m
             }
         }
     }
-    // Nyp med två fingrar för att zooma (1–5×), dra för att flytta när inzoomat, dubbeltryck växlar 1× / 2,5×.
+    ZoomablePages(pages, modifier)
+}
+
+/**
+ * Sidor under varandra; den omgivande vyn scrollar genom hela dokumentet. Nyp med två fingrar för att
+ * zooma (1–5×), dra för att flytta när inzoomat (sidan scrollar vidare vid kanten), dubbeltryck växlar 1× / 2,5×.
+ */
+@Composable
+fun ZoomablePages(pages: List<Bitmap>, modifier: Modifier = Modifier) {
+    val c = LocalUhm.current
     var scale by remember { mutableStateOf(1f) }
     var offset by remember { mutableStateOf(androidx.compose.ui.geometry.Offset.Zero) }
     Column(
@@ -124,7 +133,7 @@ private fun DocPreview(record: CaseRecord, company: Company, invoice: Boolean, m
     ) {
         pages.forEach { page ->
             Image(page.asImageBitmap(), contentDescription = null, contentScale = ContentScale.FillWidth,
-                modifier = Modifier.fillMaxWidth().aspectRatio(595f / 842f).border(1.dp, c.line))
+                modifier = Modifier.fillMaxWidth().aspectRatio(page.width.toFloat() / page.height).border(1.dp, c.line))
         }
     }
 }

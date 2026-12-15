@@ -158,9 +158,17 @@ class MainActivity : AppCompatActivity() {
                         }
                         composable("booking/{id}") { e ->
                             val id = e.arguments?.getString("id").orEmpty()
-                            se.snc.uhmolah.ui.screens.BookingDetailScreen(id, onBack = { nav.popBackStack() }) {
+                            se.snc.uhmolah.ui.screens.BookingDetailScreen(id, onBack = { nav.popBackStack() },
+                                onOpenPdf = { u, n -> nav.navigate("pdf?u=${android.net.Uri.encode(u.toString())}&n=${android.net.Uri.encode(n)}") }) {
                                 nav.navigate("bookingEdit/$id")
                             }
+                        }
+                        // PDF i appen: scrolla och zooma
+                        composable("pdf?u={u}&n={n}", arguments = listOf(
+                            androidx.navigation.navArgument("u") { type = androidx.navigation.NavType.StringType; defaultValue = "" },
+                            androidx.navigation.navArgument("n") { type = androidx.navigation.NavType.StringType; defaultValue = "" },
+                        )) { e ->
+                            se.snc.uhmolah.ui.screens.PdfViewerScreen(e.arguments?.getString("u").orEmpty(), e.arguments?.getString("n").orEmpty()) { nav.popBackStack() }
                         }
                         composable("recording") { RecordingScreen(onCancelled = { if (!nav.popBackStack("home", false)) nav.navigate("home") }) { nav.navigate("finished") { popUpTo("home") } } }
                         // Efter samtalet: Granska → Uppgifter → OK → Avtal klart → Justera

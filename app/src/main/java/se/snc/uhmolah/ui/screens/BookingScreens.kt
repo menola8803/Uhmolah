@@ -490,7 +490,7 @@ fun BookingEditScreen(id: String?, draft: BookingDraft, onBack: () -> Unit, onSa
 
 /** Uppdraget: timer, foto, video, röst, anteckningar per fil och avsluta med rapport och faktura. */
 @Composable
-fun BookingDetailScreen(id: String, onBack: () -> Unit, onEdit: () -> Unit) {
+fun BookingDetailScreen(id: String, onBack: () -> Unit, onOpenPdf: (Uri, String) -> Unit = { _, _ -> }, onEdit: () -> Unit) {
     val c = LocalUhm.current
     val ctx = LocalContext.current
     val store = remember { BookingStore(ctx) }
@@ -621,7 +621,7 @@ fun BookingDetailScreen(id: String, onBack: () -> Unit, onEdit: () -> Unit) {
         val pdfs = files.filter { it.name.endsWith(".pdf") }
         if (pdfs.isNotEmpty()) UhmCard {
             Label(tr("Dokument", "Documents"))
-            pdfs.forEach { f -> PlainButton(f.name) { open(ctx, f.uri, f.mime) } }
+            pdfs.forEach { f -> PlainButton(f.name) { onOpenPdf(f.uri, f.name) } }
         }
         if (booking.status == Booking.Status.DONE) PlainButton(tr("Skapa dokumenten igen", "Create the documents again"), Modifier.fillMaxWidth()) {
             busy = true
