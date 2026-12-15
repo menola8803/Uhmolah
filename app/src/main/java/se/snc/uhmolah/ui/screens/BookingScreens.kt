@@ -453,7 +453,7 @@ fun BookingEditScreen(id: String?, draft: BookingDraft, onBack: () -> Unit, onSa
         UhmCard {
             OutlinedTextField(rate, { v -> rate = v.filter(Char::isDigit) }, label = { Text(tr("Pris per timme (kr)", "Hourly rate (SEK)")) },
                 singleLine = true, keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number), modifier = Modifier.fillMaxWidth())
-            Label(tr("Exklusive moms 25 %. Debiteras på exakt tid (timpris × tid).", "Excluding 25 % VAT. Charged on the exact time (rate × time)."))
+            Label(tr("Exklusive moms 25 %. Varje påbörjad timme debiteras (1 h 10 min = 2 timmar).", "Excluding 25 % VAT. Every commenced hour is charged (1 h 10 min = 2 hours)."))
         }
         GoldButton(tr("Spara bokning", "Save booking"), enabled = !busy && name.isNotBlank()) {
             busy = true

@@ -9,7 +9,7 @@ import kotlin.math.roundToLong
 /**
  * En bokning: tid, kund, plats, uppdrag, utrustning och timpris. Egen nummerserie BKG-ÅÅÅÅ-NNNNNN och egen
  * mapp Download/Uhmolah/Booking/BKG-…/ med bokningsbekräftelse, foto, video, röst, anteckningar,
- * uppdragsrapport och faktura. Debiteras på exakt tid: timpris × tid (sekunder / 3600), plus 25 % moms.
+ * uppdragsrapport och faktura. Varje påbörjad timme debiteras: timpris × påbörjade timmar, plus 25 % moms.
  */
 data class Booking(
     val id: String,
@@ -54,16 +54,23 @@ data class Booking(
         return Duration.between(s, stoppedAt ?: now).seconds.coerceAtLeast(0)
     }
 
-    /** Exakt tid: timpris × sekunder / 3600, avrundat till hela kronor. */
-    fun amount(now: LocalDateTime = LocalDateTime.now()): Long = (ratePerHour * seconds(now) / 3600.0).roundToLong()
+    /** Påbörjade timmar: 1 h 29 min = 2 h, 2 h 00 min = 2 h, 0 s = 0 h. */
+    fun startedHours(now: LocalDateTime = LocalDateTime.now()): Long = (seconds(now) + 3599) / 3600
+
+    /** Varje påbörjad timme: timpris × påbörjade timmar. */
+    fun amount(now: LocalDateTime = LocalDateTime.now()): Long = ratePerHour * startedHours(now)
     fun vat(now: LocalDateTime = LocalDateTime.now()): Long = (amount(now) * Billing.VAT_PERCENT / 100.0).roundToLong()
     fun total(now: LocalDateTime = LocalDateTime.now()): Long = amount(now) + vat(now)
 
-    /** Tid i timmar med två decimaler, t.ex. 1,48 h. */
+    /** Faktisk tid, t.ex. "1 h 29 min". */
+    fun durationText(now: LocalDateTime = LocalDateTime.now()): String {
+        val s = seconds(now); return "${s / 3600} h ${(s / 60) % 60} min"
+    }
+
+    /** Debiterad tid, t.ex. "2 commenced hours" / "2 påbörjade timmar". */
     fun hoursText(en: Boolean, now: LocalDateTime = LocalDateTime.now()): String {
-        val h = seconds(now) / 3600.0
-        val s = "%.2f".format(java.util.Locale.ROOT, h)
-        return if (en) "$s h" else s.replace('.', ',') + " h"
+        val h = startedHours(now)
+        return if (en) "$h commenced hour" + (if (h == 1L) "" else "s") else "$h påbörjad" + (if (h == 1L) " timme" else "e timmar")
     }
 
     /** Filnamn i mappen: BKG-2026-000001-F01.jpg (foto), -V01.mp4 (video), -R01.ogg (röst). */

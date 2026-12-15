@@ -14,7 +14,7 @@ import java.time.format.DateTimeFormatter
  * Dokumenten för en bokning, i samma stil som avtalet, i Download/Uhmolah/Booking/BKG-…/:
  *  - Booking_BKG-….pdf/.docx: bokningsbekräftelse (engelska), skapas när bokningen sparas
  *  - Report_BKG-….pdf/.docx: uppdragsrapport (engelska) med tid, utrustning, filer och anteckningar
- *  - Faktura_/Invoice_BKG-….pdf: faktura på appens språk, timpris × exakt tid + 25 % moms
+ *  - Faktura_/Invoice_BKG-….pdf: faktura på appens språk, timpris × påbörjade timmar + 25 % moms
  */
 class BookingDocs(private val context: Context) {
     private val storage = CaseStorage(context)
@@ -83,7 +83,7 @@ class BookingDocs(private val context: Context) {
         fun confirmation(b: Booking, co: Company): ContractText.Doc {
             val blocks = listOf(
                 Block.Title(co.name.uppercase(), "Booking Confirmation", "Assignment with the CEO of SNC – ${b.id}"),
-                Block.Para(listOf(Span("This confirms the booking below. The assignment is charged at the hourly rate for the exact time spent, excluding 25 % VAT. Payment terms are ${co.paymentDays} days net from the invoice date."))),
+                Block.Para(listOf(Span("This confirms the booking below. The assignment is charged at the hourly rate for every commenced hour, excluding 25 % VAT. Payment terms are ${co.paymentDays} days net from the invoice date."))),
                 Block.Heading("1.", "BOOKING"),
                 Block.Table(listOf("Item", "Details"), listOf(
                     listOf("Booking no.", b.id),
@@ -92,7 +92,7 @@ class BookingDocs(private val context: Context) {
                     listOf("Client", client(b)),
                     listOf("Assignment", or(b.assignment)),
                     listOf("Equipment", or(b.equipmentText(true))),
-                    listOf("Hourly rate", sek(b.ratePerHour, true) + " per hour (excl. VAT)"),
+                    listOf("Hourly rate", sek(b.ratePerHour, true) + " per commenced hour (excl. VAT)"),
                 ), listOf(0.30f, 0.70f)),
                 Block.Heading("2.", "COMPANY"),
                 Block.Para(listOf(Span("${co.name}, company reg. no. ${co.orgNumber}, represented by ${co.ceoName}, CEO. www.${co.website}"))),
@@ -106,7 +106,7 @@ class BookingDocs(private val context: Context) {
         fun report(b: Booking, co: Company, files: List<CaseStorage.CaseFile>): ContractText.Doc {
             val time = (b.startedAt?.toLocalTime()?.withNano(0)?.toString() ?: "–") + " – " +
                 (b.stoppedAt?.toLocalTime()?.withNano(0)?.toString() ?: "–") +
-                " (" + Billing.formatDuration(b.seconds()) + " = " + b.hoursText(true) + ")"
+                " (" + b.durationText() + " = " + b.hoursText(true) + ")"
             val fileRows = files.map { f ->
                 val kb = f.sizeBytes / 1024
                 listOf(f.name, (if (kb > 1024) "%.1f MB".format(java.util.Locale.ROOT, kb / 1024.0) else "$kb kB"), or(b.fileNotes[f.name] ?: ""))
@@ -122,7 +122,8 @@ class BookingDocs(private val context: Context) {
                     listOf("Assignment", or(b.assignment)),
                     listOf("Equipment", or(b.equipmentText(true))),
                     listOf("Time spent", time),
-                    listOf("Hourly rate", sek(b.ratePerHour, true) + " per hour"),
+                    listOf("Hourly rate", sek(b.ratePerHour, true) + " per commenced hour"),
+                    listOf("Time charged", "${b.startedHours()} × " + sek(b.ratePerHour, true)),
                     listOf("Amount excl. VAT", sek(b.amount(), true)),
                     listOf("VAT ${Billing.VAT_PERCENT} %", sek(b.vat(), true)),
                     listOf("Total incl. VAT", sek(b.total(), true)),
@@ -163,8 +164,9 @@ class BookingDocs(private val context: Context) {
                     listOf(if (en) "Assignment" else "Uppdrag", or(b.assignment)),
                     listOf(if (en) "Booked" else "Bokat", b.whenText(en)),
                     listOf(if (en) "Place" else "Plats", or(b.place)),
-                    listOf(if (en) "Time" else "Tid", Billing.formatDuration(b.seconds()) + " = " + b.hoursText(en)),
-                    listOf(if (en) "Hourly rate" else "Timpris", sek(b.ratePerHour, en) + if (en) " per hour" else " per timme"),
+                    listOf(if (en) "Time" else "Tid", b.durationText() + " = " + b.hoursText(en)),
+                    listOf(if (en) "Hourly rate" else "Timpris", sek(b.ratePerHour, en) + if (en) " per commenced hour" else " per påbörjad timme"),
+                    listOf(if (en) "Time charged" else "Debiterad tid", "${b.startedHours()} × " + sek(b.ratePerHour, en)),
                 ), listOf(0.34f, 0.66f)),
                 Block.Table(listOf(if (en) "Amount" else "Belopp", ""), listOf(
                     listOf(if (en) "Amount excl. VAT" else "Summa exkl. moms", sek(b.amount(), en)),

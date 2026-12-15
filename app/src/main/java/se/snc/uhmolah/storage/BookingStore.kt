@@ -57,11 +57,11 @@ class BookingStore(private val context: Context) {
             listOf(b.id, b.date.toString(), b.endDate.toString(), if (b.allDay) "" else b.from.toString(), if (b.allDay) "" else b.to.toString(),
                 if (b.allDay) "1" else "0", b.name, b.company, b.orgNo, b.place, b.assignment, b.equipmentText(false),
                 b.ratePerHour.toString(), b.status.name, b.startedAt?.withNano(0)?.toString() ?: "", b.stoppedAt?.withNano(0)?.toString() ?: "",
-                "%.2f".format(java.util.Locale.ROOT, b.seconds() / 3600.0), b.amount().toString(), b.total().toString(),
+                b.startedHours().toString(), b.amount().toString(), b.total().toString(),
                 "Download/Uhmolah/Booking/${b.id}/").joinToString(";") { q(it) }
         }
         val header = listOf("Booking no.", "Date", "End date", "From", "To", "All day", "Name", "Company", "Reg. no.", "Place",
-            "Assignment", "Equipment", "Rate SEK/h", "Status", "Started", "Stopped", "Hours", "Amount excl. VAT", "Total incl. VAT", "Folder")
+            "Assignment", "Equipment", "Rate SEK/h", "Status", "Started", "Stopped", "Commenced hours", "Amount excl. VAT", "Total incl. VAT", "Folder")
             .joinToString(";") { q(it) }
         val text = "\uFEFF" + (listOf(header) + rows).joinToString("\r\n") + "\r\n"
         val st = CaseStorage(context)
