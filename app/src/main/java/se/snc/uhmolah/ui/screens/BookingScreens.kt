@@ -16,6 +16,7 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
@@ -37,6 +38,10 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.layout.onSizeChanged
+import androidx.compose.foundation.gestures.detectTapGestures
+import androidx.compose.foundation.gestures.detectDragGesturesAfterLongPress
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
@@ -85,66 +90,252 @@ private fun open(c: android.content.Context, uri: Uri, mime: String) {
 
 // ============================================================ Kalender
 
-/** Bokningar: månadskalender med prickar på bokade dagar, lista och + Ny bokning. */
+/** Förslag till ny bokning från kalendern: dag(ar) och tid, eller hela dagen/dagarna. */
+data class BookingDraft(val date: LocalDate, val endDate: LocalDate = date, val from: LocalTime = LocalTime.of(10, 0),
+                        val to: LocalTime = LocalTime.of(11, 0), val allDay: Boolean = false)
+
+private enum class CalView { DAY, WEEK, MONTH }
+
+/**
+ * Bokningar: vyerna Dag, Vecka och Månad.
+ *  - Dag: tryck en gång = 1 timme från den tiden. Håll in och dra från starttid till sluttid, släpp = den tiden.
+ *  - Vecka och Månad: tryck på en dag = dagens vy. Håll in på startdagen, dra till slutdagen, släpp = hela dagarna.
+ *  - Knappar: Boka hela dagen, hela veckan, hela månaden.
+ */
 @Composable
-fun BookingsScreen(onBack: () -> Unit, onNew: (LocalDate) -> Unit, onOpen: (String) -> Unit) {
+fun BookingsScreen(onBack: () -> Unit, onNew: (BookingDraft) -> Unit, onOpen: (String) -> Unit) {
     val c = LocalUhm.current
     val ctx = LocalContext.current
     val store = remember { BookingStore(ctx) }
-    var month by remember { mutableStateOf(YearMonth.now()) }
-    var selected by remember { mutableStateOf<LocalDate?>(null) }
+    var view by remember { mutableStateOf(CalView.MONTH) }
+    var focus by remember { mutableStateOf(LocalDate.now()) }
     val bookings = store.all()
-    val days = bookings.map { it.date }.toSet()
     val loc = locale(ctx)
+    val today = LocalDate.now()
 
     Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(20.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
         Header(tr("Bokningar", "Bookings"), crumb = tr("Hem", "Home"), onBack = onBack)
-        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            PlainButton("‹", Modifier.size(56.dp, 48.dp)) { month = month.minusMonths(1); selected = null }
-            Text(month.month.getDisplayName(TextStyle.FULL_STANDALONE, loc).replaceFirstChar { it.uppercase() } + " " + month.year,
-                color = c.ink, fontWeight = FontWeight.ExtraBold, fontSize = 18.sp, textAlign = TextAlign.Center, modifier = Modifier.weight(1f))
-            PlainButton("›", Modifier.size(56.dp, 48.dp)) { month = month.plusMonths(1); selected = null }
+        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            Choice(tr("Dag", "Day"), view == CalView.DAY, Modifier.weight(1f), singleLine = true) { view = CalView.DAY }
+            Choice(tr("Vecka", "Week"), view == CalView.WEEK, Modifier.weight(1f), singleLine = true) { view = CalView.WEEK }
+            Choice(tr("Månad", "Month"), view == CalView.MONTH, Modifier.weight(1f), singleLine = true) { view = CalView.MONTH }
         }
-        // Veckodagar och dagar (måndag först)
-        val names = (1..7).map { java.time.DayOfWeek.of(it).getDisplayName(TextStyle.SHORT, loc) }
-        Row { names.forEach { Text(it, color = c.mute, fontSize = 11.sp, textAlign = TextAlign.Center, modifier = Modifier.weight(1f)) } }
-        val first = month.atDay(1)
-        val start = first.minusDays((first.dayOfWeek.value - 1).toLong())
-        val today = LocalDate.now()
-        for (w in 0 until 6) {
-            val weekStart = start.plusDays(w * 7L)
-            if (w > 0 && weekStart.month != month.month && weekStart.isAfter(month.atEndOfMonth())) break
-            Row(horizontalArrangement = Arrangement.spacedBy(4.dp)) {
-                for (d in 0 until 7) {
-                    val day = weekStart.plusDays(d.toLong())
-                    val inMonth = day.month == month.month
-                    val sel = day == selected
+        // Rubrik med bläddring
+        val weekStart = focus.minusDays((focus.dayOfWeek.value - 1).toLong())
+        val title = when (view) {
+            CalView.DAY -> focus.dayOfWeek.getDisplayName(TextStyle.FULL, loc).replaceFirstChar { it.uppercase() } + " " + focus.dayOfMonth + " " + focus.month.getDisplayName(TextStyle.FULL, loc)
+            CalView.WEEK -> tr("Vecka ", "Week ") + weekStart.get(java.time.temporal.IsoFields.WEEK_OF_WEEK_BASED_YEAR) + " · " + weekStart.dayOfMonth + "/" + weekStart.monthValue + "–" + weekStart.plusDays(6).dayOfMonth + "/" + weekStart.plusDays(6).monthValue
+            CalView.MONTH -> focus.month.getDisplayName(TextStyle.FULL_STANDALONE, loc).replaceFirstChar { it.uppercase() } + " " + focus.year
+        }
+        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            PlainButton("‹", Modifier.size(56.dp, 48.dp)) {
+                focus = when (view) { CalView.DAY -> focus.minusDays(1); CalView.WEEK -> focus.minusWeeks(1); CalView.MONTH -> focus.minusMonths(1) }
+            }
+            Text(title, color = c.ink, fontWeight = FontWeight.ExtraBold, fontSize = 16.sp, textAlign = TextAlign.Center, modifier = Modifier.weight(1f))
+            PlainButton("›", Modifier.size(56.dp, 48.dp)) {
+                focus = when (view) { CalView.DAY -> focus.plusDays(1); CalView.WEEK -> focus.plusWeeks(1); CalView.MONTH -> focus.plusMonths(1) }
+            }
+        }
+        when (view) {
+            CalView.DAY -> {
+                Label(tr("Tryck = 1 timme. Håll in och dra från start till slut, släpp = den tiden.",
+                    "Tap = 1 hour. Hold and drag from start to end, release = that time."))
+                DayTimeline(focus, bookings.filter { it.covers(focus) }, onOpen) { from, to -> onNew(BookingDraft(focus, focus, from, to)) }
+                PlainButton(tr("Boka hela dagen", "Book the whole day")) { onNew(BookingDraft(focus, focus, LocalTime.MIDNIGHT, LocalTime.of(23, 59), true)) }
+            }
+            CalView.WEEK -> {
+                Label(tr("Tryck på en dag = dagens vy. Håll in och dra över dagarna, släpp = hela dagarna.",
+                    "Tap a day = its day view. Hold and drag across the days, release = whole days."))
+                val days = (0..6).map { weekStart.plusDays(it.toLong()) }
+                DayRangeGrid(days, columns = 1, cellHeight = 64, bookings, today, loc,
+                    onTap = { d -> focus = d; view = CalView.DAY }) { a, b -> onNew(BookingDraft(a, b, LocalTime.MIDNIGHT, LocalTime.of(23, 59), true)) }
+                PlainButton(tr("Boka hela veckan", "Book the whole week")) {
+                    onNew(BookingDraft(weekStart, weekStart.plusDays(6), LocalTime.MIDNIGHT, LocalTime.of(23, 59), true))
+                }
+            }
+            CalView.MONTH -> {
+                Label(tr("Tryck på en dag = dagens vy. Håll in på startdagen, dra till slutdagen och släpp.",
+                    "Tap a day = its day view. Hold on the start day, drag to the end day and release."))
+                val names = (1..7).map { java.time.DayOfWeek.of(it).getDisplayName(TextStyle.SHORT, loc) }
+                Row { names.forEach { Text(it, color = c.mute, fontSize = 11.sp, textAlign = TextAlign.Center, modifier = Modifier.weight(1f)) } }
+                val first = focus.withDayOfMonth(1)
+                val gridStart = first.minusDays((first.dayOfWeek.value - 1).toLong())
+                val weeks = ((first.dayOfWeek.value - 1 + first.lengthOfMonth()) + 6) / 7
+                val days = (0 until weeks * 7).map { gridStart.plusDays(it.toLong()) }
+                DayRangeGrid(days, columns = 7, cellHeight = 46, bookings, today, loc, month = focus.monthValue,
+                    onTap = { d -> focus = d; view = CalView.DAY }) { a, b -> onNew(BookingDraft(a, b, LocalTime.MIDNIGHT, LocalTime.of(23, 59), true)) }
+                PlainButton(tr("Boka hela månaden", "Book the whole month")) {
+                    onNew(BookingDraft(first, first.withDayOfMonth(first.lengthOfMonth()), LocalTime.MIDNIGHT, LocalTime.of(23, 59), true))
+                }
+            }
+        }
+        GoldButton(tr("+ Ny bokning", "+ New booking")) { onNew(BookingDraft(focus)) }
+        val list = when (view) {
+            CalView.DAY -> bookings.filter { it.covers(focus) }
+            CalView.WEEK -> bookings.filter { b -> (0..6).any { b.covers(weekStart.plusDays(it.toLong())) } }
+            CalView.MONTH -> bookings.filter { b -> !b.endDate.isBefore(focus.withDayOfMonth(1)) && !b.date.isAfter(focus.withDayOfMonth(focus.lengthOfMonth())) }
+        }
+        Label(tr("Bokningar i vyn", "Bookings in view"))
+        if (list.isEmpty()) Label(tr("Inga bokningar.", "No bookings."))
+        list.forEach { b -> BookingCard(b) { onOpen(b.id) } }
+        // Hela kalendern som CSV (Excel, Google Kalkylark): Download/Uhmolah/Booking/Bookings.csv
+        PlainButton(tr("Kalendern som CSV", "Calendar as CSV")) {
+            store.exportCsv()
+            val path = "${android.os.Environment.DIRECTORY_DOWNLOADS}/${CaseStorage.APP_FOLDER}/${CaseStorage.BOOKING_FOLDER}/"
+            CaseStorage(ctx).findIn(path, BookingStore.CSV_NAME)?.let { Sharer.share(ctx, listOf(it), "text/csv", BookingStore.CSV_NAME) }
+        }
+        Label(tr("Sparas i Download/Uhmolah/Booking/ (varje bokning i egen mapp, kalendern i Bookings.csv)",
+            "Saved in Download/Uhmolah/Booking/ (each booking in its own folder, the calendar in Bookings.csv)"))
+    }
+}
+
+/**
+ * Dagens tidslinje 00–24 (15 minuter per steg). Tryck = 1 timme från den tiden.
+ * Håll in och dra = från starttid till sluttid (markeras i guld), släpp = ny bokning.
+ */
+@Composable
+private fun DayTimeline(day: LocalDate, bookings: List<Booking>, onOpen: (String) -> Unit, onPick: (LocalTime, LocalTime) -> Unit) {
+    val c = LocalUhm.current
+    val hourDp = 52
+    val density = androidx.compose.ui.platform.LocalDensity.current
+    val hourPx = with(density) { hourDp.dp.toPx() }
+    var selA by remember(day) { mutableStateOf<Int?>(null) }   // kvartar från midnatt
+    var selB by remember(day) { mutableStateOf<Int?>(null) }
+    fun quarter(y: Float) = (y / (hourPx / 4)).toInt().coerceIn(0, 95)
+    fun time(q: Int) = if (q >= 96) LocalTime.of(23, 59) else LocalTime.of(q / 4, (q % 4) * 15)
+    val inner = rememberScrollState(initial = with(density) { (7 * hourDp).dp.roundToPx() })
+
+    Box(Modifier.fillMaxWidth().height(420.dp).border(1.dp, c.line, RoundedCornerShape(14.dp))) {
+        Box(Modifier.fillMaxWidth().verticalScroll(inner)) {
+            Box(
+                Modifier.fillMaxWidth().height((24 * hourDp).dp)
+                    .pointerInput(day) {
+                        detectTapGestures { pos ->
+                            val q = (quarter(pos.y) / 4) * 4          // hel timme vid tryck
+                            onPick(time(q), time((q + 4).coerceAtMost(96)))
+                        }
+                    }
+                    .pointerInput(day) {
+                        detectDragGesturesAfterLongPress(
+                            onDragStart = { pos -> selA = quarter(pos.y); selB = selA },
+                            onDrag = { ch, _ -> selB = quarter(ch.position.y) },
+                            onDragEnd = {
+                                val a = selA; val b = selB
+                                if (a != null && b != null) { val lo = minOf(a, b); val hi = maxOf(a, b) + 1; onPick(time(lo), time(hi)) }
+                                selA = null; selB = null
+                            },
+                            onDragCancel = { selA = null; selB = null },
+                        )
+                    },
+            ) {
+                // Timrader
+                for (h in 0 until 24) {
+                    Row(Modifier.fillMaxWidth().height(hourDp.dp).offsetY((h * hourDp).dp)) {
+                        Text("%02d:00".format(h), color = c.mute, fontSize = 11.sp, modifier = Modifier.padding(start = 6.dp, top = 2.dp).size(44.dp, 16.dp))
+                        Box(Modifier.weight(1f).height(1.dp).background(c.line))
+                    }
+                }
+                // Befintliga bokningar
+                bookings.forEach { b ->
+                    val fromQ = if (b.allDay || b.date.isBefore(day)) 0 else b.from.hour * 4 + b.from.minute / 15
+                    val toQ = if (b.allDay || b.endDate.isAfter(day)) 96 else (b.to.hour * 4 + (b.to.minute + 14) / 15).coerceAtLeast(fromQ + 1)
                     Box(
-                        Modifier.weight(1f).height(44.dp)
-                            .background(if (sel) c.gold.copy(alpha = 0.18f) else c.surface, RoundedCornerShape(10.dp))
-                            .border(if (day == today || sel) 1.5.dp else 0.dp, if (day == today || sel) c.gold else c.surface, RoundedCornerShape(10.dp))
-                            .clickable { selected = if (sel) null else day },
-                        contentAlignment = Alignment.Center,
+                        Modifier.padding(start = 56.dp, end = 8.dp).fillMaxWidth()
+                            .offsetY((fromQ * hourDp / 4f).dp).height(((toQ - fromQ) * hourDp / 4f).dp)
+                            .background(c.gold.copy(alpha = 0.22f), RoundedCornerShape(8.dp))
+                            .border(1.dp, c.gold, RoundedCornerShape(8.dp))
+                            .clickable { onOpen(b.id) }.padding(6.dp),
+                    ) { Text((if (b.allDay) "" else "${b.from}–${b.to} ") + b.name.ifBlank { b.company }, color = c.ink, fontSize = 12.sp, fontWeight = FontWeight.Bold) }
+                }
+                // Markering medan man drar
+                val a = selA; val b = selB
+                if (a != null && b != null) {
+                    val lo = minOf(a, b); val hi = maxOf(a, b) + 1
+                    Box(
+                        Modifier.padding(start = 56.dp, end = 8.dp).fillMaxWidth()
+                            .offsetY((lo * hourDp / 4f).dp).height(((hi - lo) * hourDp / 4f).dp)
+                            .background(c.gold.copy(alpha = 0.45f), RoundedCornerShape(8.dp)).padding(6.dp),
+                    ) { Text("${time(lo)}–${time(hi)}", color = c.onGold, fontWeight = FontWeight.ExtraBold, fontSize = 13.sp) }
+                }
+            }
+        }
+    }
+}
+
+private fun Modifier.offsetY(y: androidx.compose.ui.unit.Dp) = this.then(Modifier.offset(y = y))
+
+/**
+ * Dagar i ett rutnät (vecka: en kolumn, månad: sju). Tryck = dagens vy.
+ * Håll in på en dag och dra till en annan, släpp = hela dagarna från första till sista.
+ */
+@Composable
+private fun DayRangeGrid(
+    days: List<LocalDate>, columns: Int, cellHeight: Int, bookings: List<Booking>, today: LocalDate, loc: Locale,
+    month: Int? = null, onTap: (LocalDate) -> Unit, onRange: (LocalDate, LocalDate) -> Unit,
+) {
+    val c = LocalUhm.current
+    val gap = 4
+    val density = androidx.compose.ui.platform.LocalDensity.current
+    var selA by remember { mutableStateOf<Int?>(null) }
+    var selB by remember { mutableStateOf<Int?>(null) }
+    var widthPx by remember { mutableIntStateOf(1) }
+    val rows = (days.size + columns - 1) / columns
+    fun index(x: Float, y: Float): Int {
+        val cellW = widthPx.toFloat() / columns
+        val rowH = with(density) { (cellHeight + gap).dp.toPx() }
+        val col = (x / cellW).toInt().coerceIn(0, columns - 1)
+        val row = (y / rowH).toInt().coerceIn(0, rows - 1)
+        return (row * columns + col).coerceIn(0, days.size - 1)
+    }
+    val lo = selA?.let { a -> minOf(a, selB ?: a) }
+    val hi = selA?.let { a -> maxOf(a, selB ?: a) }
+    Column(
+        Modifier.fillMaxWidth()
+            .onSizeChanged { widthPx = it.width }
+            .pointerInput(days.first()) { detectTapGestures { pos -> onTap(days[index(pos.x, pos.y)]) } }
+            .pointerInput(days.first()) {
+                detectDragGesturesAfterLongPress(
+                    onDragStart = { pos -> selA = index(pos.x, pos.y); selB = selA },
+                    onDrag = { ch, _ -> selB = index(ch.position.x, ch.position.y) },
+                    onDragEnd = {
+                        val a = selA; val b = selB
+                        if (a != null && b != null) onRange(days[minOf(a, b)], days[maxOf(a, b)])
+                        selA = null; selB = null
+                    },
+                    onDragCancel = { selA = null; selB = null },
+                )
+            },
+        verticalArrangement = Arrangement.spacedBy(gap.dp),
+    ) {
+        for (r in 0 until rows) {
+            Row(horizontalArrangement = Arrangement.spacedBy(gap.dp)) {
+                for (col in 0 until columns) {
+                    val i = r * columns + col
+                    if (i >= days.size) { Spacer(Modifier.weight(1f)); continue }
+                    val d = days[i]
+                    val inRange = lo != null && hi != null && i in lo..hi
+                    val booked = bookings.filter { it.covers(d) }
+                    val dim = month != null && d.monthValue != month
+                    Box(
+                        Modifier.weight(1f).height(cellHeight.dp)
+                            .background(if (inRange) c.gold.copy(alpha = 0.40f) else c.surface, RoundedCornerShape(10.dp))
+                            .border(if (d == today) 1.5.dp else 0.dp, if (d == today) c.gold else c.surface, RoundedCornerShape(10.dp)),
+                        contentAlignment = if (columns == 1) Alignment.CenterStart else Alignment.Center,
                     ) {
-                        Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                            Text(day.dayOfMonth.toString(), color = if (inMonth) c.ink else c.mute.copy(alpha = 0.5f), fontSize = 13.sp)
-                            if (day in days) Box(Modifier.size(6.dp).background(c.gold, CircleShape))
+                        if (columns == 1) {
+                            Row(Modifier.padding(horizontal = 12.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                                Text(d.dayOfWeek.getDisplayName(TextStyle.SHORT, loc) + " " + d.dayOfMonth, color = c.ink, fontWeight = FontWeight.ExtraBold, modifier = Modifier.size(64.dp, 20.dp))
+                                Text(booked.joinToString(" · ") { (if (it.allDay) "" else "${it.from} ") + it.name.ifBlank { it.company } }.ifBlank { "–" },
+                                    color = if (booked.isEmpty()) c.mute else c.ink, fontSize = 12.sp, maxLines = 2)
+                            }
+                        } else Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                            Text(d.dayOfMonth.toString(), color = if (dim) c.mute.copy(alpha = 0.5f) else c.ink, fontSize = 13.sp)
+                            if (booked.isNotEmpty()) Box(Modifier.size(6.dp).background(c.gold, CircleShape))
                         }
                     }
                 }
             }
         }
-        val list = if (selected != null) bookings.filter { it.date == selected }
-            else bookings.filter { !it.date.isBefore(today) || it.status == Booking.Status.RUNNING }
-        Label(if (selected != null) selected!!.toString() else tr("Kommande", "Upcoming"))
-        if (list.isEmpty()) Label(tr("Inga bokningar.", "No bookings."))
-        list.forEach { b -> BookingCard(b) { onOpen(b.id) } }
-        GoldButton(tr("+ Ny bokning", "+ New booking")) { onNew(selected ?: today) }
-        if (bookings.any { it.date.isBefore(today) && it.status != Booking.Status.RUNNING } && selected == null) {
-            Label(tr("Tidigare", "Earlier"))
-            bookings.filter { it.date.isBefore(today) && it.status != Booking.Status.RUNNING }.reversed().take(20).forEach { b -> BookingCard(b) { onOpen(b.id) } }
-        }
-        Label(tr("Sparas i Download/Uhmolah/Booking/", "Saved in Download/Uhmolah/Booking/"))
     }
 }
 
@@ -156,7 +347,11 @@ private fun BookingCard(b: Booking, onClick: () -> Unit) {
     UhmCard(Modifier.clickable(onClick = onClick), highlight = b.status == Booking.Status.RUNNING) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             Text(b.date.dayOfWeek.getDisplayName(TextStyle.SHORT, loc) + " " + b.date.dayOfMonth + " " +
-                b.date.month.getDisplayName(TextStyle.SHORT, loc) + " · ${b.from}–${b.to}",
+                b.date.month.getDisplayName(TextStyle.SHORT, loc) + when {
+                    b.endDate != b.date -> " – " + b.endDate.dayOfMonth + " " + b.endDate.month.getDisplayName(TextStyle.SHORT, loc)
+                    b.allDay -> ""
+                    else -> " · ${b.from}–${b.to}"
+                } + if (b.allDay) tr(" · hela dagen", " · all day") else "",
                 color = c.ink, fontWeight = FontWeight.ExtraBold, modifier = Modifier.weight(1f))
             Text(when (b.status) {
                 Booking.Status.BOOKED -> tr("Bokad", "Booked")
@@ -174,15 +369,17 @@ private fun BookingCard(b: Booking, onClick: () -> Unit) {
 
 /** En sida: när, vem, uppdrag, utrustning och timpris. Bara datum, tid och namn krävs. */
 @Composable
-fun BookingEditScreen(id: String?, date: LocalDate, onBack: () -> Unit, onSaved: (String) -> Unit) {
+fun BookingEditScreen(id: String?, draft: BookingDraft, onBack: () -> Unit, onSaved: (String) -> Unit) {
     val c = LocalUhm.current
     val ctx = LocalContext.current
     val store = remember { BookingStore(ctx) }
     val existing = remember(id) { id?.let { store.get(it) } }
     val scope = rememberCoroutineScope()
-    var d by remember { mutableStateOf(existing?.date ?: date) }
-    var from by remember { mutableStateOf(existing?.from ?: LocalTime.of(10, 0)) }
-    var to by remember { mutableStateOf(existing?.to ?: LocalTime.of(11, 0)) }
+    var d by remember { mutableStateOf(existing?.date ?: draft.date) }
+    var endD by remember { mutableStateOf(existing?.endDate ?: draft.endDate) }
+    var allDay by remember { mutableStateOf(existing?.allDay ?: draft.allDay) }
+    var from by remember { mutableStateOf(existing?.from ?: draft.from) }
+    var to by remember { mutableStateOf(existing?.to ?: draft.to) }
     var name by remember { mutableStateOf(existing?.name ?: "") }
     var company by remember { mutableStateOf(existing?.company ?: "") }
     var orgNo by remember { mutableStateOf(existing?.orgNo ?: "") }
@@ -199,11 +396,20 @@ fun BookingEditScreen(id: String?, date: LocalDate, onBack: () -> Unit, onSaved:
         Header(if (existing == null) tr("Ny bokning", "New booking") else existing.id, crumb = tr("Bokningar", "Bookings"), onBack = onBack)
         UhmCard {
             Label(tr("När", "When"))
-            PlainButton(d.dayOfWeek.getDisplayName(TextStyle.FULL, loc) + " " + d.dayOfMonth + " " +
-                d.month.getDisplayName(TextStyle.FULL, loc) + " " + d.year) {
-                android.app.DatePickerDialog(ctx, { _, y, m, day -> d = LocalDate.of(y, m + 1, day) }, d.year, d.monthValue - 1, d.dayOfMonth).show()
-            }
+            fun dayText(x: LocalDate) = x.dayOfWeek.getDisplayName(TextStyle.SHORT, loc) + " " + x.dayOfMonth + " " + x.month.getDisplayName(TextStyle.SHORT, loc) + " " + x.year
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                PlainButton(dayText(d), Modifier.weight(1f)) {
+                    android.app.DatePickerDialog(ctx, { _, y, m, day -> d = LocalDate.of(y, m + 1, day); if (endD.isBefore(d)) endD = d }, d.year, d.monthValue - 1, d.dayOfMonth).show()
+                }
+                if (endD != d || allDay) PlainButton("– " + dayText(endD), Modifier.weight(1f)) {
+                    android.app.DatePickerDialog(ctx, { _, y, m, day -> endD = LocalDate.of(y, m + 1, day).let { if (it.isBefore(d)) d else it } }, endD.year, endD.monthValue - 1, endD.dayOfMonth).show()
+                }
+            }
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Text(tr("Hela dagen/dagarna", "All day / days"), color = c.ink, fontWeight = FontWeight.Bold, modifier = Modifier.weight(1f))
+                androidx.compose.material3.Switch(allDay, { allDay = it })
+            }
+            if (!allDay) Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 PlainButton(tr("Från ", "From ") + from, Modifier.weight(1f)) {
                     android.app.TimePickerDialog(ctx, { _, h, m -> from = LocalTime.of(h, m); if (!to.isAfter(from)) to = from.plusHours(1) }, from.hour, from.minute, true).show()
                 }
@@ -255,7 +461,8 @@ fun BookingEditScreen(id: String?, date: LocalDate, onBack: () -> Unit, onSaved:
                 val b = withContext(Dispatchers.IO) {
                     val bid = existing?.id ?: store.takeNextId(d)
                     val b = (existing ?: Booking(bid, d, from, to)).copy(
-                        date = d, from = from, to = to, name = name.trim(), company = company.trim(), orgNo = orgNo.trim(),
+                        date = d, endDate = if (endD.isBefore(d)) d else endD, allDay = allDay,
+                        from = if (allDay) LocalTime.MIDNIGHT else from, to = if (allDay) LocalTime.of(23, 59) else to, name = name.trim(), company = company.trim(), orgNo = orgNo.trim(),
                         place = place.trim(), assignment = assignment.trim(), equipment = equipment, ratePerHour = rate.toLongOrNull() ?: 0)
                     store.save(b)
                     runCatching { BookingDocs(ctx).writeConfirmation(b) }

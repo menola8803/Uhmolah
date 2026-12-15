@@ -92,7 +92,10 @@ object Manual {
             "• Moms 25 % läggs på. Exempel: 12 min 30 s med 60 s informationstid = 12 minuter = 108 kr + 27 kr moms = 135 kr.",
         ),
         "Bokningar" to listOf(
-            "• Startsidan › Bokningar öppnar kalendern. Prickar visar bokade dagar; tryck på en dag för dess bokningar.",
+            "• Startsidan › Bokningar öppnar kalendern med vyerna Dag, Vecka och Månad. ‹ › bläddrar.",
+            "• Dag: tryck en gång på en tid = en bokning på 1 timme därifrån. Håll in på starttiden, dra fingret till sluttiden och släpp = bokning för den tiden (15 minuter per steg). Boka hela dagen finns under tidslinjen.",
+            "• Vecka och Månad: tryck på en dag = dagens vy. Håll in på startdagen, dra till slutdagen och släpp = bokning för hela dagarna. Boka hela veckan / hela månaden finns under kalendern.",
+            "• Kalendern som CSV: alla bokningar i Download/Uhmolah/Booking/Bookings.csv (öppnas i Excel eller Google Kalkylark); filen uppdateras när en bokning sparas och kan delas.",
             "• + Ny bokning: datum och tid (från–till), namn, företag och org.nr, plats, uppdrag, utrustning (mobil, kamera bild, kamera video, röstinspelning, dator eller eget) och pris per timme. Bara namn krävs; resten kan fyllas i senare.",
             "• Spara bokning: bokningen får ett eget nummer, BKG-ÅÅÅÅ-NNNNNN, och en egen mapp Download/Uhmolah/Booking/BKG-…/ med bokningsbekräftelsen (Booking_BKG-….pdf och .docx).",
             "• Uppdraget: tryck ▶ Starta uppdraget. Timern räknar exakt tid. Foto, Video och Röst sparas i mappen med bokningens nummer (…-F01.jpg, …-V01.mp4, …-R01.ogg). Skriv en anteckning för varje fil och allmänna anteckningar.",
@@ -196,7 +199,10 @@ object Manual {
             "• 25 % VAT is added. Example: 12 min 30 s with 60 s information period = 12 minutes = SEK 108 + SEK 27 VAT = SEK 135.",
         ),
         "Bookings" to listOf(
-            "• Start page › Bookings opens the calendar. Dots show booked days; tap a day for its bookings.",
+            "• Start page › Bookings opens the calendar with the views Day, Week and Month. ‹ › browses.",
+            "• Day: tap a time once = a 1-hour booking from there. Hold on the start time, drag your finger to the end time and release = a booking for that time (15-minute steps). Book the whole day is below the timeline.",
+            "• Week and Month: tap a day = its day view. Hold on the start day, drag to the end day and release = a booking for the whole days. Book the whole week / whole month is below the calendar.",
+            "• Calendar as CSV: all bookings in Download/Uhmolah/Booking/Bookings.csv (opens in Excel or Google Sheets); the file is updated when a booking is saved and can be shared.",
             "• + New booking: date and time (from–to), name, company and reg. no., place, assignment, equipment (mobile, camera photo, camera video, voice recording, computer or your own) and hourly rate. Only the name is required; the rest can be filled in later.",
             "• Save booking: the booking gets its own number, BKG-YYYY-NNNNNN, and its own folder Download/Uhmolah/Booking/BKG-…/ with the booking confirmation (Booking_BKG-….pdf and .docx).",
             "• The assignment: tap ▶ Start the assignment. The timer counts the exact time. Photo, Video and Voice are saved in the folder with the booking number (…-F01.jpg, …-V01.mp4, …-R01.ogg). Write a note for each file and general notes.",

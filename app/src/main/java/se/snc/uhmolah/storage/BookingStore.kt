@@ -44,12 +44,39 @@ class BookingStore(private val context: Context) {
         val list = all().filter { it.id != b.id } + b
         val arr = JSONArray(); list.forEach { arr.put(toJson(it)) }
         file.writeText(arr.toString())
+        exportCsv()
     }
+
+    /**
+     * Kalendern som CSV (öppnas i Excel, Google Kalkylark, LibreOffice): Download/Uhmolah/Booking/Bookings.csv.
+     * Skrivs om varje gång en bokning sparas eller tas bort. Semikolon som avgränsare, UTF-8 med BOM.
+     */
+    fun exportCsv() = runCatching {
+        fun q(v: String) = "\"" + v.replace("\"", "\"\"") + "\""
+        val rows = all().map { b ->
+            listOf(b.id, b.date.toString(), b.endDate.toString(), if (b.allDay) "" else b.from.toString(), if (b.allDay) "" else b.to.toString(),
+                if (b.allDay) "1" else "0", b.name, b.company, b.orgNo, b.place, b.assignment, b.equipmentText(false),
+                b.ratePerHour.toString(), b.status.name, b.startedAt?.withNano(0)?.toString() ?: "", b.stoppedAt?.withNano(0)?.toString() ?: "",
+                "%.2f".format(java.util.Locale.ROOT, b.seconds() / 3600.0), b.amount().toString(), b.total().toString(),
+                "Download/Uhmolah/Booking/${b.id}/").joinToString(";") { q(it) }
+        }
+        val header = listOf("Booking no.", "Date", "End date", "From", "To", "All day", "Name", "Company", "Reg. no.", "Place",
+            "Assignment", "Equipment", "Rate SEK/h", "Status", "Started", "Stopped", "Hours", "Amount excl. VAT", "Total incl. VAT", "Folder")
+            .joinToString(";") { q(it) }
+        val text = "\uFEFF" + (listOf(header) + rows).joinToString("\r\n") + "\r\n"
+        val st = CaseStorage(context)
+        val path = "${android.os.Environment.DIRECTORY_DOWNLOADS}/${CaseStorage.APP_FOLDER}/${CaseStorage.BOOKING_FOLDER}/"
+        val uri = st.findIn(path, CSV_NAME) ?: st.createIn(path, CSV_NAME, "text/csv")
+        st.write(uri) { it.write(text.toByteArray(Charsets.UTF_8)) }
+    }
+
+    companion object { const val CSV_NAME = "Bookings.csv" }
 
     @Synchronized
     fun remove(id: String) {
         val arr = JSONArray(); all().filter { it.id != id }.forEach { arr.put(toJson(it)) }
         file.writeText(arr.toString())
+        exportCsv()
     }
 
     private fun toJson(b: Booking) = JSONObject().apply {
@@ -58,6 +85,7 @@ class BookingStore(private val context: Context) {
         put("assignment", b.assignment); put("equipment", JSONArray(b.equipment)); put("rate", b.ratePerHour)
         put("notes", b.notes); put("fileNotes", JSONObject(b.fileNotes as Map<*, *>))
         put("startedAt", b.startedAt?.toString() ?: ""); put("stoppedAt", b.stoppedAt?.toString() ?: ""); put("status", b.status.name)
+        put("endDate", b.endDate.toString()); put("allDay", b.allDay)
     }
 
     private fun fromJson(o: JSONObject): Booking {
@@ -73,6 +101,8 @@ class BookingStore(private val context: Context) {
             startedAt = o.optString("startedAt").takeIf { it.isNotBlank() }?.let(LocalDateTime::parse),
             stoppedAt = o.optString("stoppedAt").takeIf { it.isNotBlank() }?.let(LocalDateTime::parse),
             status = runCatching { Booking.Status.valueOf(o.optString("status")) }.getOrDefault(Booking.Status.BOOKED),
+            endDate = o.optString("endDate").takeIf { it.isNotBlank() }?.let(LocalDate::parse) ?: LocalDate.parse(o.getString("date")),
+            allDay = o.optBoolean("allDay", false),
         )
     }
 }

@@ -133,14 +133,25 @@ class MainActivity : AppCompatActivity() {
                         composable("bookings") {
                             se.snc.uhmolah.ui.screens.BookingsScreen(
                                 onBack = { nav.popBackStack() },
-                                onNew = { d -> nav.navigate("bookingEdit/new/$d") },
+                                onNew = { d -> nav.navigate("bookingEdit/new?d=${d.date}&e=${d.endDate}&f=${d.from}&t=${d.to}&a=${d.allDay}") },
                                 onOpen = { id -> nav.navigate("booking/$id") },
                             )
                         }
-                        composable("bookingEdit/{id}/{date}") { e ->
+                        composable("bookingEdit/{id}?d={d}&e={e}&f={f}&t={t}&a={a}",
+                            arguments = listOf("d", "e", "f", "t", "a").map { k ->
+                                androidx.navigation.navArgument(k) { type = androidx.navigation.NavType.StringType; nullable = true; defaultValue = null }
+                            }) { e ->
                             val id = e.arguments?.getString("id")?.takeIf { it != "new" }
-                            val date = runCatching { java.time.LocalDate.parse(e.arguments?.getString("date")) }.getOrDefault(java.time.LocalDate.now())
-                            se.snc.uhmolah.ui.screens.BookingEditScreen(id, date, onBack = { nav.popBackStack() }) { saved ->
+                            fun arg(k: String) = e.arguments?.getString(k)
+                            val d0 = runCatching { java.time.LocalDate.parse(arg("d")) }.getOrDefault(java.time.LocalDate.now())
+                            val draft = se.snc.uhmolah.ui.screens.BookingDraft(
+                                date = d0,
+                                endDate = runCatching { java.time.LocalDate.parse(arg("e")) }.getOrDefault(d0),
+                                from = runCatching { java.time.LocalTime.parse(arg("f")) }.getOrDefault(java.time.LocalTime.of(10, 0)),
+                                to = runCatching { java.time.LocalTime.parse(arg("t")) }.getOrDefault(java.time.LocalTime.of(11, 0)),
+                                allDay = arg("a") == "true",
+                            )
+                            se.snc.uhmolah.ui.screens.BookingEditScreen(id, draft, onBack = { nav.popBackStack() }) { saved ->
                                 nav.popBackStack()
                                 if (id == null) nav.navigate("booking/$saved")
                             }
@@ -148,7 +159,7 @@ class MainActivity : AppCompatActivity() {
                         composable("booking/{id}") { e ->
                             val id = e.arguments?.getString("id").orEmpty()
                             se.snc.uhmolah.ui.screens.BookingDetailScreen(id, onBack = { nav.popBackStack() }) {
-                                nav.navigate("bookingEdit/$id/${java.time.LocalDate.now()}")
+                                nav.navigate("bookingEdit/$id")
                             }
                         }
                         composable("recording") { RecordingScreen(onCancelled = { if (!nav.popBackStack("home", false)) nav.navigate("home") }) { nav.navigate("finished") { popUpTo("home") } } }

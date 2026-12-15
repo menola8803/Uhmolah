@@ -31,7 +31,21 @@ data class Booking(
     val startedAt: LocalDateTime? = null,
     val stoppedAt: LocalDateTime? = null,
     val status: Status = Status.BOOKED,
+    /** Sista dagen (samma som [date] för en dag). Flera dagar: bokad med fingret i vecko- eller månadsvyn. */
+    val endDate: LocalDate = date,
+    /** Hela dagen/dagarna (ingen klocktid). */
+    val allDay: Boolean = false,
 ) {
+    /** Dagarna bokningen täcker. */
+    fun covers(day: LocalDate) = !day.isBefore(date) && !day.isAfter(endDate)
+
+    /** "2026-12-17 10:00–13:00", "2026-12-17 (hela dagen)" eller "2026-12-17 – 2026-12-19 (hela dagarna)". */
+    fun whenText(en: Boolean): String = when {
+        endDate != date -> "$date – $endDate" + if (allDay) (if (en) " (all days)" else " (hela dagarna)") else " $from–$to"
+        allDay -> "$date " + if (en) "(all day)" else "(hela dagen)"
+        else -> "$date $from–$to"
+    }
+
     enum class Status { BOOKED, RUNNING, DONE }
 
     /** Tid i sekunder: från start till stopp (eller nu, om uppdraget pågår). */

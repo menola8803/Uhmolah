@@ -87,8 +87,7 @@ class BookingDocs(private val context: Context) {
                 Block.Heading("1.", "BOOKING"),
                 Block.Table(listOf("Item", "Details"), listOf(
                     listOf("Booking no.", b.id),
-                    listOf("Date", b.date.format(D)),
-                    listOf("Time", "${b.from} – ${b.to}"),
+                    listOf("Date and time", b.whenText(true)),
                     listOf("Place", or(b.place)),
                     listOf("Client", client(b)),
                     listOf("Assignment", or(b.assignment)),
@@ -118,8 +117,8 @@ class BookingDocs(private val context: Context) {
                 add(Block.Table(listOf("Item", "Details"), listOf(
                     listOf("Booking no.", b.id),
                     listOf("Client", client(b)),
-                    listOf("Date / place", b.date.format(D) + ", " + or(b.place)),
-                    listOf("Booked time", "${b.from} – ${b.to}"),
+                    listOf("Booked", b.whenText(true)),
+                    listOf("Place", or(b.place)),
                     listOf("Assignment", or(b.assignment)),
                     listOf("Equipment", or(b.equipmentText(true))),
                     listOf("Time spent", time),
@@ -162,7 +161,8 @@ class BookingDocs(private val context: Context) {
                 Block.Heading("2.", if (en) "SPECIFICATION" else "SPECIFIKATION"),
                 Block.Table(listOf(if (en) "Item" else "Uppgift", if (en) "Details" else "Detaljer"), listOf(
                     listOf(if (en) "Assignment" else "Uppdrag", or(b.assignment)),
-                    listOf(if (en) "Date / place" else "Datum / plats", b.date.format(D) + ", " + or(b.place)),
+                    listOf(if (en) "Booked" else "Bokat", b.whenText(en)),
+                    listOf(if (en) "Place" else "Plats", or(b.place)),
                     listOf(if (en) "Time" else "Tid", Billing.formatDuration(b.seconds()) + " = " + b.hoursText(en)),
                     listOf(if (en) "Hourly rate" else "Timpris", sek(b.ratePerHour, en) + if (en) " per hour" else " per timme"),
                 ), listOf(0.34f, 0.66f)),

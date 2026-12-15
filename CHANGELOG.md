@@ -7,12 +7,16 @@ Varje avsnitt visas i appen under Uppdateringar, på svenska eller engelska efte
 - Utgående samtal (telefon och WhatsApp): timern startar när motparten svarar, inte när du ringer upp; ringtiden debiteras inte. Ett uppringt samtal som inte besvaras tas bort. Kräver rotmodulen 1.1.14 (uppdatera modulen och starta om). Ger telefonen inget besked startar timern direkt som förut
 - Avtalet, punkt 3.3: vid samtal startar timern när samtalet besvaras
 - Bokningar: kalender med ny bokning (datum, tid, namn, företag och org.nr, plats, uppdrag, utrustning, timpris), bokningsbekräftelse, uppdraget med timer, foto, video, röst och anteckningar per fil, uppdragsrapport och faktura på exakt tid. Egen nummerserie BKG och egen mapp Download/Uhmolah/Booking/BKG-…/
+- Kalendern: vyerna Dag, Vecka och Månad; tryck = 1 timme, håll in och dra från start till slut och släpp; dra över dagar för flera hela dagar; boka hela dagen, veckan eller månaden; filerna får bokningens nummer i namnet och listas i rapporten
+- Kalendern sparas som CSV: Download/Uhmolah/Booking/Bookings.csv
 
 ### English
 
 - Outgoing calls (phone and WhatsApp): the timer starts when the other party answers, not when you dial; ringing time is not charged. A placed call that is not answered is removed. Requires root module 1.1.14 (update the module and reboot). If the phone gives no signal, the timer starts at once as before
 - The agreement, section 3.3: for calls, the timer starts when the call is answered
 - Bookings: calendar with new booking (date, time, name, company and reg. no., place, assignment, equipment, hourly rate), booking confirmation, the assignment with timer, photo, video, voice and a note per file, assignment report and invoice on exact time. Own number series BKG and own folder Download/Uhmolah/Booking/BKG-…/
+- The calendar: Day, Week and Month views; tap = 1 hour, hold and drag from start to end and release; drag across days for several whole days; book the whole day, week or month; files get the booking number in their name and are listed in the report
+- The calendar is saved as CSV: Download/Uhmolah/Booking/Bookings.csv
 
 ## 1.1.13
 
