@@ -101,6 +101,10 @@ class MainActivity : AppCompatActivity() {
                     LaunchedEffect(finishedTick) { if (finishedTick > 0) nav.navigate("finished") { launchSingleTop = true } }
                     val recordingTick by showRecording.collectAsState()
                     LaunchedEffect(recordingTick) { if (recordingTick > 0) nav.navigate("recording") { launchSingleTop = true } }
+                    // Dokument (PDF, DOCX, ODT) öppnas i appens egen visare, var de än listas
+                    androidx.compose.runtime.CompositionLocalProvider(se.snc.uhmolah.ui.LocalDocViewer provides { u, n ->
+                        nav.navigate("pdf?u=${android.net.Uri.encode(u.toString())}&n=${android.net.Uri.encode(n)}")
+                    }) {
                     NavHost(nav, startDestination = startRoute, modifier = Modifier.safeDrawingPadding()) {
                         composable("splash") {
                             SplashScreen { nav.navigate(if (settings.setupDone) "home" else "setup") { popUpTo("splash") { inclusive = true } } }
@@ -217,6 +221,7 @@ class MainActivity : AppCompatActivity() {
                             )
                         }
                         composable("updates") { UpdateScreen { nav.popBackStack() } }
+                    }
                     }
                 }
             }

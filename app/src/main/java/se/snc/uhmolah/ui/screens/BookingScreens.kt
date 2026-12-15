@@ -908,7 +908,7 @@ fun BookingDetailScreen(id: String, onBack: () -> Unit, onOpenPdf: (Uri, String)
             Label(tr("Dokument · PDF och DOCX", "Documents · PDF and DOCX"))
             var editBank by remember { mutableStateOf(false) }
             docFiles.forEach { f ->
-                se.snc.uhmolah.ui.DocRow(f.name, tr("Dela", "Share"), { if (f.name.endsWith(".pdf")) onOpenPdf(f.uri, f.name) else open(ctx, f.uri, f.mime) }) {
+                se.snc.uhmolah.ui.DocRow(f.name, tr("Dela", "Share"), { onOpenPdf(f.uri, f.name) }) {
                     Sharer.share(ctx, listOf(f.uri), f.mime, f.name)
                 }
                 // ✎ under varje dokument: fyll i IBAN och bank i efterhand, dokumenten skapas igen
@@ -941,7 +941,7 @@ fun BookingDetailScreen(id: String, onBack: () -> Unit, onOpenPdf: (Uri, String)
         }
         // Alla filer i bokningens mapp: dela en och en, valda eller alla tillsammans
         se.snc.uhmolah.ui.FileShareList(files.sortedBy { it.name }, id) { f ->
-            if (f.name.endsWith(".pdf")) onOpenPdf(f.uri, f.name) else open(ctx, f.uri, f.mime)
+            if (se.snc.uhmolah.ui.isDocument(f.name)) onOpenPdf(f.uri, f.name) else open(ctx, f.uri, f.mime)
         }
         status?.let { Text("✓ $it", color = c.ok, fontWeight = FontWeight.Bold, fontSize = 13.sp) }
         se.snc.uhmolah.ui.StatusToast(status?.let { "✓ $it" })

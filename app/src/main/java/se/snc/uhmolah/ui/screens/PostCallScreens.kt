@@ -147,15 +147,14 @@ private fun MediaPlayers(r: CaseRecord, withDocuments: Boolean = false) {
     val storage = remember { CaseStorage(ctx) }
     val all = remember(r.serial, r.files) { runCatching { storage.listCaseFiles(r.serial) }.getOrDefault(emptyList()) }
     val files = all.filter { MediaKind.of(it.name) != null }
-    // Dokumenten i ärendemappen (avtal .docx/.pdf och faktura), öppnas i telefonens visare.
+    val viewer = se.snc.uhmolah.ui.LocalDocViewer.current
+    // Dokumenten i ärendemappen (avtal .docx/.pdf och faktura), öppnas i appens egen visare.
     if (withDocuments) all.filter { MediaKind.of(it.name) == null }.forEach { f ->
         UhmCard {
             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                 Box(
                     Modifier.size(40.dp).background(c.surface, CircleShape).border(1.5.dp, c.gold.copy(alpha = 0.7f), CircleShape).clickable {
-                        val view = Intent(Intent.ACTION_VIEW).setDataAndType(f.uri, f.mime)
-                            .addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION or Intent.FLAG_ACTIVITY_NEW_TASK)
-                        runCatching { ctx.startActivity(view) }
+                        se.snc.uhmolah.ui.openFile(ctx, viewer, f.uri, f.name, f.mime)
                     },
                     contentAlignment = Alignment.Center,
                 ) { Text("▤", color = c.accentInk, fontWeight = FontWeight.ExtraBold) }
@@ -314,11 +313,11 @@ fun AgreementReadyScreen(onAdjust: () -> Unit, onShare: () -> Unit, onHome: () -
     val r = record
     val company = remember { AppSettings(ctx).company() }
     val storage = remember { CaseStorage(ctx) }
+    val viewer = se.snc.uhmolah.ui.LocalDocViewer.current
+    // Avtal och faktura öppnas i appens egen visare
     fun open(name: String) {
         val uri = r?.let { storage.find(it.serial, name) } ?: return
-        val view = Intent(Intent.ACTION_VIEW).setDataAndType(uri, CaseStorage.mimeFor(name.substringAfterLast('.')))
-            .addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION or Intent.FLAG_ACTIVITY_NEW_TASK)
-        runCatching { ctx.startActivity(view) }
+        se.snc.uhmolah.ui.openFile(ctx, viewer, uri, name, CaseStorage.mimeFor(name.substringAfterLast('.')))
     }
     Column(
         Modifier.fillMaxSize().background(c.ground).verticalScroll(rememberScrollState()).padding(16.dp),
@@ -339,6 +338,21 @@ fun AgreementReadyScreen(onAdjust: () -> Unit, onShare: () -> Unit, onHome: () -
         PlainButton(stringResource(R.string.move_signature_seal)) {
             storage.find(r.serial, "${ContractText.fileBase(r)}.pdf")?.let { onPlace(it.toString()) }
         }
+        // Alla filer i ärendemappen: öppna, dela en och en, valda eller alla
+        val caseFiles = remember(r.serial, r.files) { runCatching { storage.listCaseFiles(r.serial).sortedBy { it.name } }.getOrDefault(emptyList()) }
+        se.snc.uhmolah.ui.FileShareList(caseFiles, r.serial.toString()) { f -> se.snc.uhmolah.ui.openFile(ctx, viewer, f.uri, f.name, f.mime) }
+        // ✎ IBAN och bank i efterhand: sparas, avtal och faktura skapas igen
+        var editBank by remember { mutableStateOf(false) }
+        var bankMsg by remember { mutableStateOf<String?>(null) }
+        PlainButton("✎ " + trc(ctx, "IBAN och bank i dokumenten", "IBAN and bank in the documents")) { editBank = true }
+        if (editBank) se.snc.uhmolah.ui.BankEditDialog(onDismiss = { editBank = false }) {
+            editBank = false
+            val app = ctx.applicationContext
+            kotlin.concurrent.thread { se.snc.uhmolah.service.RecorderService.writeCaseDocuments(app, r) }
+            bankMsg = trc(ctx, "Bankuppgifterna sparade – avtal och faktura uppdateras", "Bank details saved – the agreement and invoice are being updated")
+        }
+        bankMsg?.let { Text("✓ $it", color = c.ok, fontWeight = FontWeight.Bold, fontSize = 13.sp) }
+        se.snc.uhmolah.ui.StatusToast(bankMsg?.let { "✓ $it" })
         GoldButton(stringResource(R.string.share), onClick = onShare)
     }
 }

@@ -3,12 +3,18 @@
 Varje avsnitt visas i appen under Uppdateringar, på svenska eller engelska efter appens språk. Svenska först, sedan rubriken ### English och samma punkter på engelska. Manualen i appen (ManualScreen.kt) och README uppdateras i samma version som funktionen.
 
 ## 1.1.17
+- Dokument (PDF, DOCX, ODT) öppnas alltid i appens egen visare – avtal, faktura, bokningens dokument och filer i Alla filer – med scroll och zoom, Dela och Öppna i annan app
+- Dokumentlistan: namnet på en rad och formatet (PDF/DOCX) som en egen bricka, ↗ delar
+- Ärendet (Avtal klart): listan Alla filer och ✎ IBAN och bank finns nu här
 - Spara: beskedet (✓ Sparat / ● Inte sparat) står ovanför Spara-knappen och visas också som ett kort meddelande nere på skärmen, så det syns utan att scrolla – i alla menyer, bokningar, dokument och delning
 - Ljust tema: mörkare guld (bättre kontrast på vitt) för knappkanter, valda alternativ, av/på-knappar, kryssrutor, skjutreglage, fokuserade fält och ikoner
 - Alla reglage syns tydligt i både ljust och mörkt tema: kryssrutor med guldram, skjutreglage med synligt spår, fältkanter och förloppsindikator
 - Av/på-knapparna syns tydligt i båda lägena (guld när på, ljus knopp med guldkant när av) och har texten På/Av bredvid – t.ex. Skatt att avsätta, Hela dagen, samtalsfrågan och widgeten
 
 ### English
+- Documents (PDF, DOCX, ODT) always open in the app's own viewer – agreement, invoice, booking documents and files in All files – with scroll and zoom, Share and Open in another app
+- Document list: the name on one line and the format (PDF/DOCX) as its own badge, ↗ shares
+- The case (Agreement ready): the All files list and ✎ IBAN and bank are now here
 - Save: the message (✓ Saved / ● Not saved) is above the Save button and also shown as a short message at the bottom of the screen, so it is visible without scrolling – in all menus, bookings, documents and sharing
 - Light theme: darker gold (better contrast on white) for button borders, selected choices, switches, checkboxes, sliders, focused fields and icons
 - All controls are clearly visible in both light and dark theme: checkboxes with a gold frame, sliders with a visible track, field borders and the progress bar

@@ -615,11 +615,9 @@ fun ShareScreen(onBack: () -> Unit) {
             Label(stringResource(R.string.share_whole_case_sub))
         }
         // En och en, valda eller alla tillsammans
+        val viewer = se.snc.uhmolah.ui.LocalDocViewer.current
         se.snc.uhmolah.ui.FileShareList(files.sortedBy { it.name }, record.serial.toString()) { f ->
-            runCatching {
-                ctx.startActivity(android.content.Intent(android.content.Intent.ACTION_VIEW).setDataAndType(f.uri, f.mime)
-                    .addFlags(android.content.Intent.FLAG_GRANT_READ_URI_PERMISSION or android.content.Intent.FLAG_ACTIVITY_NEW_TASK))
-            }
+            se.snc.uhmolah.ui.openFile(ctx, viewer, f.uri, f.name, f.mime)
         }
         if (status.isNotEmpty()) Label(status)
         se.snc.uhmolah.ui.StatusToast(status.ifEmpty { null })

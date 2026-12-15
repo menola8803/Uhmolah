@@ -115,7 +115,7 @@ object Manual {
             "• Alla dokument sparas som både PDF och DOCX (Word): bokningsbekräftelse, uppdragsrapport, faktura och anteckningar (Notes_BKG-…). Samtalens avtal och faktura likaså, och i Redigera dokument sparas alltid PDF och DOCX utöver det format du väljer.",
             "• Alla PDF- och DOCX-dokument kan delas: ↗ Dela bredvid varje dokument (ärendet och bokningen), Dela · PDF + DOCX för alla på en gång, Dela i dokumentvisaren, i Redigera dokument (valt format plus PDF och DOCX) och för standardavtalet och standardfakturan.",
             "• Alla filer kan delas, en och en eller alla tillsammans: listan Alla filer finns i ärendet, i bokningen och under Dela. Tryck ↗ för en fil, kryssa i flera och tryck Dela valda, eller tryck Dela alla. Markera alla kryssar i hela listan. Tryck på ett filnamn för att öppna filen.",
-            "• Dokumenten öppnas i appen: tryck på ett PDF-dokument under Dokument. Scrolla med ett finger genom alla sidor, nyp för att zooma och dubbeltryck för 2,5×. Dela och Öppna i annan app finns under dokumentet.",
+            "• Dokumenten öppnas i appen: tryck på ett dokument (PDF eller DOCX) under Dokument, i ärendet eller i Alla filer. Scrolla med ett finger genom alla sidor, nyp för att zooma och dubbeltryck för 2,5×. Dela och Öppna i annan app finns under dokumentet.",
             "• Dela bokningen skickar alla filer i mappen. Bokningarna finns bara i Uhmolah, inte i telefonens kalender.",
         ),
         "Informationsmeddelande" to listOf(
@@ -238,7 +238,7 @@ object Manual {
             "• All documents are saved as both PDF and DOCX (Word): booking confirmation, assignment report, invoice and notes (Notes_BKG-…). The same goes for the agreement and invoice of calls, and Edit document always saves PDF and DOCX in addition to the format you choose.",
             "• All PDF and DOCX documents can be shared: ↗ Share next to each document (the case and the booking), Share · PDF + DOCX for all at once, Share in the document viewer, in Edit document (chosen format plus PDF and DOCX) and for the default agreement and default invoice.",
             "• All files can be shared, one by one or all together: the All files list is in the case, in the booking and under Share. Tap ↗ for one file, tick several and tap Share selected, or tap Share all. Select all ticks the whole list. Tap a file name to open the file.",
-            "• The documents open in the app: tap a PDF document under Documents. Scroll through all pages with one finger, pinch to zoom and double-tap for 2.5×. Share and Open in another app are below the document.",
+            "• The documents open in the app: tap a document (PDF or DOCX) under Documents, in the case or in All files. Scroll through all pages with one finger, pinch to zoom and double-tap for 2.5×. Share and Open in another app are below the document.",
             "• Share the booking sends all files in the folder. Bookings exist only in Uhmolah, not in the phone calendar.",
         ),
         "Information message" to listOf(

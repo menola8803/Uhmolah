@@ -65,6 +65,20 @@ fun SineWaves(modifier: Modifier, color: Color, strokeScale: Float = 1f) {
     }
 }
 
+/** Öppnar ett dokument (PDF, DOCX, ODT) i appens egen visare. Sätts i MainActivity. */
+val LocalDocViewer = androidx.compose.runtime.staticCompositionLocalOf<((android.net.Uri, String) -> Unit)?> { null }
+
+fun isDocument(name: String) = name.substringAfterLast('.').lowercase() in setOf("pdf", "docx", "odt")
+
+/** Dokument öppnas i appen; andra filer (ljud, video, bild) i telefonens app. */
+fun openFile(ctx: android.content.Context, viewer: ((android.net.Uri, String) -> Unit)?, uri: android.net.Uri, name: String, mime: String) {
+    if (viewer != null && isDocument(name)) { viewer(uri, name); return }
+    runCatching {
+        ctx.startActivity(android.content.Intent(android.content.Intent.ACTION_VIEW).setDataAndType(uri, mime)
+            .addFlags(android.content.Intent.FLAG_GRANT_READ_URI_PERMISSION or android.content.Intent.FLAG_ACTIVITY_NEW_TASK))
+    }
+}
+
 /** True inne i en [EqualRow]: rutor och knappar fyller radens höjd, så att alla i raden blir lika höga. */
 val LocalFillHeight = androidx.compose.runtime.staticCompositionLocalOf { false }
 
@@ -164,9 +178,23 @@ fun PlainButton(text: String, modifier: Modifier = Modifier, onClick: () -> Unit
 @Composable
 fun DocRow(name: String, shareText: String, onOpen: () -> Unit, onShare: () -> Unit) {
     val c = LocalUhm.current
-    EqualRow(8.dp) {
-        PlainButton(name, Modifier.weight(1f), onOpen)
-        GoldOutlineButton("↗ $shareText", Modifier.width(96.dp), true, onShare)
+    // Namnet på en rad (utan ändelse) och formatet som en egen bricka, så att t.ex. "docx" aldrig bryts mitt i
+    val ext = name.substringAfterLast('.', "").uppercase()
+    val base = if (ext.isEmpty()) name else name.substringBeforeLast('.')
+    EqualRow(8.dp, verticalAlignment = Alignment.CenterVertically) {
+        androidx.compose.material3.OutlinedButton(
+            onClick = onOpen, modifier = Modifier.weight(1f).heightIn(min = 52.dp),
+            shape = RoundedCornerShape(18.dp),
+            border = BorderStroke(1.5.dp, (if (c.ground.luminance() < 0.5f) c.gold else c.accentInk).copy(alpha = 0.6f)),
+            contentPadding = androidx.compose.foundation.layout.PaddingValues(horizontal = 12.dp, vertical = 6.dp),
+            colors = ButtonDefaults.outlinedButtonColors(containerColor = c.surface, contentColor = c.accentInk),
+        ) {
+            Text(base, fontWeight = FontWeight.Bold, fontSize = 13.sp, maxLines = 1, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis,
+                modifier = Modifier.weight(1f))
+            if (ext.isNotEmpty()) Text(ext, color = c.onGold, fontSize = 11.sp, fontWeight = FontWeight.ExtraBold,
+                modifier = Modifier.padding(start = 6.dp).background(c.gold, RoundedCornerShape(6.dp)).padding(horizontal = 6.dp, vertical = 2.dp))
+        }
+        GoldOutlineButton("↗", Modifier.width(56.dp), true, onShare)
     }
 }
 
