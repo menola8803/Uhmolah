@@ -215,6 +215,7 @@ fun DocumentEditorScreen(docUri: String, onBack: () -> Unit) {
         if (status.isNotEmpty()) {
             Text((if (statusOk) "✓ " else "✗ ") + status, color = if (statusOk) c.ok else c.warn, fontWeight = FontWeight.Bold, fontSize = 13.sp)
         }
+        se.snc.uhmolah.ui.StatusToast(status.ifEmpty { null }?.let { (if (statusOk) "✓ " else "✗ ") + it })
     }
 }
 

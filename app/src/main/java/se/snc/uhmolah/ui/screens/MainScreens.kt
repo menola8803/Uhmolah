@@ -312,6 +312,7 @@ fun FinishedScreen(onOpenContract: () -> Unit, onShare: () -> Unit, onHome: () -
         val caseFiles = remember(r.serial, r.stop) { storage.listCaseFiles(r.serial).sortedBy { it.name } }
         se.snc.uhmolah.ui.FileShareList(caseFiles, r.serial.toString()) { f -> open(f.name) }
         if (msg.isNotEmpty()) Label(msg)
+        se.snc.uhmolah.ui.StatusToast(msg.ifEmpty { null })
         se.snc.uhmolah.ui.EqualRow(10.dp) {
             PlainButton(stringResource(R.string.edit_details), Modifier.weight(1f), onOpenContract)
             GoldButton(stringResource(R.string.share), Modifier.weight(1f), onClick = onShare)

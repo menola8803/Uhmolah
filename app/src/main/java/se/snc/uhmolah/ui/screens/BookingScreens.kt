@@ -730,12 +730,12 @@ fun BookingEditScreen(id: String?, draft: BookingDraft, onBack: () -> Unit, onSa
                 }
                 busy = false
                 status = (if (isEn(ctx)) "${b.id} booked · saved in Booking/" else "${b.id} bokad · sparad i Booking/")
-                android.widget.Toast.makeText(ctx, "✓ $status", android.widget.Toast.LENGTH_SHORT).show()
                 onSaved(b.id)
             }
         }
         if (name.isBlank()) Label(tr("Fyll i namn för att spara.", "Enter a name to save."))
         status?.let { Text("✓ $it", color = c.ok, fontWeight = FontWeight.Bold, fontSize = 13.sp) }
+        se.snc.uhmolah.ui.StatusToast(status?.let { "✓ $it" })
     }
 }
 
@@ -944,6 +944,7 @@ fun BookingDetailScreen(id: String, onBack: () -> Unit, onOpenPdf: (Uri, String)
             if (f.name.endsWith(".pdf")) onOpenPdf(f.uri, f.name) else open(ctx, f.uri, f.mime)
         }
         status?.let { Text("✓ $it", color = c.ok, fontWeight = FontWeight.Bold, fontSize = 13.sp) }
+        se.snc.uhmolah.ui.StatusToast(status?.let { "✓ $it" })
         Label("Download/Uhmolah/Booking/$id/")
         var askDelete by remember { mutableStateOf(false) }
         PlainButton(tr("Ta bort bokningen", "Delete the booking")) { askDelete = true }

@@ -136,10 +136,21 @@ fun GoldOutlineButton(text: String, modifier: Modifier = Modifier, enabled: Bool
 @Composable
 fun SaveBar(dirty: Boolean, savedText: String?, label: String = androidx.compose.ui.res.stringResource(se.snc.uhmolah.R.string.save), onSave: () -> Unit) {
     val c = LocalUhm.current
-    GoldOutlineButton(label, onClick = onSave)
+    // Beskedet står ovanför knappen (syns utan att scrolla) och visas dessutom som ett kort meddelande nere på skärmen
     when {
         dirty -> Text("● " + androidx.compose.ui.res.stringResource(se.snc.uhmolah.R.string.not_saved_yet), color = c.warn, fontWeight = FontWeight.Bold, fontSize = 13.sp)
         savedText != null -> Text("✓ $savedText", color = c.ok, fontWeight = FontWeight.Bold, fontSize = 13.sp)
+    }
+    GoldOutlineButton(label, onClick = onSave)
+    StatusToast(savedText?.let { "✓ $it" })
+}
+
+/** Visar [text] som ett kort meddelande (Toast) varje gång den ändras, så att beskedet syns var man än har scrollat. */
+@Composable
+fun StatusToast(text: String?) {
+    val ctx = androidx.compose.ui.platform.LocalContext.current
+    androidx.compose.runtime.LaunchedEffect(text) {
+        if (!text.isNullOrBlank()) android.widget.Toast.makeText(ctx, text, android.widget.Toast.LENGTH_SHORT).show()
     }
 }
 

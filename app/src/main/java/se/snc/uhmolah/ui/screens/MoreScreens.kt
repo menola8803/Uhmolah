@@ -405,6 +405,7 @@ fun DefaultContractScreen(invoice: Boolean = false, onBack: () -> Unit, onEdit: 
             } else status = ctx.getString(R.string.export_failed, "")
         }
         if (status.isNotEmpty()) Label(status)
+        se.snc.uhmolah.ui.StatusToast(status.ifEmpty { null })
         if (invoice) se.snc.uhmolah.contract.InvoicePreview(r, company) else se.snc.uhmolah.contract.ContractPreview(r, company)
     }
 }

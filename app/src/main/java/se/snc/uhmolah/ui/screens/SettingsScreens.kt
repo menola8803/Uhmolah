@@ -622,6 +622,7 @@ fun ShareScreen(onBack: () -> Unit) {
             }
         }
         if (status.isNotEmpty()) Label(status)
+        se.snc.uhmolah.ui.StatusToast(status.ifEmpty { null })
 
         Text(stringResource(R.string.share_single_document), color = c.ink, fontWeight = FontWeight.ExtraBold)
         Label(stringResource(R.string.status))
