@@ -10,6 +10,9 @@ import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
+import androidx.compose.foundation.layout.fillMaxHeight
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -226,6 +229,40 @@ private fun DayTimeline(day: LocalDate, bookings: List<Booking>, onOpen: (String
     fun quarter(y: Float) = (y / (hourPx / 4)).toInt().coerceIn(0, 95)
     fun time(q: Int) = if (q >= 96) LocalTime.of(23, 59) else LocalTime.of(q / 4, (q % 4) * 15)
     val inner = rememberScrollState(initial = with(density) { (7 * hourDp).dp.roundToPx() })
+    fun qFrom(b: Booking) = if (b.allDay || b.date.isBefore(day)) 0 else b.from.hour * 4 + b.from.minute / 15
+    fun qTo(b: Booking) = if (b.allDay || b.endDate.isAfter(day)) 96 else (b.to.hour * 4 + (b.to.minute + 14) / 15).coerceAtLeast(qFrom(b) + 1)
+    // Hela dagen (eller flera dagar som täcker hela denna dag) visas som rader överst, inte som ett block över alla timmar,
+    // så att det går att boka fler uppdrag samma dag.
+    val wholeDay = bookings.filter { qFrom(it) == 0 && qTo(it) == 96 }
+    val timed = bookings.filter { it !in wholeDay }.sortedWith(compareBy({ qFrom(it) }, { qTo(it) }))
+    // Överlappande uppdrag läggs bredvid varandra (spår), så att alla syns
+    val lane = HashMap<String, Int>(); val lanes = HashMap<String, Int>()
+    run {
+        var cluster = mutableListOf<Booking>(); var clusterEnd = -1
+        val ends = mutableListOf<Int>()
+        fun close() { val n = (cluster.maxOfOrNull { lane[it.id] ?: 0 } ?: 0) + 1; cluster.forEach { lanes[it.id] = n }; cluster = mutableListOf(); ends.clear() }
+        for (b in timed) {
+            if (qFrom(b) >= clusterEnd && cluster.isNotEmpty()) close()
+            val free = ends.indexOfFirst { it <= qFrom(b) }
+            val l = if (free >= 0) free else ends.size
+            if (l == ends.size) ends.add(qTo(b)) else ends[l] = qTo(b)
+            lane[b.id] = l; cluster.add(b); clusterEnd = maxOf(clusterEnd, qTo(b))
+        }
+        if (cluster.isNotEmpty()) close()
+    }
+
+    if (wholeDay.isNotEmpty()) Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+        wholeDay.forEach { b ->
+            Row(
+                Modifier.fillMaxWidth().background(c.gold.copy(alpha = 0.18f), RoundedCornerShape(10.dp))
+                    .border(1.dp, c.gold, RoundedCornerShape(10.dp)).clickable { onOpen(b.id) }.padding(horizontal = 10.dp, vertical = 8.dp),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                Text(tr("Hela dagen · ", "All day · ") + b.name.ifBlank { b.company }, color = c.ink, fontSize = 13.sp, fontWeight = FontWeight.Bold, modifier = Modifier.weight(1f))
+                StatusBadge(b.status)
+            }
+        }
+    }
 
     Box(Modifier.fillMaxWidth().height(420.dp).border(1.dp, c.line, RoundedCornerShape(14.dp))) {
         Box(Modifier.fillMaxWidth().verticalScroll(inner)) {
@@ -257,17 +294,30 @@ private fun DayTimeline(day: LocalDate, bookings: List<Booking>, onOpen: (String
                         Box(Modifier.weight(1f).height(1.dp).background(c.line))
                     }
                 }
-                // Befintliga bokningar
-                bookings.forEach { b ->
-                    val fromQ = if (b.allDay || b.date.isBefore(day)) 0 else b.from.hour * 4 + b.from.minute / 15
-                    val toQ = if (b.allDay || b.endDate.isAfter(day)) 96 else (b.to.hour * 4 + (b.to.minute + 14) / 15).coerceAtLeast(fromQ + 1)
-                    Box(
-                        Modifier.padding(start = 56.dp, end = 8.dp).fillMaxWidth()
-                            .offsetY((fromQ * hourDp / 4f).dp).height(((toQ - fromQ) * hourDp / 4f).dp)
-                            .background(c.gold.copy(alpha = 0.22f), RoundedCornerShape(8.dp))
-                            .border(1.dp, c.gold, RoundedCornerShape(8.dp))
-                            .clickable { onOpen(b.id) }.padding(6.dp),
-                    ) { Text((if (b.allDay) "" else "${b.from}–${b.to} ") + b.name.ifBlank { b.company }, color = c.ink, fontSize = 12.sp, fontWeight = FontWeight.Bold) }
+                // Befintliga bokningar: bredvid varandra när de överlappar. Högerkanten (36 dp) lämnas fri, så att man
+                // alltid kan trycka eller dra där för att boka ett nytt uppdrag på samma tid.
+                BoxWithConstraints(Modifier.fillMaxWidth().height((24 * hourDp).dp)) {
+                    val area = maxWidth - 56.dp - 36.dp
+                    timed.forEach { b ->
+                        val fromQ = qFrom(b); val toQ = qTo(b)
+                        val n = lanes[b.id] ?: 1; val l = lane[b.id] ?: 0
+                        val w = area / n
+                        val col = when (b.status) { Booking.Status.RUNNING -> c.ok; Booking.Status.PAUSED -> c.gold; else -> c.gold }
+                        Box(
+                            Modifier.offset(x = 56.dp + w * l, y = (fromQ * hourDp / 4f).dp).width(w - 3.dp).height(((toQ - fromQ) * hourDp / 4f).dp)
+                                .background(col.copy(alpha = if (b.status == Booking.Status.DONE) 0.10f else 0.22f), RoundedCornerShape(8.dp))
+                                .border(1.dp, col, RoundedCornerShape(8.dp))
+                                .clickable { onOpen(b.id) }.padding(5.dp),
+                        ) {
+                            Text(when (b.status) { Booking.Status.RUNNING -> "▶ "; Booking.Status.PAUSED -> "⏸ "; Booking.Status.DONE -> "■ "; else -> "" } +
+                                "${b.from}–${b.to} " + b.name.ifBlank { b.company }, color = c.ink, fontSize = 11.sp, fontWeight = FontWeight.Bold,
+                                maxLines = 3, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis)
+                        }
+                    }
+                    // Fri kant med "+" för att boka
+                    Box(Modifier.offset(x = maxWidth - 34.dp).width(30.dp).fillMaxHeight(), contentAlignment = Alignment.TopCenter) {
+                        Text("+", color = c.mute, fontSize = 16.sp, modifier = Modifier.padding(top = (7 * hourDp).dp))
+                    }
                 }
                 // Markering medan man drar
                 val a = selA; val b = selB
@@ -285,6 +335,8 @@ private fun DayTimeline(day: LocalDate, bookings: List<Booking>, onOpen: (String
 }
 
 private fun Modifier.offsetY(y: androidx.compose.ui.unit.Dp) = this.then(Modifier.offset(y = y))
+
+private fun sym(s: Booking.Status) = when (s) { Booking.Status.RUNNING -> "▶ "; Booking.Status.PAUSED -> "⏸ "; Booking.Status.DONE -> "■ "; else -> "○ " }
 
 /**
  * Dagar i ett rutnät (vecka: en kolumn, månad: sju). Tryck = dagens vy.
@@ -347,12 +399,22 @@ private fun DayRangeGrid(
                         if (columns == 1) {
                             Row(Modifier.padding(horizontal = 12.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                                 Text(d.dayOfWeek.getDisplayName(TextStyle.SHORT, loc) + " " + d.dayOfMonth, color = c.ink, fontWeight = FontWeight.ExtraBold, modifier = Modifier.size(64.dp, 20.dp))
-                                Text(booked.joinToString(" · ") { (if (it.allDay) "" else "${it.from} ") + it.name.ifBlank { it.company } }.ifBlank { "–" },
-                                    color = if (booked.isEmpty()) c.mute else c.ink, fontSize = 12.sp, maxLines = 2)
+                                Text(booked.joinToString(" · ") { sym(it.status) + (if (it.allDay) "" else "${it.from} ") + it.name.ifBlank { it.company } }.ifBlank { "–" },
+                                    color = if (booked.isEmpty()) c.mute else c.ink, fontSize = 12.sp, maxLines = 3,
+                                    overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis, modifier = Modifier.weight(1f))
+                                if (booked.size > 1) Text("${booked.size}", color = c.onGold, fontSize = 11.sp, fontWeight = FontWeight.ExtraBold,
+                                    modifier = Modifier.background(c.gold, CircleShape).padding(horizontal = 7.dp, vertical = 2.dp))
                             }
                         } else Column(horizontalAlignment = Alignment.CenterHorizontally) {
                             Text(d.dayOfMonth.toString(), color = if (dim) c.mute.copy(alpha = 0.5f) else c.ink, fontSize = 13.sp)
-                            if (booked.isNotEmpty()) Box(Modifier.size(6.dp).background(c.gold, CircleShape))
+                            // En prick per uppdrag (högst 3, sedan +n): grön igång, guld pausad/bokad, grå klar
+                            if (booked.isNotEmpty()) Row(horizontalArrangement = Arrangement.spacedBy(2.dp), verticalAlignment = Alignment.CenterVertically) {
+                                booked.take(3).forEach { bb ->
+                                    Box(Modifier.size(5.dp).background(when (bb.status) {
+                                        Booking.Status.RUNNING -> c.ok; Booking.Status.DONE -> c.mute; else -> c.gold }, CircleShape))
+                                }
+                                if (booked.size > 3) Text("+${booked.size - 3}", color = c.accentInk, fontSize = 8.sp)
+                            }
                         }
                     }
                 }

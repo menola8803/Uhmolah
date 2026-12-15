@@ -17,6 +17,7 @@ Varje avsnitt visas i appen under Uppdateringar, på svenska eller engelska efte
 - Notis vid bokad starttid med ⏸ Pausa / ▶ Fortsätt och ■ Stoppa, även när appen är stängd
 - Demobokningar från start (BKG-DEMO-01 … 06) bakåt i tiden: dag, timmar, hela dagen, vecka och månad i SEK, EUR, USD, AED, GBP och NOK, med dokument; kan skapas igen
 - Varje bokning kan ha egen valuta
+- Flera uppdrag samma dag och tid: Dag-vyn lägger dem bredvid varandra, hela dagar som rader överst och en fri kant (+) för att boka fler; Vecka visar alla med status och antal; Månad en prick per uppdrag i statusfärg
 
 ### English
 - Booking: ⏸ Pause / ▶ Resume and ■ Stop and finish are right below the timer (before, stop was at the bottom, hard to find)
@@ -33,6 +34,7 @@ Varje avsnitt visas i appen under Uppdateringar, på svenska eller engelska efte
 - Notification at the booked start time with ⏸ Pause / ▶ Resume and ■ Stop, even when the app is closed
 - Demo bookings from the start (BKG-DEMO-01 … 06) back in time: day, hours, all day, week and month in SEK, EUR, USD, AED, GBP and NOK, with documents; can be created again
 - Each booking can have its own currency
+- Several assignments on the same day and time: the Day view places them side by side, all-day ones as rows at the top and a free edge (+) to book more; Week shows all with status and count; Month one dot per assignment in its status colour
 
 ## 1.1.15
 - Alla knappar och rutor som står bredvid varandra är lika höga, även när en text bryts på två rader (Inställningar, Källa, val, Spara/Dela och övriga knapprader)
