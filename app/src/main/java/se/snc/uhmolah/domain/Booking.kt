@@ -40,6 +40,10 @@ data class Booking(
     val equipmentNote: String = "",
     /** Priset gäller per timme eller per minut. */
     val unit: RateUnit = RateUnit.HOUR,
+    /** Pausad sedan (null = inte pausad). */
+    val pausedAt: LocalDateTime? = null,
+    /** Sammanlagd tid i pauser som redan är avslutade (sekunder); räknas inte och debiteras inte. */
+    val pausedSeconds: Long = 0,
 ) {
     enum class RateUnit(val seconds: Long) { HOUR(3600), MINUTE(60) }
 
@@ -53,13 +57,33 @@ data class Booking(
         else -> "$date $from–$to"
     }
 
-    enum class Status { BOOKED, RUNNING, DONE }
+    /** Bokad (ej startad) · igång · pausad · klar (stoppad). */
+    enum class Status { BOOKED, RUNNING, PAUSED, DONE }
 
-    /** Tid i sekunder: från start till stopp (eller nu, om uppdraget pågår). */
+    /** Igång eller pausad: timern är startad men inte stoppad. */
+    val active: Boolean get() = status == Status.RUNNING || status == Status.PAUSED
+
+    /** Pauser i sekunder: avslutade pauser plus en pågående paus fram till [now]. */
+    fun pauseSeconds(now: LocalDateTime = LocalDateTime.now()): Long =
+        pausedSeconds + (pausedAt?.let { Duration.between(it, stoppedAt ?: now).seconds.coerceAtLeast(0) } ?: 0)
+
+    /** Arbetad tid i sekunder: från start till stopp (eller nu), minus pauser. */
     fun seconds(now: LocalDateTime = LocalDateTime.now()): Long {
         val s = startedAt ?: return 0
-        return Duration.between(s, stoppedAt ?: now).seconds.coerceAtLeast(0)
+        return (Duration.between(s, stoppedAt ?: now).seconds - pauseSeconds(now)).coerceAtLeast(0)
     }
+
+    /** Ett tryck: bokad → igång, igång → pausad, pausad → igång. Klar ändras inte. */
+    fun toggled(now: LocalDateTime = LocalDateTime.now()): Booking = when (status) {
+        Status.BOOKED -> copy(startedAt = now, status = Status.RUNNING)
+        Status.RUNNING -> copy(pausedAt = now, status = Status.PAUSED)
+        Status.PAUSED -> copy(pausedSeconds = pauseSeconds(now), pausedAt = null, status = Status.RUNNING)
+        Status.DONE -> this
+    }
+
+    /** Stoppa (även från paus): pausen räknas in och uppdraget blir klart. */
+    fun stopped(now: LocalDateTime = LocalDateTime.now()): Booking =
+        copy(pausedSeconds = pauseSeconds(now), pausedAt = null, stoppedAt = now, status = Status.DONE)
 
     /** Påbörjade enheter: per timme 1 h 29 min = 2, 2 h 00 min = 2; per minut 10 min 5 s = 11; 0 s = 0. */
     fun startedHours(now: LocalDateTime = LocalDateTime.now()): Long = (seconds(now) + unit.seconds - 1) / unit.seconds

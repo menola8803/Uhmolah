@@ -302,7 +302,8 @@ fun ArchiveScreen(onBack: () -> Unit, onOpen: () -> Unit, onOpenBooking: (String
         if (shownBookings.isNotEmpty()) {
             Text((if (en) "Bookings" else "Bokningar") + " · Download/Uhmolah/Booking/", color = c.ink, fontWeight = FontWeight.ExtraBold)
             shownBookings.forEach { b -> BookingCard(b, docCount[b.id], onStop = { stopBookingNow(ctx, b.id); stopped++ },
-                onDelete = { files -> deleteBookingNow(ctx, b.id, files); stopped++ }) { onOpenBooking(b.id) } }
+                onDelete = { files -> deleteBookingNow(ctx, b.id, files); stopped++ },
+                onToggle = { toggleBookingNow(ctx, b.id); stopped++ }) { onOpenBooking(b.id) } }
         }
         if (shownCases.isNotEmpty()) Text((if (en) "Calls and recordings" else "Samtal och inspelningar"), color = c.ink, fontWeight = FontWeight.ExtraBold)
         shownCases.forEach { r ->
@@ -336,7 +337,7 @@ fun ArchiveScreen(onBack: () -> Unit, onOpen: () -> Unit, onOpenBooking: (String
     // Håll in på ett ärende: bekräfta borttagning (filerna kan tas bort samtidigt)
     askCase?.let { r ->
         val n = remember(r.serial) { runCatching { caseStorage.listCaseFiles(r.serial).size }.getOrDefault(0) }
-        DeleteDialog(r.serial.toString(), "Uhmolah/${r.serial.caseFolderName}/", n, onDismiss = { askCase = null }) { withFiles ->
+        DeleteDialog(r.serial.toString(), "Uhmolah/${r.serial.caseFolderName}/", n, deleteFilesDefault = true, onDismiss = { askCase = null }) { withFiles ->
             archive.delete(r.serial)
             if (withFiles) caseStorage.listCaseFiles(r.serial).forEach { caseStorage.delete(it.uri) }
             list = archive.all(); askCase = null

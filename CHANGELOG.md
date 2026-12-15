@@ -3,7 +3,7 @@
 Varje avsnitt visas i appen under Uppdateringar, på svenska eller engelska efter appens språk. Svenska först, sedan rubriken ### English och samma punkter på engelska. Manualen i appen (ManualScreen.kt) och README uppdateras i samma version som funktionen.
 
 ## 1.1.16
-- Bokning: ■ Stoppa timern och avsluta uppdraget ligger direkt under timern (förut längst ner, svår att hitta)
+- Bokning: ⏸ Pausa / ▶ Fortsätt och ■ Stoppa och avsluta ligger direkt under timern (förut låg stopp längst ner, svår att hitta)
 - Pågående bokning i Arkivet och kalenderlistan: tiden och beloppet tickar, dubbeltryck på kortet stoppar timern manuellt
 - Håll in på en bokning eller ett ärende (Arkivet, kalenderlistan) för att ta bort; fråga först, valfritt att även ta bort filerna
 - Bokning: utrustning skrivs fritt i ett textfält (inga valknappar)
@@ -11,9 +11,11 @@ Varje avsnitt visas i appen under Uppdateringar, på svenska eller engelska efte
 - Valuta väljs under Inställningar › Debitering bland alla valutor med en sökruta överst (kod eller namn, träffarna visas direkt); alla belopp, avtal, fakturor, bokningar och CSV använder vald valuta
 - Bokningens datum visas rätt för hela dagar och flera dagar
 - Nya automatiska tester för bokningens debitering, fri utrustning och valuta
+- Bokningskort: status i hörnet (○ bokad, ▶ igång, ⏸ pausad, ■ stoppad) för överblick; ett tryck startar/pausar/fortsätter, dubbeltryck stoppar, håll in tar bort allt (fråga först), Öppna › öppnar
+- Paus i bokningen: pauser räknas och debiteras inte och står i rapporten
 
 ### English
-- Booking: ■ Stop the timer and finish the assignment is right below the timer (before at the bottom, hard to find)
+- Booking: ⏸ Pause / ▶ Resume and ■ Stop and finish are right below the timer (before, stop was at the bottom, hard to find)
 - Ongoing booking in the Archive and the calendar list: time and amount tick, double-tap the card to stop the timer manually
 - Press and hold a booking or a case (Archive, calendar list) to delete it; asked first, optionally also delete the files
 - Booking: equipment is written freely in a text field (no choice buttons)
@@ -21,6 +23,8 @@ Varje avsnitt visas i appen under Uppdateringar, på svenska eller engelska efte
 - Currency is chosen under Settings › Billing among all currencies with a search box at the top (code or name, matches appear right away); all amounts, agreements, invoices, bookings and CSV use the chosen currency
 - The booking date is shown correctly for all-day and multi-day bookings
 - New automated tests for booking billing, free-text equipment and currency
+- Booking cards: status in the corner (○ booked, ▶ running, ⏸ paused, ■ stopped) for an overview; one tap starts/pauses/resumes, double-tap stops, press and hold deletes everything (asked first), Open › opens
+- Pause in bookings: pauses are not counted or charged and are shown in the report
 
 ## 1.1.15
 - Alla knappar och rutor som står bredvid varandra är lika höga, även när en text bryts på två rader (Inställningar, Källa, val, Spara/Dela och övriga knapprader)

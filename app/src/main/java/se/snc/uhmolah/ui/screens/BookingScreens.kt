@@ -183,8 +183,8 @@ fun BookingsScreen(onBack: () -> Unit, onNew: (BookingDraft) -> Unit, onOpen: (S
         Label(tr("Bokningar i vyn", "Bookings in view"))
         if (list.isEmpty()) Label(tr("Inga bokningar.", "No bookings."))
         list.forEach { b -> BookingCard(b, onStop = { stopBookingNow(ctx, b.id); stopped++ },
-            onDelete = { files -> deleteBookingNow(ctx, b.id, files); stopped++ }) { onOpen(b.id) } }
-        if (list.isNotEmpty()) Label(tr("Håll in på en bokning för att ta bort den.", "Press and hold a booking to delete it."))
+            onDelete = { files -> deleteBookingNow(ctx, b.id, files); stopped++ },
+            onToggle = { toggleBookingNow(ctx, b.id); stopped++ }) { onOpen(b.id) } }
         // Hela kalendern som CSV med eget nummer: Download/Uhmolah/Booking/CAL-…/CAL-…-Bookings.csv
         var lastCsv by remember { mutableStateOf<String?>(null) }
         PlainButton(tr("Spara kalendern som CSV", "Save the calendar as CSV")) {
@@ -359,14 +359,43 @@ private fun DayRangeGrid(
  */
 fun stopBookingNow(ctx: android.content.Context, id: String): Booking? {
     val store = BookingStore(ctx)
-    val b = store.get(id)?.takeIf { it.status == Booking.Status.RUNNING } ?: return null
-    val done = b.copy(stoppedAt = LocalDateTime.now(), status = Booking.Status.DONE)
+    val b = store.get(id)?.takeIf { it.active } ?: return null
+    val done = b.stopped()
     store.save(done)
     val app = ctx.applicationContext
     kotlin.concurrent.thread { runCatching { BookingDocs(app).writeFinal(done) } }
     android.widget.Toast.makeText(ctx, "■ " + trc(ctx, "Timern stoppad: ", "Timer stopped: ") + done.id + " · " +
         done.durationText() + " · " + Billing.formatSek(done.total()) + trc(ctx, " inkl. moms", " incl. VAT"), android.widget.Toast.LENGTH_LONG).show()
     return done
+}
+
+/** Ett tryck på kortet: starta, pausa eller fortsätta timern. */
+fun toggleBookingNow(ctx: android.content.Context, id: String): Booking? {
+    val store = BookingStore(ctx)
+    val b = store.get(id)?.takeIf { it.status != Booking.Status.DONE } ?: return null
+    val n = b.toggled(); store.save(n)
+    android.widget.Toast.makeText(ctx, when (n.status) {
+        Booking.Status.RUNNING -> if (b.status == Booking.Status.PAUSED) trc(ctx, "▶ Fortsätter: ", "▶ Resumed: ") else trc(ctx, "▶ Startad: ", "▶ Started: ")
+        Booking.Status.PAUSED -> trc(ctx, "⏸ Pausad: ", "⏸ Paused: ")
+        else -> ""
+    } + n.id, android.widget.Toast.LENGTH_SHORT).show()
+    return n
+}
+
+/** Symbol i hörnet: ○ bokad · ▶ igång · ⏸ pausad · ■ stoppad. Ger en snabb överblick över flera uppdrag. */
+@Composable
+fun StatusBadge(status: Booking.Status) {
+    val c = LocalUhm.current
+    val (sym, text, col) = when (status) {
+        Booking.Status.BOOKED -> Triple("○", tr("Bokad", "Booked"), c.mute)
+        Booking.Status.RUNNING -> Triple("▶", tr("Igång", "Running"), c.ok)
+        Booking.Status.PAUSED -> Triple("⏸", tr("Pausad", "Paused"), c.accentInk)
+        Booking.Status.DONE -> Triple("■", tr("Stoppad", "Stopped"), c.mute)
+    }
+    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+        Text(text, color = col, fontWeight = FontWeight.ExtraBold, fontSize = 12.sp)
+        Text(sym, color = col, fontWeight = FontWeight.ExtraBold, fontSize = 22.sp)
+    }
 }
 
 /**
@@ -378,10 +407,10 @@ fun stopBookingNow(ctx: android.content.Context, id: String): Booking? {
  * om man inte kryssar i "Ta även bort filerna".
  */
 @Composable
-fun DeleteDialog(title: String, folder: String, fileCount: Int, onDismiss: () -> Unit, onConfirm: (deleteFiles: Boolean) -> Unit) {
+fun DeleteDialog(title: String, folder: String, fileCount: Int, deleteFilesDefault: Boolean = false, onDismiss: () -> Unit, onConfirm: (deleteFiles: Boolean) -> Unit) {
     val c = LocalUhm.current
     val ctx = LocalContext.current
-    var withFiles by remember { mutableStateOf(false) }
+    var withFiles by remember { mutableStateOf(deleteFilesDefault) }
     androidx.compose.material3.AlertDialog(
         onDismissRequest = onDismiss,
         containerColor = c.surface,
@@ -411,27 +440,30 @@ fun deleteBookingNow(ctx: android.content.Context, id: String, deleteFiles: Bool
 }
 
 @Composable
-fun BookingCard(b: Booking, docs: Int? = null, onStop: (() -> Unit)? = null, onDelete: ((Boolean) -> Unit)? = null, onClick: () -> Unit) {
+fun BookingCard(b: Booking, docs: Int? = null, onStop: (() -> Unit)? = null, onDelete: ((Boolean) -> Unit)? = null,
+                onToggle: (() -> Unit)? = null, onClick: () -> Unit) {
     val c = LocalUhm.current
     val ctx = LocalContext.current
     val loc = locale(ctx)
     val running = b.status == Booking.Status.RUNNING
+    val active = b.active
     var tick by remember(b.id) { mutableIntStateOf(0) }
     LaunchedEffect(b.id, running) { while (running) { delay(1000); tick++ } }
     var askDelete by remember(b.id) { mutableStateOf(false) }
-    // Tryck öppnar, dubbeltryck stoppar en pågående timer, håll in för att ta bort
-    val tap = Modifier.pointerInput(b.id, running) {
+    // Ett tryck: starta / pausa / fortsätt (klar: öppna) · dubbeltryck: stoppa · håll in: ta bort allt
+    val canToggle = onToggle != null && b.status != Booking.Status.DONE
+    val tap = Modifier.pointerInput(b.id, b.status) {
         detectTapGestures(
-            onTap = { onClick() },
-            onDoubleTap = if (running && onStop != null) ({ _: androidx.compose.ui.geometry.Offset -> onStop() }) else null,
+            onTap = { if (canToggle) onToggle!!() else onClick() },
+            onDoubleTap = if (active && onStop != null) ({ _: androidx.compose.ui.geometry.Offset -> onStop() }) else null,
             onLongPress = if (onDelete != null) ({ _: androidx.compose.ui.geometry.Offset -> askDelete = true }) else null,
         )
     }
     if (askDelete && onDelete != null) {
         val n = remember(b.id) { runCatching { CaseStorage(ctx).listBookingFiles(b.id).size }.getOrDefault(0) }
-        DeleteDialog(b.id, "Booking/${b.id}/", n, onDismiss = { askDelete = false }) { files -> askDelete = false; onDelete(files) }
+        DeleteDialog(b.id, "Booking/${b.id}/", n, deleteFilesDefault = true, onDismiss = { askDelete = false }) { files -> askDelete = false; onDelete(files) }
     }
-    UhmCard(tap, highlight = running) {
+    UhmCard(tap, highlight = active) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             Text(b.date.dayOfWeek.getDisplayName(TextStyle.SHORT, loc) + " " + b.date.dayOfMonth + " " +
                 b.date.month.getDisplayName(TextStyle.SHORT, loc) + when {
@@ -440,27 +472,35 @@ fun BookingCard(b: Booking, docs: Int? = null, onStop: (() -> Unit)? = null, onD
                     else -> " · ${b.from}–${b.to}"
                 } + if (b.allDay) tr(" · hela dagen", " · all day") else "",
                 color = c.ink, fontWeight = FontWeight.ExtraBold, modifier = Modifier.weight(1f))
-            Text(when (b.status) {
-                Booking.Status.BOOKED -> tr("Bokad", "Booked")
-                Booking.Status.RUNNING -> tr("Pågår", "In progress")
-                Booking.Status.DONE -> tr("Klar", "Done")
-            }, color = if (b.status == Booking.Status.DONE) c.mute else c.ok, fontWeight = FontWeight.ExtraBold, fontSize = 12.sp)
+            StatusBadge(b.status)
         }
         Label(listOf(b.name, b.company + (if (b.orgNo.isNotBlank()) " (${b.orgNo})" else "")).filter { it.isNotBlank() }.joinToString(" · "))
         Label(listOf(b.place, b.assignment, if (b.ratePerHour > 0) Billing.formatSek(b.ratePerHour) + "/" + b.unitShort() else "").filter { it.isNotBlank() }.joinToString(" · "))
-        if (running) {
+        if (active) {
             val now = LocalDateTime.now().also { tick }
             val s = b.seconds(now)
             Row(verticalAlignment = Alignment.CenterVertically) {
-                Text("● %d:%02d:%02d".format(s / 3600, (s / 60) % 60, s % 60), color = c.record, fontSize = 26.sp,
+                Text((if (running) "● " else "⏸ ") + "%d:%02d:%02d".format(s / 3600, (s / 60) % 60, s % 60), color = if (running) c.record else c.accentInk, fontSize = 26.sp,
                     fontWeight = FontWeight.ExtraBold, fontFamily = FontFamily.Monospace, modifier = Modifier.weight(1f))
                 Text(Billing.formatSek(b.total(now)), color = c.accentInk, fontWeight = FontWeight.ExtraBold)
             }
             Label(b.hoursText(isEn(ctx), now) + tr(" · inkl. moms", " · incl. VAT"))
-            if (onStop != null) Text(tr("Dubbeltryck för att stoppa timern · tryck för att öppna", "Double-tap to stop the timer · tap to open"),
-                color = c.accentInk, fontSize = 12.sp, fontWeight = FontWeight.Bold)
         }
-        Text(b.id + (docs?.let { " · " + tr("$it dokument", "$it documents") } ?: ""), color = c.mute, fontFamily = FontFamily.Monospace, fontSize = 11.sp)
+        // Vad ett tryck gör just nu
+        if (onToggle != null) Text(when (b.status) {
+            Booking.Status.BOOKED -> tr("Tryck: starta · håll in: ta bort", "Tap: start · hold: delete")
+            Booking.Status.RUNNING -> tr("Tryck: pausa · dubbeltryck: stoppa · håll in: ta bort", "Tap: pause · double-tap: stop · hold: delete")
+            Booking.Status.PAUSED -> tr("Tryck: fortsätt · dubbeltryck: stoppa · håll in: ta bort", "Tap: resume · double-tap: stop · hold: delete")
+            Booking.Status.DONE -> tr("Tryck: öppna · håll in: ta bort", "Tap: open · hold: delete")
+        }, color = c.accentInk, fontSize = 12.sp, fontWeight = FontWeight.Bold)
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            Text(b.id + (docs?.let { " · " + tr("$it dokument", "$it documents") } ?: ""), color = c.mute, fontFamily = FontFamily.Monospace,
+                fontSize = 11.sp, modifier = Modifier.weight(1f))
+            // Öppna bokningen (foto, video, röst, anteckningar, dokument)
+            if (onToggle != null) androidx.compose.material3.TextButton(onClick = onClick) {
+                Text(tr("Öppna ›", "Open ›"), color = c.accentInk, fontWeight = FontWeight.ExtraBold)
+            }
+        }
     }
 }
 
@@ -626,7 +666,12 @@ fun BookingDetailScreen(id: String, onBack: () -> Unit, onOpenPdf: (Uri, String)
 
     Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(20.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
         Header(booking.company.ifBlank { booking.name }, crumb = booking.id, onBack = onBack)
-        UhmCard(highlight = booking.status == Booking.Status.RUNNING) {
+        UhmCard(highlight = booking.active) {
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Label(tr("Status", "Status"))
+                Spacer(Modifier.weight(1f))
+                StatusBadge(booking.status)
+            }
             Label(booking.whenText(en) + (if (booking.place.isNotBlank()) " · ${booking.place}" else ""))
             RowKV(tr("Kund", "Client"), listOf(booking.name, booking.company, booking.orgNo).filter { it.isNotBlank() }.joinToString(", "))
             if (booking.assignment.isNotBlank()) RowKV(tr("Uppdrag", "Assignment"), booking.assignment)
@@ -638,25 +683,30 @@ fun BookingDetailScreen(id: String, onBack: () -> Unit, onOpenPdf: (Uri, String)
                     textAlign = TextAlign.Center, modifier = Modifier.fillMaxWidth())
                 Label(booking.hoursText(en, now) + " · " + Billing.formatSek(booking.amount(now)) + tr(" exkl. moms", " excl. VAT") +
                     " · " + Billing.formatSek(booking.total(now)) + tr(" inkl. moms", " incl. VAT"))
+                val p = booking.pauseSeconds(now)
+                if (p > 0) Label(tr("Pauser: ", "Pauses: ") + "${p / 3600} h ${(p / 60) % 60} min" + tr(" (räknas inte)", " (not charged)"))
             }
         }
         when (booking.status) {
             Booking.Status.BOOKED -> {
-                GoldButton(tr("▶ Starta uppdraget (timer)", "▶ Start the assignment (timer)")) {
-                    update { it.copy(startedAt = LocalDateTime.now(), status = Booking.Status.RUNNING) }
-                }
+                GoldButton(tr("▶ Starta uppdraget (timer)", "▶ Start the assignment (timer)")) { update { it.toggled() } }
                 PlainButton(tr("Ändra bokningen", "Change the booking"), onClick = onEdit)
             }
-            // Stopp direkt under timern: stoppar tiden och skapar rapport, faktura och anteckningar (PDF och DOCX)
-            Booking.Status.RUNNING -> GoldButton(tr("■ Stoppa timern och avsluta uppdraget", "■ Stop the timer and finish the assignment"), enabled = !busy) {
-                if (recorder != null) stopVoice()
-                busy = true
-                update { it.copy(stoppedAt = LocalDateTime.now(), status = Booking.Status.DONE) }
-                scope.launch {
-                    val done = b!!
-                    withContext(Dispatchers.IO) { runCatching { docs.writeFinal(done) } }
-                    busy = false; refreshFiles()
-                    status = trc(ctx, "Timern är stoppad. Rapport och faktura har sparats i Booking/${done.id}/", "The timer is stopped. Report and invoice have been saved in Booking/${done.id}/")
+            // Direkt under timern: Pausa/Fortsätt och Stoppa (stopp skapar rapport, faktura och anteckningar som PDF och DOCX)
+            Booking.Status.RUNNING, Booking.Status.PAUSED -> se.snc.uhmolah.ui.EqualRow(8.dp) {
+                PlainButton(if (booking.status == Booking.Status.RUNNING) tr("⏸ Pausa", "⏸ Pause") else tr("▶ Fortsätt", "▶ Resume"), Modifier.weight(1f)) {
+                    update { it.toggled() }
+                }
+                GoldButton(tr("■ Stoppa och avsluta", "■ Stop and finish"), Modifier.weight(1f), enabled = !busy) {
+                    if (recorder != null) stopVoice()
+                    busy = true
+                    update { it.stopped() }
+                    scope.launch {
+                        val done = b!!
+                        withContext(Dispatchers.IO) { runCatching { docs.writeFinal(done) } }
+                        busy = false; refreshFiles()
+                        status = trc(ctx, "Timern är stoppad. Rapport och faktura har sparats i Booking/${done.id}/", "The timer is stopped. Report and invoice have been saved in Booking/${done.id}/")
+                    }
                 }
             }
             Booking.Status.DONE -> Text("✓ " + tr("Uppdraget är avslutat. Rapport och faktura finns i mappen.", "The assignment is finished. Report and invoice are in the folder."),
@@ -735,7 +785,7 @@ fun BookingDetailScreen(id: String, onBack: () -> Unit, onOpenPdf: (Uri, String)
         Label("Download/Uhmolah/Booking/$id/")
         var askDelete by remember { mutableStateOf(false) }
         PlainButton(tr("Ta bort bokningen", "Delete the booking")) { askDelete = true }
-        if (askDelete) DeleteDialog(id, "Booking/$id/", files.size, onDismiss = { askDelete = false }) { withFiles ->
+        if (askDelete) DeleteDialog(id, "Booking/$id/", files.size, deleteFilesDefault = true, onDismiss = { askDelete = false }) { withFiles ->
             if (recorder != null) stopVoice()
             askDelete = false; deleteBookingNow(ctx, id, withFiles); onBack()
         }

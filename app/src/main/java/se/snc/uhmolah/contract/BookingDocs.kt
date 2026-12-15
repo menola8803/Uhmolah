@@ -127,6 +127,8 @@ class BookingDocs(private val context: Context) {
                     listOf(t("Assignment", "Uppdrag"), or(b.assignment)),
                     listOf(t("Equipment", "Utrustning"), or(b.equipmentText(en))),
                     listOf(t("Time spent", "Använd tid"), time),
+                ) + (if (b.pauseSeconds() > 0) listOf(listOf(t("Pauses (not charged)", "Pauser (debiteras inte)"),
+                    "${b.pauseSeconds() / 3600} h ${(b.pauseSeconds() / 60) % 60} min")) else emptyList()) + listOf(
                     listOf(t("Rate", "Pris"), sek(b.ratePerHour, en) + " " + b.perUnitText(en)),
                     listOf(t("Time charged", "Debiterad tid"), "${b.startedHours()} × " + sek(b.ratePerHour, en)),
                     listOf(t("Amount excl. VAT", "Belopp exkl. moms"), sek(b.amount(), en)),

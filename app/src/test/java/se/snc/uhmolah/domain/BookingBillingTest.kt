@@ -51,4 +51,31 @@ class BookingBillingTest {
         assertEquals("9 EUR/min", Billing.perMinute(9, false))
         assertEquals("EUR", Billing.unit(false))
     }
+
+    @Test fun tapStartsPausesResumesAndPausesAreNotCharged() {
+        val booked = Booking(id = "BKG-2026-000002", date = LocalDate.of(2026, 12, 15), from = LocalTime.of(10, 0), to = LocalTime.of(11, 0),
+            ratePerHour = 10, unit = Booking.RateUnit.MINUTE)
+        val t0 = start
+        val running = booked.toggled(t0)
+        assertEquals(Booking.Status.RUNNING, running.status)
+        val paused = running.toggled(t0.plusMinutes(10))          // 10 min arbete
+        assertEquals(Booking.Status.PAUSED, paused.status)
+        assertEquals(600, paused.seconds(t0.plusMinutes(40)))     // pausen räknas inte
+        val resumed = paused.toggled(t0.plusMinutes(40))          // 30 min paus
+        assertEquals(Booking.Status.RUNNING, resumed.status)
+        assertEquals(1800, resumed.pausedSeconds)
+        val done = resumed.stopped(t0.plusMinutes(45))            // 5 min till
+        assertEquals(Booking.Status.DONE, done.status)
+        assertEquals(900, done.seconds())
+        assertEquals(15, done.startedHours())
+        assertEquals(150, done.amount())
+        assertEquals(done, done.toggled())                        // klar ändras inte av ett tryck
+    }
+
+    @Test fun stopWhilePausedCountsThePause() {
+        val b = Booking(id = "BKG-2026-000003", date = LocalDate.of(2026, 12, 15), from = LocalTime.of(10, 0), to = LocalTime.of(11, 0))
+            .toggled(start).toggled(start.plusMinutes(20)).stopped(start.plusMinutes(50))
+        assertEquals(1200, b.seconds())
+        assertEquals(1800, b.pauseSeconds())
+    }
 }
