@@ -87,3 +87,19 @@ class BookingAlarmReceiver : BroadcastReceiver() {
         }
     }
 }
+
+/** Efter omstart av telefonen: larm vid bokade starttider läggs in igen, och notisen för pågående uppdrag visas. */
+class BookingBootReceiver : BroadcastReceiver() {
+    override fun onReceive(ctx: Context, intent: Intent) {
+        if (intent.action != Intent.ACTION_BOOT_COMPLETED && intent.action != Intent.ACTION_MY_PACKAGE_REPLACED) return
+        val pending = goAsync()
+        kotlin.concurrent.thread {
+            runCatching {
+                AppSettings(ctx).applyMoney()
+                BookingAlarms.scheduleAll(ctx)
+                BookingStore(ctx).all().filter { it.active }.forEach { BookingAlarms.notify(ctx, it) }
+            }
+            pending.finish()
+        }
+    }
+}

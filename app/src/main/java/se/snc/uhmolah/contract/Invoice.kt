@@ -62,7 +62,10 @@ class InvoiceWriter(private val context: Context) {
         private fun or(v: String?, ph: String) = v?.takeIf { it.isNotBlank() } ?: ph
 
         /** Fakturans innehåll som block (samma byggstenar som avtalet). */
-        fun build(r: CaseRecord, co: Company, lang: String): ContractText.Doc {
+        fun build(r: CaseRecord, co: Company, lang: String): ContractText.Doc =
+            Billing.withCurrency(r.currency) { buildIn(r, co, lang) }
+
+        private fun buildIn(r: CaseRecord, co: Company, lang: String): ContractText.Doc {
             val en = lang == "en"
             val b = r.billing
             val d = DateTimeFormatter.ISO_LOCAL_DATE

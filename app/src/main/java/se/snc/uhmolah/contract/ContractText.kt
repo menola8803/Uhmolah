@@ -79,7 +79,10 @@ object ContractText {
     fun title(record: CaseRecord, lang: String = "sv") =
         if (lang == "en") "Interaction and Advisory Fee Agreement – ${record.serial}" else "Avtal om arvode för interaktion och rådgivning – ${record.serial}"
 
-    fun build(r: CaseRecord, co: Company, lang: String = "sv", media: List<se.snc.uhmolah.domain.MediaFileInfo> = emptyList()): Doc {
+    fun build(r: CaseRecord, co: Company, lang: String = "sv", media: List<se.snc.uhmolah.domain.MediaFileInfo> = emptyList()): Doc =
+        Billing.withCurrency(r.currency) { buildIn(r, co, lang, media) }
+
+    private fun buildIn(r: CaseRecord, co: Company, lang: String, media: List<se.snc.uhmolah.domain.MediaFileInfo>): Doc {
         val d = if (lang == "en") english(r, co) else swedish(r, co)
         return d.withMedia(mediaTable(r, media, lang == "en"))
     }

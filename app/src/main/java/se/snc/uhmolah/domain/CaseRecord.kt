@@ -55,8 +55,10 @@ data class CaseRecord(
     /** Taxa, vald efter samtalet. */
     val rate: Rate = Rate.STANDARD,
     val rateChosen: Boolean = false,
-    /** Eget pris i kr per minut när rate = MANUAL. */
+    /** Eget pris per minut när rate = MANUAL. */
     val manualPrice: Long = 0,
+    /** Ärendets valuta, låst när ärendet skapas (byte i Inställningar ändrar inte gamla ärenden). */
+    val currency: String = Billing.currency,
     /** Kanal som skrivs i dokumentet; sätts automatiskt från källan. */
     val channel: Channel = Channel.fromSource(source),
     /** Ljudkällan som användes (VOICE_CALL, VOICE_COMMUNICATION eller MIC), och fel om ingen kunde starta. */

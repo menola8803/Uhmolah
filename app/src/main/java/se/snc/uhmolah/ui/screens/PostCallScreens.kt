@@ -121,9 +121,9 @@ fun ReviewScreen(onNext: () -> Unit, onHome: () -> Unit) {
             RowKV(stringResource(R.string.total_time), Billing.formatDuration(b.totalSeconds))
             RowKV(stringResource(R.string.info_period), "${b.infoSeconds} s")
             RowKV(stringResource(R.string.charged), stringResource(R.string.n_minutes, b.startedMinutes))
-            RowKV(stringResource(R.string.amount_excl_vat), Billing.formatSek(b.amountSek))
-            RowKV(stringResource(R.string.vat_25), Billing.formatSek(b.vatSek))
-            RowKV(stringResource(R.string.to_invoice), Billing.formatSek(b.totalInclVatSek), bold = true)
+            RowKV(stringResource(R.string.amount_excl_vat), Billing.money(b.amountSek, cur = r.currency))
+            RowKV(stringResource(R.string.vat_25), Billing.money(b.vatSek, cur = r.currency))
+            RowKV(stringResource(R.string.to_invoice), Billing.money(b.totalInclVatSek, cur = r.currency), bold = true)
         }
         GoldButton(stringResource(R.string.continue_)) {
             if (rate == Rate.MANUAL && (manual.toLongOrNull() ?: 0) <= 0) {
@@ -287,7 +287,7 @@ fun DetailsScreen(onBack: () -> Unit, onDone: () -> Unit) {
             RowKV(stringResource(R.string.channel), channelLabel(r.channel))
             RowKV(stringResource(R.string.start), r.start.format(CaseRecord.STAMP))
             RowKV(stringResource(R.string.stop), r.stop?.format(CaseRecord.STAMP) ?: "–")
-            RowKV(stringResource(R.string.rate), "${Billing.perMinute(r.pricePerMinute)} · ${Billing.formatSek(r.billing.totalInclVatSek)}")
+            RowKV(stringResource(R.string.rate), "${Billing.money(r.pricePerMinute, cur = r.currency)}/min · ${Billing.money(r.billing.totalInclVatSek, cur = r.currency)}")
         }
         GoldButton(stringResource(if (busy) R.string.creating_documents else R.string.ok_create_documents), enabled = !busy) {
             busy = true

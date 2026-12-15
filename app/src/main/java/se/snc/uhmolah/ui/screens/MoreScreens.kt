@@ -333,7 +333,7 @@ fun ArchiveScreen(onBack: () -> Unit, onOpen: () -> Unit, onOpenBooking: (String
             ) {
                 Row {
                     Text(r.serial.caseFolderName, color = c.accentInk, fontFamily = FontFamily.Monospace, fontSize = 13.sp, modifier = Modifier.weight(1f))
-                    Text(Billing.formatSek(r.billing.amountSek), color = c.ink, fontWeight = FontWeight.ExtraBold)
+                    Text(Billing.money(r.billing.amountSek, cur = r.currency), color = c.ink, fontWeight = FontWeight.ExtraBold)
                 }
                 Text(
                     "${r.start.format(CaseRecord.STAMP)} · ${Billing.formatDuration(r.totalSeconds)} · ${stringResource(sourceLabel(r.source))}",

@@ -18,6 +18,8 @@ Varje avsnitt visas i appen under Uppdateringar, på svenska eller engelska efte
 - Demobokningar från start (BKG-DEMO-01 … 06) bakåt i tiden: dag, timmar, hela dagen, vecka och månad i SEK, EUR, USD, AED, GBP och NOK, med dokument; kan skapas igen
 - Varje bokning kan ha egen valuta
 - Flera uppdrag samma dag och tid: Dag-vyn lägger dem bredvid varandra, hela dagar som rader överst och en fri kant (+) för att boka fler; Vecka visar alla med status och antal; Månad en prick per uppdrag i statusfärg
+- Varje ärende behåller sin valuta: byter man valuta i Inställningar ändras inte gamla avtal och fakturor (äldre ärenden räknas som SEK)
+- Efter omstart av telefonen läggs bokningarnas startlarm in igen och notisen för pågående uppdrag visas
 
 ### English
 - Booking: ⏸ Pause / ▶ Resume and ■ Stop and finish are right below the timer (before, stop was at the bottom, hard to find)
@@ -35,6 +37,8 @@ Varje avsnitt visas i appen under Uppdateringar, på svenska eller engelska efte
 - Demo bookings from the start (BKG-DEMO-01 … 06) back in time: day, hours, all day, week and month in SEK, EUR, USD, AED, GBP and NOK, with documents; can be created again
 - Each booking can have its own currency
 - Several assignments on the same day and time: the Day view places them side by side, all-day ones as rows at the top and a free edge (+) to book more; Week shows all with status and count; Month one dot per assignment in its status colour
+- Each case keeps its currency: changing the currency in Settings does not change old agreements and invoices (older cases count as SEK)
+- After the phone restarts, the bookings' start alarms are set again and the notification for ongoing assignments is shown
 
 ## 1.1.15
 - Alla knappar och rutor som står bredvid varandra är lika höga, även när en text bryts på två rader (Inställningar, Källa, val, Spara/Dela och övriga knapprader)

@@ -64,6 +64,14 @@ object Billing {
     /** Pris per minut, t.ex. "9 kr/min", "SEK 9/min", "9 EUR/min". */
     fun perMinute(price: Long, en: Boolean = english): String = money(price, en) + "/min"
 
+    /** Kör [block] med en annan valuta (t.ex. ärendets egen när dess dokument skapas). */
+    @Synchronized
+    fun <T> withCurrency(cur: String, block: () -> T): T {
+        val prev = currency
+        currency = cur.ifBlank { prev }
+        try { return block() } finally { currency = prev }
+    }
+
     /** Belopp i appens språk och vald valuta (namnet är kvar sedan valutan alltid var SEK). */
     fun formatSek(amount: Long): String = money(amount, english)
 }
