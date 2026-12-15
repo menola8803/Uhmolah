@@ -16,6 +16,7 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
@@ -141,23 +142,26 @@ fun SettingsScreen(
                     "license" to (stringResource(R.string.license_key) to if (active) stringResource(R.string.license_active_badge) else stringResource(R.string.license_missing_short)),
                     "company" to (stringResource(R.string.company_details) to settings.companyOrgNumber),
                     "bank" to (stringResource(R.string.bank_details) to bank.ibanFormatted.ifBlank { stringResource(R.string.not_filled_in) }),
-                    "billing" to (stringResource(R.string.billing) to "$infoSec s · 9 / 200 kr"),
+                    "billing" to (stringResource(R.string.billing) to "$infoSec s · 9 / 200 kr" + if (lang == "en") " / own" else " / eget"),
                     "media" to (stringResource(R.string.media) to stringResource(R.string.media_summary)),
                     "signature" to (stringResource(R.string.signature_seal) to stringResource(R.string.signatures_count)),
-                    "templates" to (stringResource(R.string.documents_templates) to ""),
+                    "templates" to (stringResource(R.string.documents_templates) to if (lang == "en") "Agreement, invoice" else "Avtal, faktura"),
                     "permissions" to (stringResource(R.string.permissions) to if (CallAudio.canRecordBothSides(ctx)) stringResource(R.string.call_audio_short) else ""),
                     "appearance" to (stringResource(R.string.appearance) to (if (lang == "en") "English" else "Svenska")),
                     "update" to (stringResource(R.string.manual_update) to "v" + BuildConfig.VERSION_NAME),
                     "manual" to (stringResource(R.string.manual) to stringResource(R.string.manual_sub)),
                 )
                 tiles.chunked(2).forEach { row ->
-                    Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                    se.snc.uhmolah.ui.EqualRow(10.dp) {
                         row.forEach { (id, t) ->
-                            UhmCard(Modifier.weight(1f).clickable {
+                            // Alla rutor lika stora: samma minsta höjd i alla rader, rubrik högst två rader, undertext en rad
+                            UhmCard(Modifier.weight(1f).heightIn(min = 104.dp).clickable {
                                 when (id) { "signature" -> onSignature(); "templates" -> onTemplates(); "manual" -> onManual(); else -> { section = id; savedMsg = null } }
                             }, highlight = id == "license" && !active) {
-                                Text(t.first, fontWeight = FontWeight.ExtraBold, color = c.ink, fontSize = 15.sp)
-                                if (t.second.isNotBlank()) Text(t.second, color = c.mute, fontSize = 12.sp, maxLines = 1)
+                                Text(t.first, fontWeight = FontWeight.ExtraBold, color = c.ink, fontSize = 15.sp, maxLines = 2,
+                                    overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis, lineHeight = 19.sp)
+                                Text(t.second.ifBlank { " " }, color = c.mute, fontSize = 12.sp, maxLines = 1,
+                                    overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis)
                             }
                         }
                         if (row.size == 1) Spacer(Modifier.weight(1f))
@@ -274,7 +278,7 @@ fun SettingsScreen(
                 UhmCard {
                     Text(stringResource(R.string.media), fontWeight = FontWeight.ExtraBold, color = c.ink)
                     Label(stringResource(R.string.audio_format))
-                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    se.snc.uhmolah.ui.EqualRow(8.dp) {
                         Choice(stringResource(R.string.audio_ogg), audioFmt == se.snc.uhmolah.AudioFormatChoice.OGG_OPUS, Modifier.weight(1f)) {
                             audioFmt = se.snc.uhmolah.AudioFormatChoice.OGG_OPUS; savedMsg = null }
                         Choice(stringResource(R.string.audio_m4a), audioFmt == se.snc.uhmolah.AudioFormatChoice.M4A_AAC, Modifier.weight(1f)) {
@@ -296,7 +300,7 @@ fun SettingsScreen(
                 androidx.compose.material3.Switch(widgetOn, { widgetOn = it; savedMsg = null })
             }
             Label(stringResource(R.string.camera_choice))
-                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    se.snc.uhmolah.ui.EqualRow(8.dp) {
                         listOf(se.snc.uhmolah.CameraChoice.BOTH to R.string.camera_both, se.snc.uhmolah.CameraChoice.BACK to R.string.camera_back,
                             se.snc.uhmolah.CameraChoice.FRONT to R.string.camera_front).forEach { (k, label) ->
                             Choice(stringResource(label), camera == k, Modifier.weight(1f)) { camera = k; savedMsg = null }
@@ -335,13 +339,13 @@ fun SettingsScreen(
             }
             "appearance" -> {
                 Label(stringResource(R.string.language))
-                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                se.snc.uhmolah.ui.EqualRow(8.dp) {
                     Choice("Svenska", lang == "sv", Modifier.weight(1f)) { lang = "sv"; savedMsg = null }
                     Choice("English", lang == "en", Modifier.weight(1f)) { lang = "en"; savedMsg = null }
                 }
 
                 Label(stringResource(R.string.theme))
-                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                se.snc.uhmolah.ui.EqualRow(8.dp) {
                     listOf(ThemeChoice.LIGHT to R.string.theme_light, ThemeChoice.DARK to R.string.theme_dark, ThemeChoice.SYSTEM to R.string.theme_system)
                         .forEach { (t, label) ->
                             Choice(stringResource(label), theme == t, Modifier.weight(1f)) { theme = t; savedMsg = null }
@@ -349,7 +353,7 @@ fun SettingsScreen(
                 }
 
                 Label(stringResource(R.string.icon_color))
-                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                se.snc.uhmolah.ui.EqualRow(8.dp) {
                     Choice(stringResource(R.string.icon_dark), icon == IconChoice.DARK, Modifier.weight(1f)) { icon = IconChoice.DARK; savedMsg = null }
                     Choice(stringResource(R.string.icon_light), icon == IconChoice.LIGHT, Modifier.weight(1f)) { icon = IconChoice.LIGHT; savedMsg = null }
                 }
@@ -434,7 +438,7 @@ fun SignatureSetupScreen(onBack: () -> Unit) {
                     if (sig != null) androidx.compose.foundation.Image(sig.asImageBitmap(), contentDescription = stringResource(R.string.signature_n, slot), modifier = Modifier.fillMaxSize().padding(10.dp))
                     else Label(stringResource(R.string.signature_slot_empty))
                 }
-                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                se.snc.uhmolah.ui.EqualRow(8.dp) {
                     if (sig != null && active != slot) PlainButton(stringResource(R.string.signature_use), Modifier.weight(1f)) { active = slot; status = null }
                     GoldButton(stringResource(if (sig == null) R.string.signature_sign else R.string.edit_signature), Modifier.weight(1f)) {
                         signingSlot = slot
@@ -523,7 +527,7 @@ fun TemplatesScreen(onBack: () -> Unit, onDefault: () -> Unit, onOpenDoc: (Strin
             UhmCard {
                 Text(name, color = c.ink, fontWeight = FontWeight.Bold, fontSize = 14.sp)
                 Label(stringResource(R.string.fields_placed, placed))
-                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                se.snc.uhmolah.ui.EqualRow(8.dp) {
                     GoldButton(stringResource(R.string.open), Modifier.weight(1f)) { onOpenDoc(d) }
                     PlainButton(stringResource(R.string.remove), Modifier.weight(1f)) {
                         docs.remove(d); save(); se.snc.uhmolah.docs.PlacementStore(ctx).delete(d)
@@ -585,13 +589,13 @@ fun ShareScreen(onBack: () -> Unit) {
 
         Text(stringResource(R.string.share_single_document), color = c.ink, fontWeight = FontWeight.ExtraBold)
         Label(stringResource(R.string.status))
-        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+        se.snc.uhmolah.ui.EqualRow(8.dp) {
             Choice(stringResource(R.string.finished), finished, Modifier.weight(1f)) { finished = true }
             Choice(stringResource(R.string.unfinished), !finished, Modifier.weight(1f)) { finished = false }
         }
         Label(stringResource(R.string.format))
         ExportFormat.entries.chunked(3).forEach { row ->
-            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            se.snc.uhmolah.ui.EqualRow(8.dp) {
                 row.forEach { f -> Choice(".${f.ext}", format == f, Modifier.weight(1f), singleLine = true) { format = f } }
             }
         }

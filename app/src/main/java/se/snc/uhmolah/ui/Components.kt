@@ -12,6 +12,8 @@ import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.fillMaxHeight
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
@@ -63,19 +65,41 @@ fun SineWaves(modifier: Modifier, color: Color, strokeScale: Float = 1f) {
     }
 }
 
+/** True inne i en [EqualRow]: rutor och knappar fyller radens höjd, så att alla i raden blir lika höga. */
+val LocalFillHeight = androidx.compose.runtime.staticCompositionLocalOf { false }
+
+private fun Modifier.fillRowHeight(on: Boolean) = if (on) this.then(Modifier.fillMaxHeight()) else this
+
+/**
+ * Rad med knappar eller rutor bredvid varandra som alltid blir lika höga (den högsta bestämmer),
+ * även när en text bryts på två rader.
+ */
+@Composable
+fun EqualRow(spacing: androidx.compose.ui.unit.Dp = 8.dp, modifier: Modifier = Modifier, verticalAlignment: Alignment.Vertical = Alignment.Top,
+             content: @Composable androidx.compose.foundation.layout.RowScope.() -> Unit) {
+    androidx.compose.runtime.CompositionLocalProvider(LocalFillHeight provides true) {
+        Row(modifier.fillMaxWidth().height(androidx.compose.foundation.layout.IntrinsicSize.Min),
+            horizontalArrangement = Arrangement.spacedBy(spacing), verticalAlignment = verticalAlignment, content = content)
+    }
+}
+
 @Composable
 fun UhmCard(modifier: Modifier = Modifier, highlight: Boolean = false, content: @Composable ColumnScope.() -> Unit) {
     val c = LocalUhm.current
+    val fill = LocalFillHeight.current
     Column(
         modifier
+            .fillRowHeight(fill)
             .fillMaxWidth()
             .clip(RoundedCornerShape(16.dp))
             .background(c.surface)
             .border(if (highlight) 1.5.dp else 1.dp, if (highlight) c.gold else c.line, RoundedCornerShape(16.dp))
             .padding(14.dp),
         verticalArrangement = Arrangement.spacedBy(8.dp),
-        content = content,
-    )
+    ) {
+        // Innehållet i rutan påverkas inte av raden utanför
+        androidx.compose.runtime.CompositionLocalProvider(LocalFillHeight provides false) { content() }
+    }
 }
 
 @Composable
@@ -94,7 +118,7 @@ fun GoldOutlineButton(text: String, modifier: Modifier = Modifier, enabled: Bool
     val dark = c.ground.luminance() < 0.5f
     OutlinedButton(
         onClick = onClick, enabled = enabled,
-        modifier = modifier.heightIn(min = 52.dp).fillMaxWidth(),
+        modifier = modifier.fillRowHeight(LocalFillHeight.current).heightIn(min = 52.dp).fillMaxWidth(),
         shape = RoundedCornerShape(22.dp),
         border = BorderStroke(1.5.dp, c.gold.copy(alpha = if (enabled) 0.7f else 0.3f)),
         colors = ButtonDefaults.outlinedButtonColors(
@@ -128,7 +152,7 @@ fun PlainButton(text: String, modifier: Modifier = Modifier, onClick: () -> Unit
 @Composable
 fun DocRow(name: String, shareText: String, onOpen: () -> Unit, onShare: () -> Unit) {
     val c = LocalUhm.current
-    Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+    EqualRow(8.dp) {
         PlainButton(name, Modifier.weight(1f), onOpen)
         GoldOutlineButton("↗ $shareText", Modifier.width(96.dp), true, onShare)
     }
@@ -139,7 +163,7 @@ fun DocRow(name: String, shareText: String, onOpen: () -> Unit, onShare: () -> U
 fun Choice(text: String, selected: Boolean, modifier: Modifier = Modifier, singleLine: Boolean = false, icon: SourceIcon? = null, onClick: () -> Unit) {
     val c = LocalUhm.current
     OutlinedButton(
-        onClick = onClick, modifier = modifier.heightIn(min = 48.dp),
+        onClick = onClick, modifier = modifier.fillRowHeight(LocalFillHeight.current).heightIn(min = 48.dp),
         shape = RoundedCornerShape(12.dp),
         contentPadding = androidx.compose.foundation.layout.PaddingValues(horizontal = 8.dp, vertical = 8.dp),
         border = BorderStroke(if (selected) 1.5.dp else 1.dp, if (selected) c.gold.copy(alpha = 0.7f) else c.line),

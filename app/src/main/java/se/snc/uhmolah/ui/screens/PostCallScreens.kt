@@ -109,7 +109,7 @@ fun ReviewScreen(onNext: () -> Unit, onHome: () -> Unit) {
         // Manuell inspelning (röst, video, media): kanalen är given av inspelningen, inga val.
         // Samtal: välj bland samtalskanalerna (Zoom och Teams kan appen inte känna igen själv).
         if (channel in CALL_CHANNELS) CALL_CHANNELS.chunked(2).forEach { row ->
-            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            se.snc.uhmolah.ui.EqualRow(8.dp) {
                 row.forEach { ch -> Choice(channelLabel(ch), channel == ch, Modifier.weight(1f)) { channel = ch } }
             }
         } else UhmCard { Text(channelLabel(channel), color = c.ink, fontWeight = FontWeight.Bold) }
@@ -331,7 +331,7 @@ fun AgreementReadyScreen(onAdjust: () -> Unit, onShare: () -> Unit, onHome: () -
         Text(stringResource(R.string.case_files), color = c.ink, fontWeight = FontWeight.ExtraBold, fontSize = 16.sp)
         Label(stringResource(R.string.case_files_sub, "Download/Uhmolah/${r.serial.caseFolderName}/"))
         MediaPlayers(r, withDocuments = true)
-        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+        se.snc.uhmolah.ui.EqualRow(8.dp) {
             PlainButton(stringResource(R.string.adjust), Modifier.weight(1f), onAdjust)
             PlainButton(stringResource(R.string.invoice), Modifier.weight(1f)) { open(se.snc.uhmolah.contract.InvoiceWriter.fileName(ctx, r)) }
         }
@@ -382,7 +382,7 @@ fun AdjustScreen(onBack: () -> Unit) {
             RatePicker(rate, manual, { rate = it }, { manual = it })
             Text(stringResource(R.string.channel), fontWeight = FontWeight.ExtraBold, color = c.ink)
             if (channel in CALL_CHANNELS) CALL_CHANNELS.chunked(2).forEach { row ->
-                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                se.snc.uhmolah.ui.EqualRow(8.dp) {
                     row.forEach { ch -> Choice(channelLabel(ch), channel == ch, Modifier.weight(1f)) { channel = ch } }
                 }
             } else Text(channelLabel(channel), color = c.ink)
@@ -440,7 +440,7 @@ private fun rememberManual(ctx: android.content.Context, manual: String) {
 @Composable
 private fun RatePicker(rate: Rate, manual: String, onRate: (Rate) -> Unit, onManual: (String) -> Unit) {
     val ctx = LocalContext.current
-    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+    se.snc.uhmolah.ui.EqualRow(8.dp) {
         Choice(stringResource(R.string.rate_standard), rate == Rate.STANDARD, Modifier.weight(1f)) { onRate(Rate.STANDARD) }
         Choice(stringResource(R.string.rate_critical), rate == Rate.CRITICAL, Modifier.weight(1f)) { onRate(Rate.CRITICAL) }
     }

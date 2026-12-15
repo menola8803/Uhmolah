@@ -139,7 +139,7 @@ fun PermissionsPanel() {
                 if (!ok) {
                     if (p.title == R.string.p_overlay) {
                         Text(stringResource(R.string.overlay_steps), color = c.ink, fontSize = 12.sp)
-                        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                        se.snc.uhmolah.ui.EqualRow(8.dp) {
                             PlainButton(stringResource(R.string.overlay_open_app), Modifier.weight(1f)) { openAppInfo() }
                             GoldButton(stringResource(R.string.allow), Modifier.weight(1f)) {
                                 ctx.startActivity(Intent(p.settingsAction, Uri.parse("package:${ctx.packageName}")).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
@@ -239,7 +239,7 @@ fun SetupScreen(onDone: () -> Unit, onSignature: () -> Unit, onSeal: () -> Unit)
             }
         }
         Spacer(Modifier.height(8.dp))
-        Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+        se.snc.uhmolah.ui.EqualRow(10.dp) {
             if (step > 0) PlainButton(stringResource(R.string.back), Modifier.weight(1f)) { step-- }
             GoldButton(stringResource(if (step < total - 1) R.string.next else R.string.finish_setup), Modifier.weight(1f)) {
                 if (step == 2) {
@@ -288,7 +288,7 @@ fun ArchiveScreen(onBack: () -> Unit, onOpen: () -> Unit, onOpenBooking: (String
     ) {
         Header(stringResource(R.string.archive), onBack = onBack)
         Label("Download / Uhmolah")
-        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+        se.snc.uhmolah.ui.EqualRow(8.dp) {
             Choice((if (en) "In progress" else "Pågående") + " (${ongoingBookings.size + ongoingCases.size})", ongoingTab, Modifier.weight(1f)) { ongoingTab = true }
             Choice((if (en) "Completed" else "Avklarade") + " (${doneBookings.size + doneCases.size})", !ongoingTab, Modifier.weight(1f)) { ongoingTab = false }
         }

@@ -100,8 +100,8 @@ fun HomeScreen(onStarted: () -> Unit, onSettings: () -> Unit, onArchive: () -> U
             }
             Spacer(Modifier.weight(1f))
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                Choice(stringResource(R.string.archive), false, onClick = onArchive)
-                Choice(stringResource(R.string.settings), false, onClick = onSettings)
+                Choice(stringResource(R.string.archive), false, singleLine = true, onClick = onArchive)
+                Choice(stringResource(R.string.settings), false, singleLine = true, onClick = onSettings)
             }
         }
 
@@ -135,16 +135,16 @@ fun HomeScreen(onStarted: () -> Unit, onSettings: () -> Unit, onArchive: () -> U
             .minByOrNull { it.date.atTime(it.from) } }
         val bookingLabel = (if (en) "Booking" else "Bokning") +
             (upcoming?.let { "\n" + "${it.date.dayOfMonth}/${it.date.monthValue}" + if (it.allDay) "" else " ${it.from}" } ?: "")
-        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+        se.snc.uhmolah.ui.EqualRow(8.dp) {
             options.take(2).forEach { (s, label, icon) ->
-                Choice(stringResource(label), source == s, Modifier.weight(1f).heightIn(min = 92.dp), icon = icon) { source = s; settings.source = s }
+                Choice(stringResource(label), source == s, Modifier.weight(1f).heightIn(min = 104.dp), icon = icon) { source = s; settings.source = s }
             }
         }
-        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+        se.snc.uhmolah.ui.EqualRow(8.dp) {
             options.drop(2).forEach { (s, label, icon) ->
-                Choice(stringResource(label), source == s, Modifier.weight(1f).heightIn(min = 92.dp), icon = icon) { source = s; settings.source = s }
+                Choice(stringResource(label), source == s, Modifier.weight(1f).heightIn(min = 104.dp), icon = icon) { source = s; settings.source = s }
             }
-            Choice(bookingLabel, false, Modifier.weight(1f).heightIn(min = 92.dp), icon = se.snc.uhmolah.ui.SourceIcon.CALENDAR, onClick = onBookings)
+            Choice(bookingLabel, false, Modifier.weight(1f).heightIn(min = 104.dp), icon = se.snc.uhmolah.ui.SourceIcon.CALENDAR, onClick = onBookings)
         }
         Text(stringResource(when (source) {
             Source.DUAL_VIDEO -> R.string.src_video_sub
@@ -234,7 +234,7 @@ fun RecordingScreen(onCancelled: () -> Unit = {}, onFinished: () -> Unit) {
             fontWeight = FontWeight.ExtraBold, textAlign = TextAlign.Center, modifier = Modifier.fillMaxWidth(),
         )
         if (r?.source != Source.DUAL_VIDEO) SineWaves(Modifier.fillMaxWidth().height(60.dp), c.gold)
-        Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+        se.snc.uhmolah.ui.EqualRow(10.dp) {
             UhmCard(Modifier.weight(1f)) { Label("9 kr/min"); Text(Billing.formatSek(std.amountSek), color = c.ink, fontSize = 20.sp, fontWeight = FontWeight.ExtraBold) }
             UhmCard(Modifier.weight(1f)) { Label("200 kr/min"); Text(Billing.formatSek(crit.amountSek), color = c.accentInk, fontSize = 20.sp, fontWeight = FontWeight.ExtraBold) }
         }
@@ -277,7 +277,7 @@ fun FinishedScreen(onOpenContract: () -> Unit, onShare: () -> Unit, onHome: () -
             RowKV(stringResource(R.string.vat_25), Billing.formatSek(b.vatSek))
             RowKV(stringResource(R.string.to_invoice), Billing.formatSek(b.totalInclVatSek), bold = true)
         }
-        Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+        se.snc.uhmolah.ui.EqualRow(10.dp) {
             GoldButton(stringResource(R.string.open_contract), Modifier.weight(1f)) { open("${se.snc.uhmolah.contract.ContractText.fileBase(r)}.pdf") }
             GoldButton(stringResource(R.string.open_invoice), Modifier.weight(1f)) { open(se.snc.uhmolah.contract.InvoiceWriter.fileName(ctx, r)) }
         }
@@ -299,7 +299,7 @@ fun FinishedScreen(onOpenContract: () -> Unit, onShare: () -> Unit, onHome: () -
         val caseFiles = remember(r.serial, r.stop) { storage.listCaseFiles(r.serial).sortedBy { it.name } }
         se.snc.uhmolah.ui.FileShareList(caseFiles, r.serial.toString()) { f -> open(f.name) }
         if (msg.isNotEmpty()) Label(msg)
-        Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+        se.snc.uhmolah.ui.EqualRow(10.dp) {
             PlainButton(stringResource(R.string.edit_details), Modifier.weight(1f), onOpenContract)
             GoldButton(stringResource(R.string.share), Modifier.weight(1f), onClick = onShare)
         }

@@ -70,7 +70,7 @@ fun PdfViewerScreen(uriText: String, title: String, onBack: () -> Unit) {
                 ZoomablePages(p)
             }
         }
-        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+        se.snc.uhmolah.ui.EqualRow(8.dp) {
             GoldButton(if (en) "Share" else "Dela", Modifier.weight(1f)) { Sharer.share(ctx, listOf(uri), "application/pdf", title) }
             PlainButton(if (en) "Open in another app" else "Öppna i annan app", Modifier.weight(1f)) {
                 runCatching {

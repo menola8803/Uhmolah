@@ -59,7 +59,7 @@ fun FileShareList(files: List<CaseStorage.CaseFile>, title: String, onOpen: (Cas
                 GoldOutlineButton("↗", Modifier.width(52.dp), true) { share(listOf(f)) }
             }
         }
-        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+        se.snc.uhmolah.ui.EqualRow(8.dp) {
             GoldOutlineButton((if (en) "Share selected" else "Dela valda") + " (${picked.size})", Modifier.weight(1f), picked.isNotEmpty()) {
                 share(files.filter { it.uri in picked })
             }

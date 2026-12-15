@@ -2,6 +2,14 @@
 
 Varje avsnitt visas i appen under Uppdateringar, på svenska eller engelska efter appens språk. Svenska först, sedan rubriken ### English och samma punkter på engelska. Manualen i appen (ManualScreen.kt) och README uppdateras i samma version som funktionen.
 
+## 1.1.15
+- Alla knappar och rutor som står bredvid varandra är lika höga, även när en text bryts på två rader (Inställningar, Källa, val, Spara/Dela och övriga knapprader)
+- Inställningar: alla rutor lika stora; Debitering visar 9 / 200 kr / eget; Dokument och mallar har en undertext
+
+### English
+- All buttons and tiles side by side have the same height, even when a text wraps onto two lines (Settings, Source, choices, Save/Share and other button rows)
+- Settings: all tiles the same size; Billing shows 9 / 200 kr / own; Documents & templates has a subtitle
+
 ## 1.1.14
 
 - Utgående samtal (telefon och WhatsApp): timern startar när motparten svarar, inte när du ringer upp; ringtiden debiteras inte. Ett uppringt samtal som inte besvaras tas bort. Kräver rotmodulen 1.1.14 (uppdatera modulen och starta om). Ger telefonen inget besked startar timern direkt som förut

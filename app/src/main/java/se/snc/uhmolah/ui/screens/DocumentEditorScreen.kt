@@ -183,14 +183,14 @@ fun DocumentEditorScreen(docUri: String, onBack: () -> Unit) {
                 Choice((if (placed) "✓ " else "+ ") + stringResource(fieldLabel(k)), placed) { if (!placed) add(k) }
             }
         }
-        Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+        se.snc.uhmolah.ui.EqualRow(6.dp) {
             Choice(stringResource(R.string.finished), finished, Modifier.weight(1f)) { finished = true }
             Choice(stringResource(R.string.unfinished), !finished, Modifier.weight(1f)) { finished = false }
         }
-        Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+        se.snc.uhmolah.ui.EqualRow(6.dp) {
             ExportFormat.entries.take(3).forEach { f -> Choice(f.ext, format == f, Modifier.weight(1f), singleLine = true) { format = f } }
         }
-        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+        se.snc.uhmolah.ui.EqualRow(8.dp) {
             ExportFormat.entries.drop(3).forEach { f -> Choice(f.ext, format == f, Modifier.weight(1f), singleLine = true) { format = f } }
         }
         fun export(after: (List<Uri>) -> Unit) {
@@ -205,7 +205,7 @@ fun DocumentEditorScreen(docUri: String, onBack: () -> Unit) {
                     .onFailure { statusOk = false; status = ctx.getString(R.string.export_failed, it.message ?: "") }
             }
         }
-        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+        se.snc.uhmolah.ui.EqualRow(8.dp) {
             se.snc.uhmolah.ui.GoldOutlineButton(stringResource(R.string.save), Modifier.weight(1f)) { export { } }
             GoldButton(stringResource(R.string.share), Modifier.weight(1f), enabled = !busy && pages != null) {
                 export { uris -> if (uris.isNotEmpty()) Sharer.share(ctx, uris, if (uris.size == 1) CaseStorage.mimeFor(format.ext) else "*/*", name) }

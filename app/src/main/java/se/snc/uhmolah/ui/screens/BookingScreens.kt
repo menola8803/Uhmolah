@@ -118,7 +118,7 @@ fun BookingsScreen(onBack: () -> Unit, onNew: (BookingDraft) -> Unit, onOpen: (S
 
     Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(20.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
         Header(tr("Bokningar", "Bookings"), crumb = tr("Hem", "Home"), onBack = onBack)
-        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+        se.snc.uhmolah.ui.EqualRow(8.dp) {
             Choice(tr("Dag", "Day"), view == CalView.DAY, Modifier.weight(1f), singleLine = true) { view = CalView.DAY }
             Choice(tr("Vecka", "Week"), view == CalView.WEEK, Modifier.weight(1f), singleLine = true) { view = CalView.WEEK }
             Choice(tr("Månad", "Month"), view == CalView.MONTH, Modifier.weight(1f), singleLine = true) { view = CalView.MONTH }
@@ -407,7 +407,7 @@ fun BookingEditScreen(id: String?, draft: BookingDraft, onBack: () -> Unit, onSa
         UhmCard {
             Label(tr("När", "When"))
             fun dayText(x: LocalDate) = x.dayOfWeek.getDisplayName(TextStyle.SHORT, loc) + " " + x.dayOfMonth + " " + x.month.getDisplayName(TextStyle.SHORT, loc) + " " + x.year
-            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            se.snc.uhmolah.ui.EqualRow(8.dp) {
                 PlainButton(dayText(d), Modifier.weight(1f)) {
                     android.app.DatePickerDialog(ctx, { _, y, m, day -> d = LocalDate.of(y, m + 1, day); if (endD.isBefore(d)) endD = d }, d.year, d.monthValue - 1, d.dayOfMonth).show()
                 }
@@ -419,7 +419,7 @@ fun BookingEditScreen(id: String?, draft: BookingDraft, onBack: () -> Unit, onSa
                 Text(tr("Hela dagen/dagarna", "All day / days"), color = c.ink, fontWeight = FontWeight.Bold, modifier = Modifier.weight(1f))
                 androidx.compose.material3.Switch(allDay, { allDay = it })
             }
-            if (!allDay) Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            if (!allDay) se.snc.uhmolah.ui.EqualRow(8.dp) {
                 PlainButton(tr("Från ", "From ") + from, Modifier.weight(1f)) {
                     android.app.TimePickerDialog(ctx, { _, h, m -> from = LocalTime.of(h, m); if (!to.isAfter(from)) to = from.plusHours(1) }, from.hour, from.minute, true).show()
                 }
@@ -442,7 +442,7 @@ fun BookingEditScreen(id: String?, draft: BookingDraft, onBack: () -> Unit, onSa
             OutlinedTextField(assignment, { assignment = it }, label = { Text(tr("Beskrivning", "Description")) }, minLines = 2, modifier = Modifier.fillMaxWidth())
             Label(tr("Utrustning", "Equipment"))
             Booking.EQUIPMENT.entries.chunked(3).forEach { row ->
-                Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                se.snc.uhmolah.ui.EqualRow(6.dp) {
                     row.forEach { (k, names) ->
                         val on = k in equipment
                         Choice(if (isEn(ctx)) names.second else names.first, on, Modifier.weight(1f)) {
@@ -567,7 +567,7 @@ fun BookingDetailScreen(id: String, onBack: () -> Unit, onOpenPdf: (Uri, String)
         }
 
         // Foto, video och röst får bokningens nummer i filnamnet.
-        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+        se.snc.uhmolah.ui.EqualRow(8.dp) {
             PlainButton(tr("Foto", "Photo"), Modifier.weight(1f)) {
                 val uri = storage.createBookingFile(id, nextName('F', "jpg"), "image/jpeg", pending = false)
                 pendingUri = uri; runCatching { takePhoto.launch(uri) }

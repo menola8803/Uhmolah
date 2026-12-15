@@ -130,14 +130,14 @@ fun InfoMessageSettings(draft: InfoMessageDraft) {
                 // Ändra texten: Spara, Ångra (tillbaka till sparad text) och för standard Återställ original.
                 androidx.compose.material3.OutlinedTextField(textDraft, { textDraft = it },
                     label = { Text(stringResource(R.string.info_message_text_label)) }, minLines = 8, modifier = Modifier.fillMaxWidth())
-                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                se.snc.uhmolah.ui.EqualRow(8.dp) {
                     PlainButton(stringResource(R.string.info_message_undo), Modifier.weight(1f)) { textDraft = m.text }
                     se.snc.uhmolah.ui.GoldOutlineButton(stringResource(R.string.save), Modifier.weight(1f)) {
                         InfoMessages.setText(ctx, m.id, textDraft.trim()); textEditId = null; refresh()
                         msgStatus = ctx.getString(R.string.info_message_text_saved, m.name)
                     }
                 }
-                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                se.snc.uhmolah.ui.EqualRow(8.dp) {
                     PlainButton(stringResource(R.string.cancel), Modifier.weight(1f)) { textEditId = null }
                     if (m.builtIn) PlainButton(stringResource(R.string.info_message_restore), Modifier.weight(1f)) {
                         InfoMessages.resetBuiltInText(ctx); textEditId = null; refresh()
@@ -158,11 +158,11 @@ fun InfoMessageSettings(draft: InfoMessageDraft) {
             ) {
                 Text(m.text, color = c.ink, fontSize = 13.sp, lineHeight = 18.sp, fontStyle = FontStyle.Italic)
             }
-            if (m.builtIn) Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            if (m.builtIn) se.snc.uhmolah.ui.EqualRow(8.dp) {
                 Choice(".ogg (Opus)", draft.format == "ogg", Modifier.weight(1f), singleLine = true) { draft.format = "ogg" }
                 Choice(".mp3", draft.format == "mp3", Modifier.weight(1f), singleLine = true) { draft.format = "mp3" }
             }
-            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            se.snc.uhmolah.ui.EqualRow(8.dp) {
                 if (!draft.follow && m.id != activeId) PlainButton(stringResource(R.string.signature_use), Modifier.weight(1f)) {
                     draft.activeId = m.id
                 }
@@ -236,7 +236,7 @@ private fun MessageEditor(start: InfoMessage, onCancel: () -> Unit, onSave: (Inf
         Text(stringResource(if (start.name.isBlank()) R.string.info_message_new else R.string.info_message_edit), fontWeight = FontWeight.ExtraBold, color = c.ink)
         OutlinedTextField(name, { name = it }, label = { Text(stringResource(R.string.info_message_name)) }, singleLine = true, modifier = Modifier.fillMaxWidth())
         Label(stringResource(R.string.info_message_lang))
-        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+        se.snc.uhmolah.ui.EqualRow(8.dp) {
             listOf("sv" to R.string.lang_swedish, "en" to R.string.lang_english, "other" to R.string.lang_other).forEach { (k, l) ->
                 Choice(stringResource(l), lang == k, Modifier.weight(1f), singleLine = true) { lang = k }
             }
@@ -244,7 +244,7 @@ private fun MessageEditor(start: InfoMessage, onCancel: () -> Unit, onSave: (Inf
         OutlinedTextField(text, { text = it }, label = { Text(stringResource(R.string.info_message_text_label)) }, minLines = 6, modifier = Modifier.fillMaxWidth())
         Label(stringResource(R.string.info_message_audio))
         Text(if (file.isBlank()) stringResource(R.string.info_message_no_audio) else "♪ " + File(file).name, color = if (file.isBlank()) c.mute else c.ink, fontSize = 13.sp)
-        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+        se.snc.uhmolah.ui.EqualRow(8.dp) {
             PlainButton(stringResource(R.string.info_message_pick), Modifier.weight(1f)) { pick.launch(arrayOf("audio/*")) }
             PlainButton(stringResource(if (recorder == null) R.string.info_message_record else R.string.info_message_record_stop), Modifier.weight(1f)) {
                 val r = recorder
@@ -264,7 +264,7 @@ private fun MessageEditor(start: InfoMessage, onCancel: () -> Unit, onSave: (Inf
             }
         }
         if (error.isNotEmpty()) Text(error, color = c.warn, fontSize = 13.sp)
-        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+        se.snc.uhmolah.ui.EqualRow(8.dp) {
             PlainButton(stringResource(R.string.cancel), Modifier.weight(1f), onCancel)
             se.snc.uhmolah.ui.GoldOutlineButton(stringResource(R.string.save), Modifier.weight(1f)) {
                 if (file.isBlank()) error = ctx.getString(R.string.info_message_need_audio)
