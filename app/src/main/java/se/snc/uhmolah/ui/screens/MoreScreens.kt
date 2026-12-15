@@ -270,7 +270,8 @@ fun ArchiveScreen(onBack: () -> Unit, onOpen: () -> Unit, onOpenBooking: (String
     val bookingStore = remember { se.snc.uhmolah.storage.BookingStore(ctx) }
     val caseStorage = remember { se.snc.uhmolah.storage.CaseStorage(ctx) }
     var list by remember { mutableStateOf(archive.all()) }
-    val bookings = remember { bookingStore.all() }
+    var stopped by remember { mutableStateOf(0) }
+    val bookings = remember(stopped) { bookingStore.all() }
     // Antal dokument (PDF och DOCX) i varje boknings mapp
     val docCount = remember(bookings) {
         bookings.associate { b -> b.id to runCatching { caseStorage.listBookingFiles(b.id).count { it.name.endsWith(".pdf") || it.name.endsWith(".docx") } }.getOrDefault(0) }
@@ -297,7 +298,7 @@ fun ArchiveScreen(onBack: () -> Unit, onOpen: () -> Unit, onOpenBooking: (String
         if (shownBookings.isEmpty() && shownCases.isEmpty()) Label(stringResource(R.string.nothing_yet))
         if (shownBookings.isNotEmpty()) {
             Text((if (en) "Bookings" else "Bokningar") + " · Download/Uhmolah/Booking/", color = c.ink, fontWeight = FontWeight.ExtraBold)
-            shownBookings.forEach { b -> BookingCard(b, docCount[b.id]) { onOpenBooking(b.id) } }
+            shownBookings.forEach { b -> BookingCard(b, docCount[b.id], onStop = { stopBookingNow(ctx, b.id); stopped++ }) { onOpenBooking(b.id) } }
         }
         if (shownCases.isNotEmpty()) Text((if (en) "Calls and recordings" else "Samtal och inspelningar"), color = c.ink, fontWeight = FontWeight.ExtraBold)
         shownCases.forEach { r ->

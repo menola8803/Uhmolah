@@ -112,7 +112,9 @@ fun BookingsScreen(onBack: () -> Unit, onNew: (BookingDraft) -> Unit, onOpen: (S
     val store = remember { BookingStore(ctx) }
     var view by remember { mutableStateOf(CalView.MONTH) }
     var focus by remember { mutableStateOf(LocalDate.now()) }
-    val bookings = store.all()
+    // Räknas upp när en timer stoppas med dubbeltryck, så att listan läses om
+    var stopped by remember { mutableIntStateOf(0) }
+    val bookings = store.all().also { stopped }
     val loc = locale(ctx)
     val today = LocalDate.now()
 
@@ -180,7 +182,7 @@ fun BookingsScreen(onBack: () -> Unit, onNew: (BookingDraft) -> Unit, onOpen: (S
         }
         Label(tr("Bokningar i vyn", "Bookings in view"))
         if (list.isEmpty()) Label(tr("Inga bokningar.", "No bookings."))
-        list.forEach { b -> BookingCard(b) { onOpen(b.id) } }
+        list.forEach { b -> BookingCard(b, onStop = { stopBookingNow(ctx, b.id); stopped++ }) { onOpen(b.id) } }
         // Hela kalendern som CSV med eget nummer: Download/Uhmolah/Booking/CAL-…/CAL-…-Bookings.csv
         var lastCsv by remember { mutableStateOf<String?>(null) }
         PlainButton(tr("Spara kalendern som CSV", "Save the calendar as CSV")) {
@@ -349,12 +351,38 @@ private fun DayRangeGrid(
     }
 }
 
+/**
+ * Stoppar en pågående boknings timer utan att öppna den (dubbeltryck på kortet): sparar stopptiden och
+ * skapar rapport, faktura och anteckningar (PDF och DOCX) i bakgrunden. Null om bokningen inte pågick.
+ */
+fun stopBookingNow(ctx: android.content.Context, id: String): Booking? {
+    val store = BookingStore(ctx)
+    val b = store.get(id)?.takeIf { it.status == Booking.Status.RUNNING } ?: return null
+    val done = b.copy(stoppedAt = LocalDateTime.now(), status = Booking.Status.DONE)
+    store.save(done)
+    val app = ctx.applicationContext
+    kotlin.concurrent.thread { runCatching { BookingDocs(app).writeFinal(done) } }
+    android.widget.Toast.makeText(ctx, "■ " + trc(ctx, "Timern stoppad: ", "Timer stopped: ") + done.id + " · " +
+        done.durationText() + " · " + Billing.formatSek(done.total()) + trc(ctx, " inkl. moms", " incl. VAT"), android.widget.Toast.LENGTH_LONG).show()
+    return done
+}
+
+/**
+ * Bokningskort. Pågår uppdraget tickar tiden och beloppet på kortet; tryck öppnar, dubbeltryck stoppar timern
+ * ([onStop]) utan att man behöver öppna bokningen.
+ */
 @Composable
-fun BookingCard(b: Booking, docs: Int? = null, onClick: () -> Unit) {
+fun BookingCard(b: Booking, docs: Int? = null, onStop: (() -> Unit)? = null, onClick: () -> Unit) {
     val c = LocalUhm.current
     val ctx = LocalContext.current
     val loc = locale(ctx)
-    UhmCard(Modifier.clickable(onClick = onClick), highlight = b.status == Booking.Status.RUNNING) {
+    val running = b.status == Booking.Status.RUNNING
+    var tick by remember(b.id) { mutableIntStateOf(0) }
+    LaunchedEffect(b.id, running) { while (running) { delay(1000); tick++ } }
+    val tap = if (running && onStop != null)
+        Modifier.pointerInput(b.id) { detectTapGestures(onTap = { onClick() }, onDoubleTap = { onStop() }) }
+    else Modifier.clickable(onClick = onClick)
+    UhmCard(tap, highlight = running) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             Text(b.date.dayOfWeek.getDisplayName(TextStyle.SHORT, loc) + " " + b.date.dayOfMonth + " " +
                 b.date.month.getDisplayName(TextStyle.SHORT, loc) + when {
@@ -371,6 +399,18 @@ fun BookingCard(b: Booking, docs: Int? = null, onClick: () -> Unit) {
         }
         Label(listOf(b.name, b.company + (if (b.orgNo.isNotBlank()) " (${b.orgNo})" else "")).filter { it.isNotBlank() }.joinToString(" · "))
         Label(listOf(b.place, b.assignment, if (b.ratePerHour > 0) Billing.formatSek(b.ratePerHour) + "/" + b.unitShort() else "").filter { it.isNotBlank() }.joinToString(" · "))
+        if (running) {
+            val now = LocalDateTime.now().also { tick }
+            val s = b.seconds(now)
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Text("● %d:%02d:%02d".format(s / 3600, (s / 60) % 60, s % 60), color = c.record, fontSize = 26.sp,
+                    fontWeight = FontWeight.ExtraBold, fontFamily = FontFamily.Monospace, modifier = Modifier.weight(1f))
+                Text(Billing.formatSek(b.total(now)), color = c.accentInk, fontWeight = FontWeight.ExtraBold)
+            }
+            Label(b.hoursText(isEn(ctx), now) + tr(" · inkl. moms", " · incl. VAT"))
+            if (onStop != null) Text(tr("Dubbeltryck för att stoppa timern · tryck för att öppna", "Double-tap to stop the timer · tap to open"),
+                color = c.accentInk, fontSize = 12.sp, fontWeight = FontWeight.Bold)
+        }
         Text(b.id + (docs?.let { " · " + tr("$it dokument", "$it documents") } ?: ""), color = c.mute, fontFamily = FontFamily.Monospace, fontSize = 11.sp)
     }
 }

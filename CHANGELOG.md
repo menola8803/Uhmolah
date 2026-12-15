@@ -4,6 +4,7 @@ Varje avsnitt visas i appen under Uppdateringar, på svenska eller engelska efte
 
 ## 1.1.16
 - Bokning: ■ Stoppa timern och avsluta uppdraget ligger direkt under timern (förut längst ner, svår att hitta)
+- Pågående bokning i Arkivet och kalenderlistan: tiden och beloppet tickar, dubbeltryck på kortet stoppar timern manuellt
 - Bokning: utrustning skrivs fritt i ett textfält (inga valknappar)
 - Bokning: pris per timme eller per minut; varje påbörjad timme eller minut debiteras
 - Valuta väljs under Inställningar › Debitering bland alla valutor, med sök; alla belopp, avtal, fakturor, bokningar och CSV använder vald valuta
@@ -12,6 +13,7 @@ Varje avsnitt visas i appen under Uppdateringar, på svenska eller engelska efte
 
 ### English
 - Booking: ■ Stop the timer and finish the assignment is right below the timer (before at the bottom, hard to find)
+- Ongoing booking in the Archive and the calendar list: time and amount tick, double-tap the card to stop the timer manually
 - Booking: equipment is written freely in a text field (no choice buttons)
 - Booking: price per hour or per minute; every commenced hour or minute is charged
 - Currency is chosen under Settings › Billing among all currencies, with search; all amounts, agreements, invoices, bookings and CSV use the chosen currency
