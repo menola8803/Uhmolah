@@ -78,6 +78,9 @@ import java.util.Locale
 @Composable
 private fun tr(sv: String, en: String): String = if (AppSettings(LocalContext.current).language == "en") en else sv
 
+/** Samma som tr, men utanför @Composable (i knapptryck och coroutines). */
+private fun trc(ctx: android.content.Context, sv: String, en: String): String = if (AppSettings(ctx).language == "en") en else sv
+
 private fun isEn(c: android.content.Context) = AppSettings(c).language == "en"
 private fun locale(c: android.content.Context) = if (isEn(c)) Locale.ENGLISH else Locale.forLanguageTag("sv")
 
@@ -183,10 +186,10 @@ fun BookingsScreen(onBack: () -> Unit, onNew: (BookingDraft) -> Unit, onOpen: (S
         PlainButton(tr("Spara kalendern som CSV", "Save the calendar as CSV")) {
             val r = store.exportCsv()
             if (r == null) {
-                android.widget.Toast.makeText(ctx, tr("Kunde inte spara CSV", "Could not save CSV"), android.widget.Toast.LENGTH_LONG).show()
+                android.widget.Toast.makeText(ctx, trc(ctx, "Kunde inte spara CSV", "Could not save CSV"), android.widget.Toast.LENGTH_LONG).show()
             } else {
                 lastCsv = r.first
-                android.widget.Toast.makeText(ctx, tr("Sparat: ", "Saved: ") + BookingStore.csvName(r.first), android.widget.Toast.LENGTH_LONG).show()
+                android.widget.Toast.makeText(ctx, trc(ctx, "Sparat: ", "Saved: ") + BookingStore.csvName(r.first), android.widget.Toast.LENGTH_LONG).show()
                 Sharer.share(ctx, listOf(r.second), "text/csv", BookingStore.csvName(r.first))
             }
         }
@@ -585,7 +588,7 @@ fun BookingDetailScreen(id: String, onBack: () -> Unit, onOpenPdf: (Uri, String)
                         setOutputFile(fd.fileDescriptor); prepare(); start()
                     }
                     recorder = r; recUri = uri; recFd = fd
-                }.onFailure { status = tr("Röstinspelningen kunde inte starta.", "The voice recording could not start.") }
+                }.onFailure { status = trc(ctx, "Röstinspelningen kunde inte starta.", "The voice recording could not start.") }
             }
         }
         if (recorder != null) Text("● " + tr("Spelar in röst …", "Recording voice …"), color = c.record, fontWeight = FontWeight.Bold, fontSize = 13.sp)
@@ -614,28 +617,28 @@ fun BookingDetailScreen(id: String, onBack: () -> Unit, onOpenPdf: (Uri, String)
                 val done = b!!
                 withContext(Dispatchers.IO) { runCatching { docs.writeFinal(done) } }
                 busy = false; refreshFiles()
-                status = tr("Rapport och faktura har sparats i Booking/${done.id}/", "Report and invoice have been saved in Booking/${done.id}/")
+                status = trc(ctx, "Rapport och faktura har sparats i Booking/${done.id}/", "Report and invoice have been saved in Booking/${done.id}/")
             }
         }
         // Dokumenten i mappen
         // Varje dokument finns som PDF (öppnas i appen) och DOCX (Word, öppnas i annan app)
-        val docs = files.filter { it.name.endsWith(".pdf") || it.name.endsWith(".docx") }.sortedBy { it.name }
-        if (docs.isNotEmpty()) UhmCard {
+        val docFiles = files.filter { it.name.endsWith(".pdf") || it.name.endsWith(".docx") }.sortedBy { it.name }
+        if (docFiles.isNotEmpty()) UhmCard {
             Label(tr("Dokument · PDF och DOCX", "Documents · PDF and DOCX"))
-            docs.forEach { f ->
+            docFiles.forEach { f ->
                 se.snc.uhmolah.ui.DocRow(f.name, tr("Dela", "Share"), { if (f.name.endsWith(".pdf")) onOpenPdf(f.uri, f.name) else open(ctx, f.uri, f.mime) }) {
                     Sharer.share(ctx, listOf(f.uri), f.mime, f.name)
                 }
             }
             GoldButton(tr("Dela alla dokument · PDF + DOCX", "Share all documents · PDF + DOCX"), Modifier.fillMaxWidth()) {
-                Sharer.share(ctx, docs.map { it.uri }, "*/*", booking.id)
+                Sharer.share(ctx, docFiles.map { it.uri }, "*/*", booking.id)
             }
         }
         if (booking.status == Booking.Status.DONE) PlainButton(tr("Skapa dokumenten igen", "Create the documents again"), Modifier.fillMaxWidth()) {
             busy = true
             scope.launch {
                 withContext(Dispatchers.IO) { runCatching { docs.writeFinal(b!!) } }
-                busy = false; refreshFiles(); status = tr("Dokumenten har skapats igen", "The documents have been created again")
+                busy = false; refreshFiles(); status = trc(ctx, "Dokumenten har skapats igen", "The documents have been created again")
             }
         }
         // Alla filer i bokningens mapp: dela en och en, valda eller alla tillsammans
