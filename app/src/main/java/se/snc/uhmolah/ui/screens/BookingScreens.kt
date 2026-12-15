@@ -182,7 +182,9 @@ fun BookingsScreen(onBack: () -> Unit, onNew: (BookingDraft) -> Unit, onOpen: (S
         }
         Label(tr("Bokningar i vyn", "Bookings in view"))
         if (list.isEmpty()) Label(tr("Inga bokningar.", "No bookings."))
-        list.forEach { b -> BookingCard(b, onStop = { stopBookingNow(ctx, b.id); stopped++ }) { onOpen(b.id) } }
+        list.forEach { b -> BookingCard(b, onStop = { stopBookingNow(ctx, b.id); stopped++ },
+            onDelete = { files -> deleteBookingNow(ctx, b.id, files); stopped++ }) { onOpen(b.id) } }
+        if (list.isNotEmpty()) Label(tr("Håll in på en bokning för att ta bort den.", "Press and hold a booking to delete it."))
         // Hela kalendern som CSV med eget nummer: Download/Uhmolah/Booking/CAL-…/CAL-…-Bookings.csv
         var lastCsv by remember { mutableStateOf<String?>(null) }
         PlainButton(tr("Spara kalendern som CSV", "Save the calendar as CSV")) {
@@ -371,17 +373,64 @@ fun stopBookingNow(ctx: android.content.Context, id: String): Booking? {
  * Bokningskort. Pågår uppdraget tickar tiden och beloppet på kortet; tryck öppnar, dubbeltryck stoppar timern
  * ([onStop]) utan att man behöver öppna bokningen.
  */
+/**
+ * Bekräftelse innan något tas bort (håll in på ett kort). Raden tas bort ur listan; filerna i mappen finns kvar
+ * om man inte kryssar i "Ta även bort filerna".
+ */
 @Composable
-fun BookingCard(b: Booking, docs: Int? = null, onStop: (() -> Unit)? = null, onClick: () -> Unit) {
+fun DeleteDialog(title: String, folder: String, fileCount: Int, onDismiss: () -> Unit, onConfirm: (deleteFiles: Boolean) -> Unit) {
+    val c = LocalUhm.current
+    val ctx = LocalContext.current
+    var withFiles by remember { mutableStateOf(false) }
+    androidx.compose.material3.AlertDialog(
+        onDismissRequest = onDismiss,
+        containerColor = c.surface,
+        title = { Text(trc(ctx, "Ta bort ", "Delete ") + title + "?", color = c.ink, fontWeight = FontWeight.ExtraBold) },
+        text = {
+            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                Text(trc(ctx, "Den tas bort ur listan. Det går inte att ångra.", "It is removed from the list. This cannot be undone."), color = c.ink, fontSize = 14.sp)
+                if (fileCount > 0) Row(Modifier.fillMaxWidth().clickable { withFiles = !withFiles }, verticalAlignment = Alignment.CenterVertically) {
+                    androidx.compose.material3.Checkbox(withFiles, null,
+                        colors = androidx.compose.material3.CheckboxDefaults.colors(checkedColor = c.warn, checkmarkColor = c.onGold))
+                    Text(trc(ctx, "Ta även bort filerna ($fileCount) i $folder", "Also delete the files ($fileCount) in $folder"), color = c.ink, fontSize = 13.sp)
+                }
+                if (fileCount > 0 && !withFiles) Text(trc(ctx, "Filerna finns kvar i mappen.", "The files stay in the folder."), color = c.mute, fontSize = 12.sp)
+            }
+        },
+        confirmButton = { androidx.compose.material3.TextButton(onClick = { onConfirm(withFiles) }) {
+            Text(trc(ctx, "Ta bort", "Delete"), color = c.warn, fontWeight = FontWeight.ExtraBold) } },
+        dismissButton = { androidx.compose.material3.TextButton(onClick = onDismiss) { Text(trc(ctx, "Avbryt", "Cancel"), color = c.ink) } },
+    )
+}
+
+/** Tar bort en bokning ur listan (och, om man vill, filerna i dess mapp). En pågående timer stoppas inte – den försvinner. */
+fun deleteBookingNow(ctx: android.content.Context, id: String, deleteFiles: Boolean) {
+    BookingStore(ctx).remove(id)
+    if (deleteFiles) CaseStorage(ctx).let { st -> st.listBookingFiles(id).forEach { st.delete(it.uri) } }
+    android.widget.Toast.makeText(ctx, trc(ctx, "Borttagen: ", "Deleted: ") + id, android.widget.Toast.LENGTH_SHORT).show()
+}
+
+@Composable
+fun BookingCard(b: Booking, docs: Int? = null, onStop: (() -> Unit)? = null, onDelete: ((Boolean) -> Unit)? = null, onClick: () -> Unit) {
     val c = LocalUhm.current
     val ctx = LocalContext.current
     val loc = locale(ctx)
     val running = b.status == Booking.Status.RUNNING
     var tick by remember(b.id) { mutableIntStateOf(0) }
     LaunchedEffect(b.id, running) { while (running) { delay(1000); tick++ } }
-    val tap = if (running && onStop != null)
-        Modifier.pointerInput(b.id) { detectTapGestures(onTap = { onClick() }, onDoubleTap = { onStop() }) }
-    else Modifier.clickable(onClick = onClick)
+    var askDelete by remember(b.id) { mutableStateOf(false) }
+    // Tryck öppnar, dubbeltryck stoppar en pågående timer, håll in för att ta bort
+    val tap = Modifier.pointerInput(b.id, running) {
+        detectTapGestures(
+            onTap = { onClick() },
+            onDoubleTap = if (running && onStop != null) { _: androidx.compose.ui.geometry.Offset -> onStop() } else null,
+            onLongPress = if (onDelete != null) { _: androidx.compose.ui.geometry.Offset -> askDelete = true } else null,
+        )
+    }
+    if (askDelete && onDelete != null) {
+        val n = remember(b.id) { runCatching { CaseStorage(ctx).listBookingFiles(b.id).size }.getOrDefault(0) }
+        DeleteDialog(b.id, "Booking/${b.id}/", n, onDismiss = { askDelete = false }) { files -> askDelete = false; onDelete(files) }
+    }
     UhmCard(tap, highlight = running) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             Text(b.date.dayOfWeek.getDisplayName(TextStyle.SHORT, loc) + " " + b.date.dayOfMonth + " " +
@@ -684,8 +733,11 @@ fun BookingDetailScreen(id: String, onBack: () -> Unit, onOpenPdf: (Uri, String)
         }
         status?.let { Text("✓ $it", color = c.ok, fontWeight = FontWeight.Bold, fontSize = 13.sp) }
         Label("Download/Uhmolah/Booking/$id/")
-        if (booking.status != Booking.Status.RUNNING) PlainButton(tr("Ta bort bokningen", "Delete the booking")) {
-            store.remove(id); onBack()
+        var askDelete by remember { mutableStateOf(false) }
+        PlainButton(tr("Ta bort bokningen", "Delete the booking")) { askDelete = true }
+        if (askDelete) DeleteDialog(id, "Booking/$id/", files.size, onDismiss = { askDelete = false }) { withFiles ->
+            if (recorder != null) stopVoice()
+            askDelete = false; deleteBookingNow(ctx, id, withFiles); onBack()
         }
     }
 }

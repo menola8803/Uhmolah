@@ -34,6 +34,8 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.foundation.gestures.detectTapGestures
+import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontFamily
@@ -277,6 +279,7 @@ fun ArchiveScreen(onBack: () -> Unit, onOpen: () -> Unit, onOpenBooking: (String
         bookings.associate { b -> b.id to runCatching { caseStorage.listBookingFiles(b.id).count { it.name.endsWith(".pdf") || it.name.endsWith(".docx") } }.getOrDefault(0) }
     }
     var confirmDelete by remember { mutableStateOf<String?>(null) }
+    var askCase by remember { mutableStateOf<CaseRecord?>(null) }
     // Två flikar: Pågående (bokade och pågående bokningar, ofärdiga ärenden) och Avklarade (klara bokningar, färdiga ärenden)
     var ongoingTab by remember { mutableStateOf(true) }
     val ongoingBookings = bookings.filter { it.status != se.snc.uhmolah.domain.Booking.Status.DONE }.sortedBy { it.date.atTime(it.from) }
@@ -298,12 +301,15 @@ fun ArchiveScreen(onBack: () -> Unit, onOpen: () -> Unit, onOpenBooking: (String
         if (shownBookings.isEmpty() && shownCases.isEmpty()) Label(stringResource(R.string.nothing_yet))
         if (shownBookings.isNotEmpty()) {
             Text((if (en) "Bookings" else "Bokningar") + " · Download/Uhmolah/Booking/", color = c.ink, fontWeight = FontWeight.ExtraBold)
-            shownBookings.forEach { b -> BookingCard(b, docCount[b.id], onStop = { stopBookingNow(ctx, b.id); stopped++ }) { onOpenBooking(b.id) } }
+            shownBookings.forEach { b -> BookingCard(b, docCount[b.id], onStop = { stopBookingNow(ctx, b.id); stopped++ },
+                onDelete = { files -> deleteBookingNow(ctx, b.id, files); stopped++ }) { onOpenBooking(b.id) } }
         }
         if (shownCases.isNotEmpty()) Text((if (en) "Calls and recordings" else "Samtal och inspelningar"), color = c.ink, fontWeight = FontWeight.ExtraBold)
         shownCases.forEach { r ->
             Column(
-                Modifier.fillMaxWidth().background(c.surface).border(1.dp, c.line).clickable { RecordingSession.show(r); onOpen() }.padding(12.dp),
+                Modifier.fillMaxWidth().background(c.surface).border(1.dp, c.line)
+                    .pointerInput(r.serial) { detectTapGestures(onTap = { RecordingSession.show(r); onOpen() }, onLongPress = { askCase = r }) }
+                    .padding(12.dp),
                 verticalArrangement = Arrangement.spacedBy(2.dp),
             ) {
                 Row {
@@ -323,7 +329,19 @@ fun ArchiveScreen(onBack: () -> Unit, onOpen: () -> Unit, onOpenBooking: (String
                 }
             }
         }
+        if (shownBookings.isNotEmpty() || shownCases.isNotEmpty())
+            Label(if (en) "Tap to open · press and hold to delete" else "Tryck för att öppna · håll in för att ta bort")
         Label(stringResource(R.string.archive_note))
+    }
+    // Håll in på ett ärende: bekräfta borttagning (filerna kan tas bort samtidigt)
+    askCase?.let { r ->
+        val n = remember(r.serial) { runCatching { caseStorage.listCaseFiles(r.serial).size }.getOrDefault(0) }
+        DeleteDialog(r.serial.toString(), "Uhmolah/${r.serial.caseFolderName}/", n, onDismiss = { askCase = null }) { withFiles ->
+            archive.delete(r.serial)
+            if (withFiles) caseStorage.listCaseFiles(r.serial).forEach { caseStorage.delete(it.uri) }
+            list = archive.all(); askCase = null
+            android.widget.Toast.makeText(ctx, (if (en) "Deleted: " else "Borttagen: ") + r.serial, android.widget.Toast.LENGTH_SHORT).show()
+        }
     }
 }
 
