@@ -6,6 +6,8 @@ enum class Rate(val pricePerMinute: Long) {
     STANDARD(9),
     /** Kritiskt läge: 200 kr per minut. */
     CRITICAL(200),
+    /** Eget pris per minut, skrivs in manuellt (CaseRecord.manualPrice). */
+    MANUAL(0),
 }
 
 /**
@@ -14,7 +16,7 @@ enum class Rate(val pricePerMinute: Long) {
  *    motparten informeras om att interaktionen spelas in och debiteras. Ingen debitering då.
  *  - När informationstiden har passerat startar inspelning och debitering.
  *  - Varje påbörjad minut efter informationstiden debiteras som en hel minut.
- *  - Taxan (9 kr eller 200 kr per minut) väljs efter samtalet. Moms 25 % tillkommer.
+ *  - Taxan (9 kr, 200 kr eller eget pris per minut) väljs efter samtalet. Moms 25 % tillkommer.
  */
 object Billing {
     const val VAT_PERCENT = 25L

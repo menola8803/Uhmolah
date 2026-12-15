@@ -114,9 +114,11 @@ object ContractText {
         Source.DUAL_VIDEO -> if (en) "Video, front and back camera" else "Video, fram- och bakkamera"
     }
 
-    fun rateName(rate: Rate, en: Boolean) =
-        if (rate == Rate.CRITICAL) (if (en) "Critical situation" else "Kritiskt läge")
-        else (if (en) "Standard interaction and advice" else "Standardinteraktion och rådgivning")
+    fun rateName(rate: Rate, en: Boolean) = when (rate) {
+        Rate.CRITICAL -> if (en) "Critical situation" else "Kritiskt läge"
+        Rate.MANUAL -> if (en) "Agreed price" else "Överenskommet pris"
+        Rate.STANDARD -> if (en) "Standard interaction and advice" else "Standardinteraktion och rådgivning"
+    }
 
     private fun sek(v: Long, en: Boolean) = if (en) "SEK " + Billing.formatSek(v).removeSuffix(" kr") else Billing.formatSek(v)
 
@@ -202,6 +204,7 @@ object ContractText {
             Block.Table(listOf("Type of interaction", "Fee"), listOf(
                 listOf("Standard interaction and advice", "SEK 9 per minute (excl. VAT)"),
                 listOf("Critical situations (see section 5)", "SEK 200 per minute (excl. VAT)"),
+            ) + (if (r.rate == Rate.MANUAL) listOf(listOf("Agreed price for this interaction", "SEK ${r.manualPrice} per minute (excl. VAT)")) else emptyList()) + listOf(
                 listOf("Information period ($info seconds)", "Free of charge"),
             ), listOf(0.46f, 0.54f)),
             Block.Clause("4.1", t("Time is charged per commenced minute after the information period, based on the time recorded by SNC.")),
@@ -275,6 +278,7 @@ object ContractText {
             Block.Table(listOf("Typ av interaktion", "Arvode"), listOf(
                 listOf("Standardinteraktion och rådgivning", "9 kr per minut (exkl. moms)"),
                 listOf("Kritiska situationer (se punkt 5)", "200 kr per minut (exkl. moms)"),
+            ) + (if (r.rate == Rate.MANUAL) listOf(listOf("Överenskommet pris för denna interaktion", "${r.manualPrice} kr per minut (exkl. moms)")) else emptyList()) + listOf(
                 listOf("Informationstid ($info sekunder)", "Kostnadsfri"),
             ), listOf(0.46f, 0.54f)),
             Block.Clause("4.1", t("Tid debiteras per påbörjad minut efter informationstiden, baserat på den tid som SNC har registrerat.")),

@@ -113,12 +113,10 @@ fun ReviewScreen(onNext: () -> Unit, onHome: () -> Unit) {
                 row.forEach { ch -> Choice(channelLabel(ch), channel == ch, Modifier.weight(1f)) { channel = ch } }
             }
         } else UhmCard { Text(channelLabel(channel), color = c.ink, fontWeight = FontWeight.Bold) }
+        var manual by remember(r.serial) { mutableStateOf(initialManual(ctx, r)) }
         Text(stringResource(R.string.rate), color = c.ink, fontWeight = FontWeight.Bold)
-        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            Choice(stringResource(R.string.rate_standard), rate == Rate.STANDARD, Modifier.weight(1f)) { rate = Rate.STANDARD }
-            Choice(stringResource(R.string.rate_critical), rate == Rate.CRITICAL, Modifier.weight(1f)) { rate = Rate.CRITICAL }
-        }
-        val b = r.copy(rate = rate).billing
+        RatePicker(rate, manual, { rate = it }, { manual = it })
+        val b = r.copy(rate = rate, manualPrice = manual.toLongOrNull() ?: 0).billing
         UhmCard {
             RowKV(stringResource(R.string.total_time), Billing.formatDuration(b.totalSeconds))
             RowKV(stringResource(R.string.info_period), "${b.infoSeconds} s")
@@ -128,7 +126,12 @@ fun ReviewScreen(onNext: () -> Unit, onHome: () -> Unit) {
             RowKV(stringResource(R.string.to_invoice), Billing.formatSek(b.totalInclVatSek), bold = true)
         }
         GoldButton(stringResource(R.string.continue_)) {
-            saveCase(ctx, r.copy(channel = channel, rate = rate, rateChosen = true), rewrite = false)
+            if (rate == Rate.MANUAL && (manual.toLongOrNull() ?: 0) <= 0) {
+                android.widget.Toast.makeText(ctx, trc(ctx, "Skriv in ett pris per minut", "Enter a price per minute"), android.widget.Toast.LENGTH_LONG).show()
+                return@GoldButton
+            }
+            if (rate == Rate.MANUAL) rememberManual(ctx, manual)
+            saveCase(ctx, r.copy(channel = channel, rate = rate, manualPrice = manual.toLongOrNull() ?: 0, rateChosen = true), rewrite = false)
             onNext()
         }
     }
@@ -284,7 +287,7 @@ fun DetailsScreen(onBack: () -> Unit, onDone: () -> Unit) {
             RowKV(stringResource(R.string.channel), channelLabel(r.channel))
             RowKV(stringResource(R.string.start), r.start.format(CaseRecord.STAMP))
             RowKV(stringResource(R.string.stop), r.stop?.format(CaseRecord.STAMP) ?: "–")
-            RowKV(stringResource(R.string.rate), "${r.rate.pricePerMinute} kr/min · ${Billing.formatSek(r.billing.totalInclVatSek)}")
+            RowKV(stringResource(R.string.rate), "${r.pricePerMinute} kr/min · ${Billing.formatSek(r.billing.totalInclVatSek)}")
         }
         GoldButton(stringResource(if (busy) R.string.creating_documents else R.string.ok_create_documents), enabled = !busy) {
             busy = true
@@ -360,6 +363,7 @@ fun AdjustScreen(onBack: () -> Unit) {
         var place by remember(r.serial) { mutableStateOf(r.place) }
         var phone by remember(r.serial) { mutableStateOf(r.phoneNumber.orEmpty()) }
         var rate by remember(r.serial) { mutableStateOf(r.rate) }
+        var manual by remember(r.serial) { mutableStateOf(initialManual(ctx, r)) }
         var channel by remember(r.serial) { mutableStateOf(r.channel) }
         var bank by remember { mutableStateOf(settings.bank) }
         var showBank by remember { mutableStateOf(false) }
@@ -375,10 +379,7 @@ fun AdjustScreen(onBack: () -> Unit) {
         }
         UhmCard {
             Text(stringResource(R.string.rate), fontWeight = FontWeight.ExtraBold, color = c.ink)
-            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                Choice(stringResource(R.string.rate_standard), rate == Rate.STANDARD, Modifier.weight(1f)) { rate = Rate.STANDARD }
-                Choice(stringResource(R.string.rate_critical), rate == Rate.CRITICAL, Modifier.weight(1f)) { rate = Rate.CRITICAL }
-            }
+            RatePicker(rate, manual, { rate = it }, { manual = it })
             Text(stringResource(R.string.channel), fontWeight = FontWeight.ExtraBold, color = c.ink)
             if (channel in CALL_CHANNELS) CALL_CHANNELS.chunked(2).forEach { row ->
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -403,11 +404,17 @@ fun AdjustScreen(onBack: () -> Unit) {
             }
         }
         GoldButton(stringResource(if (busy) R.string.creating_documents else R.string.done_update_documents), enabled = !busy) {
+            if (rate == Rate.MANUAL && (manual.toLongOrNull() ?: 0) <= 0) {
+                android.widget.Toast.makeText(ctx, trc(ctx, "Skriv in ett pris per minut", "Enter a price per minute"), android.widget.Toast.LENGTH_LONG).show()
+                return@GoldButton
+            }
+            if (rate == Rate.MANUAL) rememberManual(ctx, manual)
             busy = true
             // SNC:s bankuppgifter sparas även i Inställningar › Bankuppgifter.
             if (bank != settings.bank) settings.bank = bank
             val updated = r.copy(orgNumber = orgNo.trim(), counterpartName = name.trim(), organisation = company.trim(),
-                place = place.trim(), phoneNumber = phone.trim().ifBlank { null }, rate = rate, channel = channel, rateChosen = true)
+                place = place.trim(), phoneNumber = phone.trim().ifBlank { null }, rate = rate,
+                manualPrice = manual.toLongOrNull() ?: 0, channel = channel, rateChosen = true)
             scope.launch {
                 withContext(Dispatchers.IO) { saveCase(ctx, updated, rewrite = true) }
                 busy = false
@@ -417,3 +424,34 @@ fun AdjustScreen(onBack: () -> Unit) {
         }
     }
 }
+
+/** Senaste manuella pris (kr/min) föreslås nästa gång. */
+private fun initialManual(ctx: android.content.Context, r: se.snc.uhmolah.domain.CaseRecord): String =
+    if (r.manualPrice > 0) r.manualPrice.toString()
+    else ctx.getSharedPreferences("rate", android.content.Context.MODE_PRIVATE).getLong("manual", 0).takeIf { it > 0 }?.toString().orEmpty()
+
+private fun rememberManual(ctx: android.content.Context, manual: String) {
+    manual.toLongOrNull()?.takeIf { it > 0 }?.let {
+        ctx.getSharedPreferences("rate", android.content.Context.MODE_PRIVATE).edit().putLong("manual", it).apply()
+    }
+}
+
+/** Taxa: 9 kr/min, 200 kr/min eller eget pris per minut (skrivs in). */
+@Composable
+private fun RatePicker(rate: Rate, manual: String, onRate: (Rate) -> Unit, onManual: (String) -> Unit) {
+    val ctx = LocalContext.current
+    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+        Choice(stringResource(R.string.rate_standard), rate == Rate.STANDARD, Modifier.weight(1f)) { onRate(Rate.STANDARD) }
+        Choice(stringResource(R.string.rate_critical), rate == Rate.CRITICAL, Modifier.weight(1f)) { onRate(Rate.CRITICAL) }
+    }
+    Choice(trc(ctx, "Eget pris · kr/min", "Own price · SEK/min"), rate == Rate.MANUAL, Modifier.fillMaxWidth()) { onRate(Rate.MANUAL) }
+    if (rate == Rate.MANUAL) OutlinedTextField(
+        manual, { v -> onManual(v.filter(Char::isDigit).take(6)) },
+        label = { Text(trc(ctx, "Pris per minut (kr, exkl. moms)", "Price per minute (SEK, excl. VAT)")) },
+        singleLine = true, modifier = Modifier.fillMaxWidth(),
+        keyboardOptions = androidx.compose.foundation.text.KeyboardOptions(keyboardType = androidx.compose.ui.text.input.KeyboardType.Number),
+    )
+}
+
+private fun trc(ctx: android.content.Context, sv: String, en: String) =
+    if (se.snc.uhmolah.AppSettings(ctx).language == "en") en else sv

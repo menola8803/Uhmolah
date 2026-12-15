@@ -12,7 +12,7 @@ import java.time.format.DateTimeFormatter
 /**
  * Faktura för ärendet, på appens språk (svenska: Faktura_<serienummer>.pdf, engelska: Invoice_<serienummer>.pdf),
  * i samma stil som avtalet (sidhuvud, marinblå rubriker, tabeller, sidfot). Ritas med [ContractLayout].
- * Taxa 9 eller 200 kr per påbörjad minut efter informationstiden, exklusive moms; 25 % moms läggs på.
+ * Taxa 9 kr, 200 kr eller eget pris per påbörjad minut efter informationstiden, exklusive moms; 25 % moms läggs på.
  */
 class InvoiceWriter(private val context: Context) {
 

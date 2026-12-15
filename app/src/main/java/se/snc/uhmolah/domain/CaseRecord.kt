@@ -55,6 +55,8 @@ data class CaseRecord(
     /** Taxa, vald efter samtalet. */
     val rate: Rate = Rate.STANDARD,
     val rateChosen: Boolean = false,
+    /** Eget pris i kr per minut när rate = MANUAL. */
+    val manualPrice: Long = 0,
     /** Kanal som skrivs i dokumentet; sätts automatiskt från källan. */
     val channel: Channel = Channel.fromSource(source),
     /** Ljudkällan som användes (VOICE_CALL, VOICE_COMMUNICATION eller MIC), och fel om ingen kunde starta. */
@@ -78,7 +80,10 @@ data class CaseRecord(
     val totalSeconds: Long
         get() = stop?.let { java.time.Duration.between(start, it).seconds.coerceAtLeast(0) } ?: 0
 
-    val billing: Billing.Result get() = Billing.calculate(totalSeconds, infoSeconds.toLong(), rate.pricePerMinute)
+    /** Pris per minut som gäller: 9, 200 eller det manuella priset. */
+    val pricePerMinute: Long get() = if (rate == Rate.MANUAL) manualPrice else rate.pricePerMinute
+
+    val billing: Billing.Result get() = Billing.calculate(totalSeconds, infoSeconds.toLong(), pricePerMinute)
 
     companion object {
         val STAMP: DateTimeFormatter = DateTimeFormatter.ofPattern("yyyy-MM-dd 'kl.' HH:mm:ss")

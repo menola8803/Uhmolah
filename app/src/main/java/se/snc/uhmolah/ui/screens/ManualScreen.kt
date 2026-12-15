@@ -88,7 +88,7 @@ object Manual {
         "Informationstid och debitering" to listOf(
             "De första sekunderna (0–60, ställs in under Inställningar › Debitering) är informationstid och kostar inget. Då informerar du motparten om att samtalet spelas in.",
             "När informationstiden har gått startar inspelning och debitering. Varje påbörjad minut därefter debiteras.",
-            "• Standard: 9 kr per minut. Kritiskt läge: 200 kr per minut. Taxan väljs efter samtalet.",
+            "• Standard: 9 kr per minut. Kritiskt läge: 200 kr per minut. Eget pris: skriv in valfritt antal kr per minut (Överenskommet pris i dokumenten; senaste priset föreslås nästa gång). Taxan väljs efter samtalet och kan ändras under Justera avtalet.",
             "• Moms 25 % läggs på. Exempel: 12 min 30 s med 60 s informationstid = 12 minuter = 108 kr + 27 kr moms = 135 kr.",
         ),
         "Bokningar" to listOf(
@@ -116,7 +116,7 @@ object Manual {
             "• Högtalaren slås på medan meddelandet spelas och återställs sedan. Android låter inte appar spela ljud direkt i samtalet, så motparten hör det via högtalaren.",
         ),
         "Efter samtalet" to listOf(
-            "• Granska: spela upp ljud eller video, kontrollera kanalen och välj 9 eller 200 kr.",
+            "• Granska: spela upp ljud eller video, kontrollera kanalen och välj 9 kr, 200 kr eller eget pris per minut.",
             "• Uppgifter: fyll i org.nr eller personnummer, namn och efternamn samt platsen personen ringer från. Serienummer, telefon, start och stopp fylls i automatiskt.",
             "• OK: avtalet sparas som .docx och .pdf med signatur och sigill, och fakturan skapas.",
             "• Avtal klart: scrolla genom sidorna. Justera ändrar fält, taxa och kanal, och flyttar signatur och sigill. Klar skriver om dokumenten.",
@@ -195,7 +195,7 @@ object Manual {
         "Information period and billing" to listOf(
             "The first seconds (0–60, set under Settings › Billing) are an information period and free of charge. Use them to tell the other party the call is recorded.",
             "When the information period has passed, recording and billing start. Every commenced minute after that is charged.",
-            "• Standard: SEK 9 per minute. Critical situation: SEK 200 per minute. The rate is chosen after the call.",
+            "• Standard: SEK 9 per minute. Critical situation: SEK 200 per minute. Own price: enter any SEK per minute (Agreed price in the documents; the last price is suggested next time). The rate is chosen after the call and can be changed under Adjust the agreement.",
             "• 25 % VAT is added. Example: 12 min 30 s with 60 s information period = 12 minutes = SEK 108 + SEK 27 VAT = SEK 135.",
         ),
         "Bookings" to listOf(
@@ -223,7 +223,7 @@ object Manual {
             "• The speaker is turned on while the message plays and restored afterwards. Android does not let apps play audio directly into the call, so the other party hears it through the speaker.",
         ),
         "After the call" to listOf(
-            "• Review: play back the audio or video, check the channel and choose SEK 9 or 200.",
+            "• Review: play back the audio or video, check the channel and choose SEK 9, SEK 200 or your own price per minute.",
             "• Details: enter company or personal ID number, first and last name, and where the person is calling from. Serial number, phone, start and stop are filled in automatically.",
             "• OK: the agreement is saved as .docx and .pdf with signature and seal, and the invoice is created.",
             "• Agreement ready: scroll through the pages. Adjust edits fields, rate and channel, and moves the signature and seal. Done rewrites the documents.",
