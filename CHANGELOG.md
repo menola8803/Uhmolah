@@ -10,6 +10,7 @@ Varje avsnitt visas i appen under Uppdateringar, på svenska eller engelska efte
 - Kalendern: vyerna Dag, Vecka och Månad; tryck = 1 timme, håll in och dra från start till slut och släpp; dra över dagar för flera hela dagar; boka hela dagen, veckan eller månaden; filerna får bokningens nummer i namnet och listas i rapporten
 - Kalendern sparas som CSV med eget nummer i egen mapp: Download/Uhmolah/Booking/CAL-ÅÅÅÅ-NNNNNN/CAL-…-Bookings.csv; inget skrivs över
 - Bokningar debiteras per påbörjad timme
+- Alla dokument sparas som både PDF och DOCX: faktura (samtal och bokning), bokningsbekräftelse, uppdragsrapport, anteckningar (nu Notes_BKG-….pdf/.docx i stället för .txt) och Redigera dokument (PDF och DOCX sparas alltid utöver valt format)
 - Bokningens dokument öppnas i appen: scrolla genom alla sidor, nyp för att zooma, dela eller öppna i annan app
 - Taxa efter samtalet: 9 kr/min, 200 kr/min eller eget pris per minut som skrivs in manuellt (Överenskommet pris i avtal och faktura)
 
@@ -21,6 +22,7 @@ Varje avsnitt visas i appen under Uppdateringar, på svenska eller engelska efte
 - The calendar: Day, Week and Month views; tap = 1 hour, hold and drag from start to end and release; drag across days for several whole days; book the whole day, week or month; files get the booking number in their name and are listed in the report
 - The calendar is saved as CSV with its own number in its own folder: Download/Uhmolah/Booking/CAL-YYYY-NNNNNN/CAL-…-Bookings.csv; nothing is overwritten
 - Bookings are charged per commenced hour
+- All documents are saved as both PDF and DOCX: invoice (calls and bookings), booking confirmation, assignment report, notes (now Notes_BKG-….pdf/.docx instead of .txt) and Edit document (PDF and DOCX are always saved in addition to the chosen format)
 - The booking documents open in the app: scroll through all pages, pinch to zoom, share or open in another app
 - Rate after the call: SEK 9/min, SEK 200/min or your own price per minute entered manually (Agreed price in agreement and invoice)
 

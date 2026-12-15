@@ -123,6 +123,10 @@ class DocxWriter {
             }
             is Block.Signatures -> append(signatures(b, signature, seal, sealOver))
         }
+        // Dokument utan signaturblock (t.ex. faktura): sigillet nere till höger efter innehållet.
+        if (seal != null && doc.blocks.none { it is Block.Signatures }) {
+            append("""<w:p><w:pPr><w:jc w:val="right"/><w:spacing w:before="240"/></w:pPr>""" + run(inline(seal, "rIdSeal", 3)) + "</w:p>")
+        }
         append("""<w:sectPr><w:headerReference w:type="default" r:id="rIdHdr"/><w:footerReference w:type="default" r:id="rIdFtr"/>""")
         append("""<w:pgSz w:w="11906" w:h="16838"/><w:pgMar w:top="1700" w:right="1134" w:bottom="1300" w:left="1134" w:header="700" w:footer="600" w:gutter="0"/></w:sectPr>""")
         append("</w:body></w:document>")

@@ -100,7 +100,8 @@ object Manual {
             "• Spara bokning: bokningen får ett eget nummer, BKG-ÅÅÅÅ-NNNNNN, och en egen mapp Download/Uhmolah/Booking/BKG-…/ med bokningsbekräftelsen (Booking_BKG-….pdf och .docx).",
             "• Uppdraget: tryck ▶ Starta uppdraget. Timern räknar tiden; varje påbörjad timme debiteras. Foto, Video och Röst sparas i mappen med bokningens nummer (…-F01.jpg, …-V01.mp4, …-R01.ogg). Skriv en anteckning för varje fil och allmänna anteckningar.",
             "• ■ Avsluta uppdraget och skapa dokument: uppdragsrapport (Report_BKG-…, engelska) med tid, utrustning, filer och anteckningar, och faktura på appens språk: timpris × varje påbörjad timme (1 h 10 min = 2 timmar) plus 25 % moms, betalning inom 14 dagar.",
-            "• Dokumenten öppnas i appen: tryck på ett dokument under Dokument. Scrolla med ett finger genom alla sidor, nyp för att zooma och dubbeltryck för 2,5×. Dela och Öppna i annan app finns under dokumentet.",
+            "• Alla dokument sparas som både PDF och DOCX (Word): bokningsbekräftelse, uppdragsrapport, faktura och anteckningar (Notes_BKG-…). Samtalens avtal och faktura likaså, och i Redigera dokument sparas alltid PDF och DOCX utöver det format du väljer.",
+            "• Dokumenten öppnas i appen: tryck på ett PDF-dokument under Dokument. Scrolla med ett finger genom alla sidor, nyp för att zooma och dubbeltryck för 2,5×. Dela och Öppna i annan app finns under dokumentet.",
             "• Dela bokningen skickar alla filer i mappen. Bokningarna finns bara i Uhmolah, inte i telefonens kalender.",
         ),
         "Informationsmeddelande" to listOf(
@@ -208,7 +209,8 @@ object Manual {
             "• Save booking: the booking gets its own number, BKG-YYYY-NNNNNN, and its own folder Download/Uhmolah/Booking/BKG-…/ with the booking confirmation (Booking_BKG-….pdf and .docx).",
             "• The assignment: tap ▶ Start the assignment. The timer counts the time; every commenced hour is charged. Photo, Video and Voice are saved in the folder with the booking number (…-F01.jpg, …-V01.mp4, …-R01.ogg). Write a note for each file and general notes.",
             "• ■ Finish the assignment and create documents: assignment report (Report_BKG-…, English) with time, equipment, files and notes, and an invoice in the app language: hourly rate × every commenced hour (1 h 10 min = 2 hours) plus 25 % VAT, payment within 14 days.",
-            "• The documents open in the app: tap a document under Documents. Scroll through all pages with one finger, pinch to zoom and double-tap for 2.5×. Share and Open in another app are below the document.",
+            "• All documents are saved as both PDF and DOCX (Word): booking confirmation, assignment report, invoice and notes (Notes_BKG-…). The same goes for the agreement and invoice of calls, and Edit document always saves PDF and DOCX in addition to the format you choose.",
+            "• The documents open in the app: tap a PDF document under Documents. Scroll through all pages with one finger, pinch to zoom and double-tap for 2.5×. Share and Open in another app are below the document.",
             "• Share the booking sends all files in the folder. Bookings exist only in Uhmolah, not in the phone calendar.",
         ),
         "Information message" to listOf(

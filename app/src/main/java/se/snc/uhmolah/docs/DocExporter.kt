@@ -22,7 +22,7 @@ import java.util.zip.ZipOutputStream
 
 /**
  * Bränner in de placerade fälten, signaturen och sigillet i dokumentets sidor och sparar i
- * ärendemappen (Download/Uhmolah/<serienummer>/) i valt format.
+ * ärendemappen (Download/Uhmolah/<serienummer>/) i valt format, och alltid även som PDF och DOCX.
  */
 class DocExporter(private val context: Context) {
 
@@ -36,9 +36,16 @@ class DocExporter(private val context: Context) {
         val rendered = (0 until pages.count).map { i -> renderPage(pages, i, items.filter { it.page == i }, record, company) }
         val draft = if (finished) "" else "_utkast"
         val name = "${baseName}_${record.serial}$draft"
+        // Valt format först (det är det som delas); PDF och DOCX sparas alltid också.
+        val chosen = make(format, rendered, pages, record, name)
+        listOf(ExportFormat.PDF, ExportFormat.DOCX).filter { it != format }.forEach { runCatching { make(it, rendered, pages, record, name) } }
+        return chosen
+    }
+
+    private fun make(format: ExportFormat, rendered: List<Bitmap>, pages: Pages, record: CaseRecord, name: String): List<Uri> {
         val mime = CaseStorage.mimeFor(format.ext)
         fun one(fileName: String, block: (OutputStream) -> Unit): Uri =
-            storage.createFile(record.serial, fileName, mime).also { storage.write(it, block) }
+            (storage.find(record.serial, fileName) ?: storage.createFile(record.serial, fileName, mime)).also { storage.write(it, block) }
 
         return when (format) {
             ExportFormat.PDF -> listOf(one("$name.pdf") { out ->

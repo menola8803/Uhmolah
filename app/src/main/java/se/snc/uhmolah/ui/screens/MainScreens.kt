@@ -281,7 +281,7 @@ fun FinishedScreen(onOpenContract: () -> Unit, onShare: () -> Unit, onHome: () -
         UhmCard {
             Text("Download/Uhmolah/${r.serial.caseFolderName}/", fontFamily = FontFamily.Monospace, fontSize = 11.sp, color = c.mute)
             Label(stringResource(R.string.tap_to_open))
-            (listOf("${se.snc.uhmolah.contract.ContractText.fileBase(r)}.pdf", "${se.snc.uhmolah.contract.ContractText.fileBase(r)}.docx", se.snc.uhmolah.contract.InvoiceWriter.fileName(ctx, r)) + r.files).forEach { name ->
+            (listOf("${se.snc.uhmolah.contract.ContractText.fileBase(r)}.pdf", "${se.snc.uhmolah.contract.ContractText.fileBase(r)}.docx", se.snc.uhmolah.contract.InvoiceWriter.fileName(ctx, r), se.snc.uhmolah.contract.InvoiceWriter.docxName(se.snc.uhmolah.contract.InvoiceWriter.fileName(ctx, r))) + r.files).forEach { name ->
                 Text(
                     "• $name", fontFamily = FontFamily.Monospace, fontSize = 12.sp, color = c.accentInk,
                     modifier = Modifier.fillMaxWidth().clickable { open(name) }.padding(vertical = 6.dp),

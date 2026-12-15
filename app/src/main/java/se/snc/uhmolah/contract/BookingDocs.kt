@@ -11,10 +11,12 @@ import se.snc.uhmolah.storage.CaseStorage
 import java.time.format.DateTimeFormatter
 
 /**
+ * Alla dokument sparas som både PDF och DOCX.
+ *  - Notes_BKG-….pdf/.docx: anteckningarna
  * Dokumenten för en bokning, i samma stil som avtalet, i Download/Uhmolah/Booking/BKG-…/:
  *  - Booking_BKG-….pdf/.docx: bokningsbekräftelse (engelska), skapas när bokningen sparas
  *  - Report_BKG-….pdf/.docx: uppdragsrapport (engelska) med tid, utrustning, filer och anteckningar
- *  - Faktura_/Invoice_BKG-….pdf: faktura på appens språk, timpris × påbörjade timmar + 25 % moms
+ *  - Faktura_/Invoice_BKG-….pdf/.docx: faktura på appens språk, timpris × påbörjade timmar + 25 % moms
  */
 class BookingDocs(private val context: Context) {
     private val storage = CaseStorage(context)
@@ -32,15 +34,9 @@ class BookingDocs(private val context: Context) {
     fun writeFinal(b: Booking) {
         val files = storage.listBookingFiles(b.id).filter { isMedia(it.name) }
         write(b, reportBase(b), report(b, co, files), docx = true)
-        write(b, invoiceName(b).removeSuffix(".pdf"), invoice(b, co, lang), docx = false, sealOnly = true)
-        if (b.notes.isNotBlank() || b.fileNotes.isNotEmpty()) {
-            val txt = buildString {
-                appendLine(b.id); appendLine(b.notes); appendLine()
-                b.fileNotes.forEach { (f, n) -> appendLine("$f: $n") }
-            }
-            val uri = storage.createBookingFile(b.id, "Notes_${b.id}.txt", "text/plain")
-            storage.write(uri) { it.write(txt.toByteArray()) }
-        }
+        write(b, invoiceName(b).removeSuffix(".pdf"), invoice(b, co, lang), docx = true, sealOnly = true)
+        // Anteckningarna som dokument (PDF och DOCX)
+        if (b.notes.isNotBlank() || b.fileNotes.isNotEmpty()) write(b, "Notes_${b.id}", notes(b, co), docx = true, sealOnly = true)
     }
 
     private fun write(b: Booking, base: String, doc: ContractText.Doc, docx: Boolean, sealOnly: Boolean = false) {
@@ -137,6 +133,28 @@ class BookingDocs(private val context: Context) {
                     "${co.ceoName} CEO", "Company reg. no. ${co.orgNumber}", "", ""))
             }
             return ContractText.Doc(blocks, header(co), "${co.name} – Assignment Report", "Page", "of")
+        }
+
+        fun notes(b: Booking, co: Company): ContractText.Doc {
+            val blocks = mutableListOf<Block>(
+                Block.Title(co.name.uppercase(), "Notes", "Booking ${b.id}"),
+                Block.Table(listOf("Item", "Details"), listOf(
+                    listOf("Booking no.", b.id),
+                    listOf("Client", client(b)),
+                    listOf("Date and time", b.whenText(true)),
+                    listOf("Place", or(b.place)),
+                    listOf("Assignment", or(b.assignment)),
+                ), listOf(0.32f, 0.68f)),
+            )
+            if (b.notes.isNotBlank()) {
+                blocks += Block.Heading("1.", "GENERAL NOTES")
+                b.notes.split("\n").filter { it.isNotBlank() }.forEach { blocks += Block.Para(listOf(Span(it))) }
+            }
+            if (b.fileNotes.isNotEmpty()) {
+                blocks += Block.Heading(if (b.notes.isNotBlank()) "2." else "1.", "NOTES PER FILE")
+                blocks += Block.Table(listOf("File", "Note"), b.fileNotes.map { (f, n) -> listOf(f, n) }, listOf(0.42f, 0.58f))
+            }
+            return ContractText.Doc(blocks, header(co), "${co.name} – Notes ${b.id}", "Page", "of")
         }
 
         fun invoice(b: Booking, co: Company, lang: String): ContractText.Doc {

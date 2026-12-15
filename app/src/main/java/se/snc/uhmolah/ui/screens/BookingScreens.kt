@@ -618,10 +618,11 @@ fun BookingDetailScreen(id: String, onBack: () -> Unit, onOpenPdf: (Uri, String)
             }
         }
         // Dokumenten i mappen
-        val pdfs = files.filter { it.name.endsWith(".pdf") }
-        if (pdfs.isNotEmpty()) UhmCard {
-            Label(tr("Dokument", "Documents"))
-            pdfs.forEach { f -> PlainButton(f.name) { onOpenPdf(f.uri, f.name) } }
+        // Varje dokument finns som PDF (öppnas i appen) och DOCX (Word, öppnas i annan app)
+        val docs = files.filter { it.name.endsWith(".pdf") || it.name.endsWith(".docx") }.sortedBy { it.name }
+        if (docs.isNotEmpty()) UhmCard {
+            Label(tr("Dokument · PDF och DOCX", "Documents · PDF and DOCX"))
+            docs.forEach { f -> PlainButton(f.name) { if (f.name.endsWith(".pdf")) onOpenPdf(f.uri, f.name) else open(ctx, f.uri, f.mime) } }
         }
         if (booking.status == Booking.Status.DONE) PlainButton(tr("Skapa dokumenten igen", "Create the documents again"), Modifier.fillMaxWidth()) {
             busy = true

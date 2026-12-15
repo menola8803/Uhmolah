@@ -20,26 +20,34 @@ class InvoiceWriter(private val context: Context) {
 
     fun fileName(record: CaseRecord) = fileName(context, record)
 
-    /** [demo] = standardfakturan i Download/Demo (Demo-Faktura_… / Demo-Invoice_…). */
+    /** [demo] = standardfakturan i Download/Demo (Demo-Faktura_… / Demo-Invoice_…). Sparas som PDF och DOCX. */
     fun write(record: CaseRecord, company: Company = se.snc.uhmolah.AppSettings(context).company(), demo: Boolean = false): Uri {
         val storage = CaseStorage(context)
         val uri = if (demo) storage.createDemoFile("Demo-" + fileName(record), "application/pdf")
             else storage.createFile(record.serial, fileName(record), "application/pdf")
         val repo = SignatureSealRepository(context)
         val seal = repo.sealImage(repo.load())?.let { BitmapFactory.decodeByteArray(it.png, 0, it.png.size) }
-        val layout = ContractLayout(build(record, company, lang), signature = null, seal = null)
+        val doc = build(record, company, lang)
+        val layout = ContractLayout(doc, signature = null, seal = null)
         storage.write(uri) { out ->
-            val doc = PdfDocument()
+            val pdf = PdfDocument()
             for (i in 0 until layout.pageCount) {
-                val page = doc.startPage(PdfDocument.PageInfo.Builder(595, 842, i + 1).create())
+                val page = pdf.startPage(PdfDocument.PageInfo.Builder(595, 842, i + 1).create())
                 layout.draw(page.canvas, i)
                 // Sigillet nere till höger på sista sidan
                 if (seal != null && i == layout.pageCount - 1) {
                     page.canvas.drawBitmap(seal, null, android.graphics.RectF(445f, 690f, 535f, 780f), android.graphics.Paint(android.graphics.Paint.FILTER_BITMAP_FLAG))
                 }
-                doc.finishPage(page)
+                pdf.finishPage(page)
             }
-            doc.writeTo(out); doc.close()
+            pdf.writeTo(out); pdf.close()
+        }
+        // Samma faktura som Word-fil (DOCX) bredvid PDF:en
+        runCatching {
+            val docxName = docxName(fileName(record))
+            val mime = CaseStorage.mimeFor("docx")
+            val d = if (demo) storage.createDemoFile("Demo-$docxName", mime) else storage.createFile(record.serial, docxName, mime)
+            storage.write(d) { out -> DocxWriter().write(out, doc, null, repo.sealImage(repo.load())) }
         }
         return uri
     }
@@ -47,6 +55,9 @@ class InvoiceWriter(private val context: Context) {
     companion object {
         fun fileName(context: Context, record: CaseRecord): String =
             if (se.snc.uhmolah.AppSettings(context).language == "en") "Invoice_${record.serial}.pdf" else "Faktura_${record.serial}.pdf"
+
+        /** Faktura_….pdf → Faktura_….docx */
+        fun docxName(pdfName: String) = pdfName.removeSuffix(".pdf") + ".docx"
 
         private fun or(v: String?, ph: String) = v?.takeIf { it.isNotBlank() } ?: ph
 
