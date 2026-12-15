@@ -678,8 +678,8 @@ fun BookingEditScreen(id: String?, draft: BookingDraft, onBack: () -> Unit, onSa
                 label = { Text(if (unit == Booking.RateUnit.HOUR) tr("Pris per timme ($cur)", "Price per hour ($cur)") else tr("Pris per minut ($cur)", "Price per minute ($cur)")) },
                 singleLine = true, keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number), modifier = Modifier.fillMaxWidth())
             Label(if (unit == Booking.RateUnit.HOUR)
-                tr("Exklusive moms 25 %. Varje påbörjad timme debiteras (1 h 10 min = 2 timmar).", "Excluding 25 % VAT. Every commenced hour is charged (1 h 10 min = 2 hours).")
-            else tr("Exklusive moms 25 %. Varje påbörjad minut debiteras (10 min 5 s = 11 minuter).", "Excluding 25 % VAT. Every commenced minute is charged (10 min 5 s = 11 minutes)."))
+                tr("Exklusive moms ${Billing.vatPercent} %. Varje påbörjad timme debiteras (1 h 10 min = 2 timmar).", "Excluding ${Billing.vatPercent} % VAT. Every commenced hour is charged (1 h 10 min = 2 hours).")
+            else tr("Exklusive moms ${Billing.vatPercent} %. Varje påbörjad minut debiteras (10 min 5 s = 11 minuter).", "Excluding ${Billing.vatPercent} % VAT. Every commenced minute is charged (10 min 5 s = 11 minutes)."))
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Label(tr("Valuta för bokningen: ", "Currency of the booking: ") + bookingCur)
                 Spacer(Modifier.weight(1f))
@@ -792,6 +792,7 @@ fun BookingDetailScreen(id: String, onBack: () -> Unit, onOpenPdf: (Uri, String)
                     textAlign = TextAlign.Center, modifier = Modifier.fillMaxWidth())
                 Label(booking.hoursText(en, now) + " · " + booking.money(booking.amount(now)) + tr(" exkl. moms", " excl. VAT") +
                     " · " + booking.money(booking.total(now)) + tr(" inkl. moms", " incl. VAT"))
+                Billing.tax(booking.amount(now))?.let { Label(tr("Skatt att avsätta (${Billing.taxPercent} %): ", "Tax to set aside (${Billing.taxPercent} %): ") + booking.money(it)) }
                 val p = booking.pauseSeconds(now)
                 if (p > 0) Label(tr("Pauser: ", "Pauses: ") + "${p / 3600} h ${(p / 60) % 60} min" + tr(" (räknas inte)", " (not charged)"))
             }

@@ -15,7 +15,7 @@ class BookingBillingTest {
         ratePerHour = rate, unit = unit, startedAt = start, stoppedAt = start.plusSeconds(seconds), status = Booking.Status.DONE,
     )
 
-    @After fun reset() { Billing.currency = "SEK"; Billing.english = false }
+    @After fun reset() { Billing.currency = "SEK"; Billing.english = false; Billing.vatPercent = 25; Billing.taxPercent = null }
 
     @Test fun perHourChargesEveryCommencedHour() {
         assertEquals(0, booking(1200, Booking.RateUnit.HOUR, 0).startedHours())
@@ -42,14 +42,28 @@ class BookingBillingTest {
         assertEquals("Mobile phone, Drönare", b.equipmentText(true))
     }
 
-    @Test fun moneyFollowsCurrencyAndLanguage() {
-        assertEquals("1 200 kr", Billing.money(1200, false))
-        assertEquals("SEK 1 200", Billing.money(1200, true))
+    @Test fun moneyAlwaysHasThreeLettersAfterTheAmount() {
+        assertEquals("1 200 SEK", Billing.money(1200, false))
+        assertEquals("1 200 SEK", Billing.money(1200, true))
         Billing.currency = "EUR"
         assertEquals("1 200 EUR", Billing.money(1200, false))
-        assertEquals("EUR 1 200", Billing.money(1200, true))
+        assertEquals("1 200 EUR", Billing.money(1200, true))
         assertEquals("9 EUR/min", Billing.perMinute(9, false))
         assertEquals("EUR", Billing.unit(false))
+        assertEquals("45 AED", Billing.money(45, cur = "AED"))
+    }
+
+    @Test fun vatIsLockedPerBookingAndTaxIsOffByDefault() {
+        assertEquals(null, Billing.tax(1000))
+        Billing.vatPercent = 12
+        val b = booking(1000, Booking.RateUnit.HOUR, 3600)
+        Billing.vatPercent = 25
+        assertEquals(12, b.vatPercent)
+        assertEquals(120, b.vat())
+        Billing.taxPercent = 30
+        assertEquals(300, Billing.tax(1000))
+        assertEquals(0, Billing.calculate(0, 0, 9, vatPercent = 0).vatSek)
+        assertEquals(24, Billing.calculate(120, 0, 100, vatPercent = 12).vatSek)   // 2 min × 100 = 200, 12 % = 24
     }
 
     @Test fun tapStartsPausesResumesAndPausesAreNotCharged() {

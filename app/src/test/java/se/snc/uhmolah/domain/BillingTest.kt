@@ -35,7 +35,7 @@ class BillingTest {
 
     @Test fun formatting() {
         assertEquals("12 min 30 s", Billing.formatDuration(750))
-        assertEquals("2 400 kr", Billing.formatSek(2400))
-        assertEquals("1 234 567 kr", Billing.formatSek(1234567))
+        assertEquals("2 400 SEK", Billing.formatSek(2400))
+        assertEquals("1 234 567 SEK", Billing.formatSek(1234567))
     }
 }

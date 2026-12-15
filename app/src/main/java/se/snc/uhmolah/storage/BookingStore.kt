@@ -164,7 +164,7 @@ class BookingStore(private val context: Context) {
         put("endDate", b.endDate.toString()); put("allDay", b.allDay)
         put("equipmentNote", b.equipmentNote); put("unit", b.unit.name)
         put("pausedAt", b.pausedAt?.toString() ?: ""); put("pausedSeconds", b.pausedSeconds)
-        put("currency", b.currency); put("demo", b.demo)
+        put("currency", b.currency); put("demo", b.demo); put("vat", b.vatPercent)
     }
 
     private fun fromJson(o: JSONObject): Booking {
@@ -186,7 +186,7 @@ class BookingStore(private val context: Context) {
             unit = runCatching { Booking.RateUnit.valueOf(o.optString("unit")) }.getOrDefault(Booking.RateUnit.HOUR),
             pausedAt = o.optString("pausedAt").takeIf { it.isNotBlank() }?.let(LocalDateTime::parse),
             pausedSeconds = o.optLong("pausedSeconds", 0),
-            currency = o.optString("currency"), demo = o.optBoolean("demo", false),
+            currency = o.optString("currency"), demo = o.optBoolean("demo", false), vatPercent = o.optLong("vat", 25),
         )
     }
 }

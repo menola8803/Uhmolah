@@ -10,7 +10,7 @@ import kotlin.math.roundToLong
  * En bokning: tid, kund, plats, uppdrag, utrustning och timpris. Egen nummerserie BKG-ÅÅÅÅ-NNNNNN och egen
  * mapp Download/Uhmolah/Booking/BKG-…/ med bokningsbekräftelse, foto, video, röst, anteckningar,
  * uppdragsrapport och faktura. Pris per timme eller per minut ([unit]); varje påbörjad timme eller minut
- * debiteras: pris × påbörjade enheter, plus 25 % moms. Belopp i vald valuta (Billing.currency).
+ * debiteras: pris × påbörjade enheter, plus moms (bokningens momssats). Belopp i vald valuta (Billing.currency).
  */
 data class Booking(
     val id: String,
@@ -48,6 +48,8 @@ data class Booking(
     val currency: String = "",
     /** Demobokning (förifylld exempel bakåt i tiden, inte i nummerserien). */
     val demo: Boolean = false,
+    /** Bokningens momssats i procent (låst när bokningen skapas). */
+    val vatPercent: Long = Billing.vatPercent,
 ) {
     /** Valutan som gäller för bokningen. */
     val cur: String get() = currency.ifBlank { Billing.currency }
@@ -121,7 +123,7 @@ data class Booking(
 
     /** Kort enhet: "h" eller "min". */
     fun unitShort(): String = if (unit == RateUnit.HOUR) "h" else "min"
-    fun vat(now: LocalDateTime = LocalDateTime.now()): Long = (amount(now) * Billing.VAT_PERCENT / 100.0).roundToLong()
+    fun vat(now: LocalDateTime = LocalDateTime.now()): Long = (amount(now) * vatPercent / 100.0).roundToLong()
     fun total(now: LocalDateTime = LocalDateTime.now()): Long = amount(now) + vat(now)
 
     /** Faktisk tid, t.ex. "1 h 29 min". */

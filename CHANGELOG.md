@@ -20,6 +20,9 @@ Varje avsnitt visas i appen under Uppdateringar, på svenska eller engelska efte
 - Flera uppdrag samma dag och tid: Dag-vyn lägger dem bredvid varandra, hela dagar som rader överst och en fri kant (+) för att boka fler; Vecka visar alla med status och antal; Månad en prick per uppdrag i statusfärg
 - Varje ärende behåller sin valuta: byter man valuta i Inställningar ändras inte gamla avtal och fakturor (äldre ärenden räknas som SEK)
 - Efter omstart av telefonen läggs bokningarnas startlarm in igen och notisen för pågående uppdrag visas
+- Belopp skrivs med valutans tre bokstäver efter summan (1 200 SEK, 45 EUR), på svenska och engelska
+- Moms % ställs in under Inställningar › Debitering (standard 25 %); låses per ärende och bokning
+- Skatt att avsätta % under Inställningar › Debitering, standard av; visas bara i appen, aldrig i dokumenten
 
 ### English
 - Booking: ⏸ Pause / ▶ Resume and ■ Stop and finish are right below the timer (before, stop was at the bottom, hard to find)
@@ -39,6 +42,9 @@ Varje avsnitt visas i appen under Uppdateringar, på svenska eller engelska efte
 - Several assignments on the same day and time: the Day view places them side by side, all-day ones as rows at the top and a free edge (+) to book more; Week shows all with status and count; Month one dot per assignment in its status colour
 - Each case keeps its currency: changing the currency in Settings does not change old agreements and invoices (older cases count as SEK)
 - After the phone restarts, the bookings' start alarms are set again and the notification for ongoing assignments is shown
+- Amounts are written with the currency's three letters after the sum (1 200 SEK, 45 EUR), in Swedish and English
+- VAT % is set under Settings › Billing (default 25 %); locked per case and booking
+- Tax to set aside % under Settings › Billing, off by default; shown only in the app, never in the documents
 
 ## 1.1.15
 - Alla knappar och rutor som står bredvid varandra är lika höga, även när en text bryts på två rader (Inställningar, Källa, val, Spara/Dela och övriga knapprader)

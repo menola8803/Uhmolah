@@ -122,8 +122,10 @@ fun ReviewScreen(onNext: () -> Unit, onHome: () -> Unit) {
             RowKV(stringResource(R.string.info_period), "${b.infoSeconds} s")
             RowKV(stringResource(R.string.charged), stringResource(R.string.n_minutes, b.startedMinutes))
             RowKV(stringResource(R.string.amount_excl_vat), Billing.money(b.amountSek, cur = r.currency))
-            RowKV(stringResource(R.string.vat_25), Billing.money(b.vatSek, cur = r.currency))
+            RowKV(stringResource(R.string.vat_pct, b.vatPercent.toInt()), Billing.money(b.vatSek, cur = r.currency))
             RowKV(stringResource(R.string.to_invoice), Billing.money(b.totalInclVatSek, cur = r.currency), bold = true)
+            // Skatt att avsätta: bara här i appen, aldrig i dokumenten (Inställningar › Debitering, standard av)
+            Billing.tax(b.amountSek)?.let { RowKV(stringResource(R.string.tax_set_aside, Billing.taxPercent!!.toInt()), Billing.money(it, cur = r.currency)) }
         }
         GoldButton(stringResource(R.string.continue_)) {
             if (rate == Rate.MANUAL && (manual.toLongOrNull() ?: 0) <= 0) {

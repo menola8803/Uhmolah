@@ -202,6 +202,8 @@
     <string name="open_invoice">Öppna faktura</string>
     <string name="amount_excl_vat">Summa exkl. moms</string>
     <string name="vat_25" formatted="false">Moms 25 %</string>
+    <string name="vat_pct">Moms %1$d %%</string>
+    <string name="tax_set_aside">Skatt att avsätta (%1$d %%)</string>
     <string name="tap_to_open">Tryck på en fil för att öppna den</string>
     <string name="file_missing">Hittar inte %1$s</string>
     <string name="no_app_for_file">Ingen app kan öppna filen</string>

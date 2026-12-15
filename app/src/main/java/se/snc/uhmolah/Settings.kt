@@ -148,8 +148,24 @@ class AppSettings(context: Context) {
         get() = (prefs.getString("currency", "SEK") ?: "SEK").also { se.snc.uhmolah.domain.Billing.currency = it }
         set(v) { prefs.edit().putString("currency", v).apply(); se.snc.uhmolah.domain.Billing.currency = v }
 
-    /** Läser valuta och språk till beräkningen (vid start och innan dokument skapas). */
-    fun applyMoney() { currency; language }
+    /** Moms i procent (standard 25). */
+    var vatPercent: Long
+        get() = prefs.getLong("vat_percent", 25).also { se.snc.uhmolah.domain.Billing.vatPercent = it }
+        set(v) { prefs.edit().putLong("vat_percent", v).apply(); se.snc.uhmolah.domain.Billing.vatPercent = v }
+
+    /** Skatt att avsätta: av som standard. Visas bara i appen, aldrig i dokumenten. */
+    var taxEnabled: Boolean
+        get() = prefs.getBoolean("tax_enabled", false)
+        set(v) { prefs.edit().putBoolean("tax_enabled", v).apply(); syncTax() }
+
+    var taxPercent: Long
+        get() = prefs.getLong("tax_percent", 30)
+        set(v) { prefs.edit().putLong("tax_percent", v).apply(); syncTax() }
+
+    private fun syncTax() { se.snc.uhmolah.domain.Billing.taxPercent = if (taxEnabled) taxPercent else null }
+
+    /** Läser valuta, moms, skatt och språk till beräkningen (vid start och innan dokument skapas). */
+    fun applyMoney() { currency; vatPercent; syncTax(); language }
 }
 
 enum class IconChoice { DARK, LIGHT }

@@ -274,8 +274,10 @@ fun FinishedScreen(onOpenContract: () -> Unit, onShare: () -> Unit, onHome: () -
             RowKV(stringResource(R.string.stop), r.stop?.format(CaseRecord.STAMP) ?: "–")
             RowKV(stringResource(R.string.time_minus_info), "${Billing.formatDuration(b.totalSeconds)} → ${b.startedMinutes} min")
             RowKV(stringResource(R.string.amount_excl_vat), Billing.money(b.amountSek, cur = r.currency))
-            RowKV(stringResource(R.string.vat_25), Billing.money(b.vatSek, cur = r.currency))
+            RowKV(stringResource(R.string.vat_pct, b.vatPercent.toInt()), Billing.money(b.vatSek, cur = r.currency))
             RowKV(stringResource(R.string.to_invoice), Billing.money(b.totalInclVatSek, cur = r.currency), bold = true)
+            // Skatt att avsätta: bara i appen, aldrig i dokumenten
+            Billing.tax(b.amountSek)?.let { RowKV(stringResource(R.string.tax_set_aside, Billing.taxPercent!!.toInt()), Billing.money(it, cur = r.currency)) }
         }
         se.snc.uhmolah.ui.EqualRow(10.dp) {
             GoldButton(stringResource(R.string.open_contract), Modifier.weight(1f)) { open("${se.snc.uhmolah.contract.ContractText.fileBase(r)}.pdf") }

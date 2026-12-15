@@ -112,6 +112,11 @@ fun SettingsScreen(
     var infoSec by remember { mutableIntStateOf(settings.infoSeconds) }
     var currency by remember { mutableStateOf(settings.currency) }
     var savedCurrency by remember { mutableStateOf(currency) }
+    var vat by remember { mutableStateOf(settings.vatPercent.toString()) }
+    var savedVat by remember { mutableStateOf(vat) }
+    var taxOn by remember { mutableStateOf(settings.taxEnabled) }
+    var taxPct by remember { mutableStateOf(settings.taxPercent.toString()) }
+    var savedTax by remember { mutableStateOf(taxOn to taxPct) }
     val infoDraft = remember { InfoMessageDraft(ctx) }
     // Senast sparade värden per meny; jämförs med fälten för att visa "inte sparat".
     var savedCompany by remember { mutableStateOf(settings.ceoName to settings.companyOrgNumber) }
@@ -145,7 +150,7 @@ fun SettingsScreen(
                     "license" to (stringResource(R.string.license_key) to if (active) stringResource(R.string.license_active_badge) else stringResource(R.string.license_missing_short)),
                     "company" to (stringResource(R.string.company_details) to settings.companyOrgNumber),
                     "bank" to (stringResource(R.string.bank_details) to bank.ibanFormatted.ifBlank { stringResource(R.string.not_filled_in) }),
-                    "billing" to (stringResource(R.string.billing) to "$infoSec s · " + se.snc.uhmolah.domain.Billing.currency + (if (lang == "en") " · 9 / 200 / own" else " · 9 / 200 / eget")),
+                    "billing" to (stringResource(R.string.billing) to "$infoSec s · " + se.snc.uhmolah.domain.Billing.currency + (if (lang == "en") " · VAT " else " · moms ") + se.snc.uhmolah.domain.Billing.vatPercent + " %"),
                     "media" to (stringResource(R.string.media) to stringResource(R.string.media_summary)),
                     "signature" to (stringResource(R.string.signature_seal) to stringResource(R.string.signatures_count)),
                     "templates" to (stringResource(R.string.documents_templates) to if (lang == "en") "Agreement, invoice" else "Avtal, faktura"),
@@ -265,15 +270,41 @@ fun SettingsScreen(
                 // Informationsmeddelanden: standard (låst) och egna, med text och ljudfil; följer appens språk
                 InfoMessageSettings(infoDraft)
                 CurrencyPicker(currency, lang == "en") { currency = it; savedMsg = null }
+                // Moms (i dokumenten) och skatt att avsätta (bara i appen, standard av)
+                UhmCard {
+                    Text(if (lang == "en") "VAT" else "Moms", fontWeight = FontWeight.ExtraBold, color = c.ink)
+                    androidx.compose.material3.OutlinedTextField(vat, { v -> vat = v.filter(Char::isDigit).take(2); savedMsg = null },
+                        label = { Text(if (lang == "en") "VAT %" else "Moms %") }, singleLine = true, modifier = Modifier.fillMaxWidth(),
+                        keyboardOptions = KeyboardOptions(keyboardType = androidx.compose.ui.text.input.KeyboardType.Number))
+                    se.snc.uhmolah.ui.EqualRow(8.dp) {
+                        listOf("25", "12", "6", "0").forEach { p -> Choice("$p %", vat == p, Modifier.weight(1f), singleLine = true) { vat = p; savedMsg = null } }
+                    }
+                    Label(if (lang == "en") "Used in agreements, invoices and bookings. Each new case and booking keeps the rate it was created with."
+                        else "Används i avtal, fakturor och bokningar. Varje nytt ärende och ny bokning behåller momssatsen den skapades med.")
+                }
+                UhmCard {
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        Text(if (lang == "en") "Tax to set aside" else "Skatt att avsätta", fontWeight = FontWeight.ExtraBold, color = c.ink, modifier = Modifier.weight(1f))
+                        androidx.compose.material3.Switch(taxOn, { taxOn = it; savedMsg = null })
+                    }
+                    if (taxOn) androidx.compose.material3.OutlinedTextField(taxPct, { v -> taxPct = v.filter(Char::isDigit).take(2); savedMsg = null },
+                        label = { Text(if (lang == "en") "Tax %" else "Skatt %") }, singleLine = true, modifier = Modifier.fillMaxWidth(),
+                        keyboardOptions = KeyboardOptions(keyboardType = androidx.compose.ui.text.input.KeyboardType.Number))
+                    Label(if (lang == "en") "Off by default. Shown only in the app (after a call and in bookings), never in the documents."
+                        else "Av som standard. Visas bara i appen (efter samtal och i bokningar), aldrig i dokumenten.")
+                }
                 UhmCard {
                     RowKV(stringResource(R.string.rate_per_minute), se.snc.uhmolah.domain.Billing.money(9) + " / " + se.snc.uhmolah.domain.Billing.money(200))
                     RowKV(stringResource(R.string.serial_prefix), "UHM-${LocalDate.now().year}-")
                     RowKV(stringResource(R.string.case_folder), "Download/Uhmolah/UHM-${LocalDate.now().year}-000001")
                     RowKV(stringResource(R.string.demo_folder), "/Download/Demo")
                 }
-                SaveBar(dirty = infoSec != savedInfoSec || infoDraft.dirty || currency != savedCurrency, savedText = savedMsg) {
+                SaveBar(dirty = infoSec != savedInfoSec || infoDraft.dirty || currency != savedCurrency || vat != savedVat || (taxOn to taxPct) != savedTax, savedText = savedMsg) {
                     settings.infoSeconds = infoSec; savedInfoSec = infoSec
                     settings.currency = currency; savedCurrency = currency
+                    settings.vatPercent = vat.toLongOrNull()?.coerceIn(0, 99) ?: 25; vat = settings.vatPercent.toString(); savedVat = vat
+                    settings.taxPercent = taxPct.toLongOrNull()?.coerceIn(0, 99) ?: 30; taxPct = settings.taxPercent.toString()
+                    settings.taxEnabled = taxOn; savedTax = taxOn to taxPct
                     infoDraft.save(ctx)
                     savedMsg = ctx.getString(R.string.saved_billing)
                 }

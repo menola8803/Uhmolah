@@ -12,7 +12,7 @@ import java.time.format.DateTimeFormatter
 /**
  * Faktura för ärendet, på appens språk (svenska: Faktura_<serienummer>.pdf, engelska: Invoice_<serienummer>.pdf),
  * i samma stil som avtalet (sidhuvud, marinblå rubriker, tabeller, sidfot). Ritas med [ContractLayout].
- * Taxa 9 kr, 200 kr eller eget pris per påbörjad minut efter informationstiden, exklusive moms; 25 % moms läggs på.
+ * Taxa 9, 200 eller eget pris per påbörjad minut efter informationstiden, exklusive moms; moms enligt ärendets momssats läggs på.
  */
 class InvoiceWriter(private val context: Context) {
 
@@ -63,7 +63,7 @@ class InvoiceWriter(private val context: Context) {
 
         /** Fakturans innehåll som block (samma byggstenar som avtalet). */
         fun build(r: CaseRecord, co: Company, lang: String): ContractText.Doc =
-            Billing.withCurrency(r.currency) { buildIn(r, co, lang) }
+            Billing.withCurrency(r.currency, r.vatPercent) { buildIn(r, co, lang) }
 
         private fun buildIn(r: CaseRecord, co: Company, lang: String): ContractText.Doc {
             val en = lang == "en"

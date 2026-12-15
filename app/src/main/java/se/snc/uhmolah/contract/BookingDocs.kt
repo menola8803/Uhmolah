@@ -16,7 +16,7 @@ import java.time.format.DateTimeFormatter
  * Dokumenten för en bokning, i samma stil som avtalet, i Download/Uhmolah/Booking/BKG-…/:
  *  - Booking_BKG-….pdf/.docx: bokningsbekräftelse, skapas när bokningen sparas
  *  - Report_BKG-….pdf/.docx: uppdragsrapport med tid, utrustning, filer och anteckningar
- *  - Faktura_/Invoice_BKG-….pdf/.docx: faktura på appens språk, timpris × påbörjade timmar + 25 % moms
+ *  - Faktura_/Invoice_BKG-….pdf/.docx: faktura på appens språk, pris × påbörjade timmar eller minuter + moms
  */
 class BookingDocs(private val context: Context) {
     private val storage = CaseStorage(context)
@@ -83,8 +83,8 @@ class BookingDocs(private val context: Context) {
             val blocks = listOf(
                 Block.Title(co.name.uppercase(), t("Booking Confirmation", "Bokningsbekräftelse"), t("Assignment with the CEO of SNC", "Uppdrag med SNC:s vd") + " – ${b.id}"),
                 Block.Para(listOf(Span(t(
-                    "This confirms the booking below. The assignment is charged at the agreed rate ${b.perUnitText(true)}, excluding 25 % VAT. Payment terms are ${co.paymentDays} days net from the invoice date.",
-                    "Härmed bekräftas bokningen nedan. Uppdraget debiteras med överenskommet pris ${b.perUnitText(false)}, exklusive 25 % moms. Betalningsvillkor ${co.paymentDays} dagar netto från fakturadatum.")))),
+                    "This confirms the booking below. The assignment is charged at the agreed rate ${b.perUnitText(true)}, excluding ${b.vatPercent} % VAT. Payment terms are ${co.paymentDays} days net from the invoice date.",
+                    "Härmed bekräftas bokningen nedan. Uppdraget debiteras med överenskommet pris ${b.perUnitText(false)}, exklusive ${b.vatPercent} % moms. Betalningsvillkor ${co.paymentDays} dagar netto från fakturadatum.")))),
                 Block.Heading("1.", t("BOOKING", "BOKNING")),
                 Block.Table(listOf(t("Item", "Uppgift"), t("Details", "Detaljer")), listOf(
                     listOf(t("Booking no.", "Bokningsnummer"), b.id),
@@ -132,7 +132,7 @@ class BookingDocs(private val context: Context) {
                     listOf(t("Rate", "Pris"), b.money(b.ratePerHour, en) + " " + b.perUnitText(en)),
                     listOf(t("Time charged", "Debiterad tid"), "${b.startedHours()} × " + b.money(b.ratePerHour, en)),
                     listOf(t("Amount excl. VAT", "Belopp exkl. moms"), b.money(b.amount(), en)),
-                    listOf(t("VAT", "Moms") + " ${Billing.VAT_PERCENT} %", b.money(b.vat(), en)),
+                    listOf(t("VAT", "Moms") + " ${b.vatPercent} %", b.money(b.vat(), en)),
                     listOf(t("Total incl. VAT", "Totalt inkl. moms"), b.money(b.total(), en)),
                 ), listOf(0.30f, 0.70f)))
                 add(Block.Heading("2.", t("FILES AND NOTES", "FILER OCH ANTECKNINGAR")))
@@ -202,7 +202,7 @@ class BookingDocs(private val context: Context) {
                 ), listOf(0.34f, 0.66f)),
                 Block.Table(listOf(if (en) "Amount" else "Belopp", ""), listOf(
                     listOf(if (en) "Amount excl. VAT" else "Summa exkl. moms", b.money(b.amount(), en)),
-                    listOf((if (en) "VAT " else "Moms ") + "${Billing.VAT_PERCENT} %", b.money(b.vat(), en)),
+                    listOf((if (en) "VAT " else "Moms ") + "${b.vatPercent} %", b.money(b.vat(), en)),
                     listOf(if (en) "Total to pay" else "Att betala", b.money(b.total(), en)),
                 ), listOf(0.34f, 0.66f)),
                 Block.Heading("3.", if (en) "PAYMENT" else "BETALNING"),

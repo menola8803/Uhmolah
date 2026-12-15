@@ -59,6 +59,8 @@ data class CaseRecord(
     val manualPrice: Long = 0,
     /** Ärendets valuta, låst när ärendet skapas (byte i Inställningar ändrar inte gamla ärenden). */
     val currency: String = Billing.currency,
+    /** Ärendets momssats i procent, låst när ärendet skapas. */
+    val vatPercent: Long = Billing.vatPercent,
     /** Kanal som skrivs i dokumentet; sätts automatiskt från källan. */
     val channel: Channel = Channel.fromSource(source),
     /** Ljudkällan som användes (VOICE_CALL, VOICE_COMMUNICATION eller MIC), och fel om ingen kunde starta. */
@@ -85,7 +87,7 @@ data class CaseRecord(
     /** Pris per minut som gäller: 9, 200 eller det manuella priset. */
     val pricePerMinute: Long get() = if (rate == Rate.MANUAL) manualPrice else rate.pricePerMinute
 
-    val billing: Billing.Result get() = Billing.calculate(totalSeconds, infoSeconds.toLong(), pricePerMinute)
+    val billing: Billing.Result get() = Billing.calculate(totalSeconds, infoSeconds.toLong(), pricePerMinute, vatPercent)
 
     companion object {
         val STAMP: DateTimeFormatter = DateTimeFormatter.ofPattern("yyyy-MM-dd 'kl.' HH:mm:ss")
