@@ -54,14 +54,14 @@ class BookingBillingTest {
     }
 
     @Test fun vatIsLockedPerBookingAndTaxIsOffByDefault() {
-        assertEquals(null, Billing.tax(1000))
+        assertEquals(null as Long?, Billing.tax(1000))
         Billing.vatPercent = 12
         val b = booking(1000, Booking.RateUnit.HOUR, 3600)
         Billing.vatPercent = 25
         assertEquals(12, b.vatPercent)
         assertEquals(120, b.vat())
         Billing.taxPercent = 30
-        assertEquals(300, Billing.tax(1000))
+        assertEquals(300L, Billing.tax(1000))
         assertEquals(0, Billing.calculate(0, 0, 9, vatPercent = 0).vatSek)
         assertEquals(24, Billing.calculate(120, 0, 100, vatPercent = 12).vatSek)   // 2 min × 100 = 200, 12 % = 24
     }
