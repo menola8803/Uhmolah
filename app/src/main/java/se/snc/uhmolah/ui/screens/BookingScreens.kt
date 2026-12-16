@@ -759,6 +759,7 @@ fun BookingDetailScreen(id: String, onBack: () -> Unit, onOpenPdf: (Uri, String)
     val store = remember { BookingStore(ctx) }
     val storage = remember { CaseStorage(ctx) }
     val docs = remember { BookingDocs(ctx) }
+    var pickCurrency by remember { mutableStateOf(false) }
     val scope = rememberCoroutineScope()
     var b by remember { mutableStateOf(store.get(id)) }
     var tick by remember { mutableIntStateOf(0) }
@@ -843,6 +844,15 @@ fun BookingDetailScreen(id: String, onBack: () -> Unit, onOpenPdf: (Uri, String)
             if (booking.assignment.isNotBlank()) RowKV(tr("Uppdrag", "Assignment"), booking.assignment)
             if (booking.equipmentText(en).isNotBlank()) RowKV(tr("Utrustning", "Equipment"), booking.equipmentText(en))
             RowKV(tr("Pris", "Rate"), booking.money(booking.ratePerHour) + "/" + booking.unitShort() + tr(" exkl. moms", " excl. VAT"))
+            // Valuta kan bytas när som helst (bokad, igång, pausad eller klar): beloppet räknas från tiden, avtalet sparas
+            // som DOCX och PDF:en uppdateras
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Label(tr("Valuta: ", "Currency: ") + booking.cur)
+                Spacer(Modifier.weight(1f))
+                androidx.compose.material3.TextButton(onClick = { pickCurrency = !pickCurrency }) {
+                    Text(if (pickCurrency) tr("Klar", "Done") else tr("Byt valuta", "Change currency"), color = c.accentInk, fontWeight = FontWeight.ExtraBold)
+                }
+            }
             if (booking.status != Booking.Status.BOOKED) {
                 val s = booking.seconds(now)
                 Text("%d:%02d:%02d".format(s / 3600, (s / 60) % 60, s % 60), color = c.ink, fontSize = 44.sp, fontWeight = FontWeight.ExtraBold,
@@ -853,6 +863,17 @@ fun BookingDetailScreen(id: String, onBack: () -> Unit, onOpenPdf: (Uri, String)
                 Billing.tax(booking.amount(now))?.let { Label(tr("Skatt att avsätta (${Billing.taxPercent} %): ", "Tax to set aside (${Billing.taxPercent} %): ") + booking.money(it)) }
                 val p = booking.pauseSeconds(now)
                 if (p > 0) Label(tr("Pauser: ", "Pauses: ") + "${p / 3600} h ${(p / 60) % 60} min" + tr(" (räknas inte)", " (not charged)"))
+            }
+        }
+        if (pickCurrency) CurrencyPicker(booking.cur, en) { code ->
+            pickCurrency = false
+            update { it.copy(currency = code) }
+            busy = true
+            scope.launch {
+                val cur = b!!
+                withContext(Dispatchers.IO) { runCatching { docs.writeAgreement(cur) } }
+                busy = false; refreshFiles()
+                status = trc(ctx, "Valutan är $code – avtalet är sparat som DOCX och PDF:en uppdaterad", "The currency is $code – the agreement is saved as DOCX and the PDF updated")
             }
         }
         when (booking.status) {
