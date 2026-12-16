@@ -82,8 +82,14 @@ class BookingDocs(private val context: Context) {
          * Avtalet för en bokning. Före stopp: bokad tid, pris och villkor. Efter stopp: dessutom tid, pauser,
          * debiterade enheter, belopp, moms, att betala, förfallodag, betalningsuppgifter och filerna med anteckningar.
          */
-        fun agreement(b: Booking, co: Company, files: List<CaseStorage.CaseFile>, lang: String = "en"): ContractText.Doc {
+        fun agreement(b: Booking, coIn: Company, files: List<CaseStorage.CaseFile>, lang: String = "en"): ContractText.Doc {
             val en = lang == "en"
+            // Demo: exempel på bankuppgifter om SNC:s egna inte är ifyllda, så att demoavtalet är komplett
+            val co = if (b.demo && coIn.bank.iban.isBlank()) coIn.copy(
+                bank = coIn.bank.copy(bankName = "Exempelbanken (demo)", clearing = "5000", accountNumber = "000 000 00",
+                    iban = "SE4550000000058398257466", bic = "EXMPSESS", bankgiro = "000-0000 (demo)"),
+                bankgiro = "000-0000 (demo)",
+            ) else coIn
             fun t(e: String, sv: String) = if (en) e else sv
             val done = b.status == Booking.Status.DONE
             val started = b.startedAt != null
@@ -100,6 +106,11 @@ class BookingDocs(private val context: Context) {
                     listOf(t("Booked", "Bokat"), b.whenText(en)),
                     listOf(t("Place", "Plats"), or(b.place)),
                     listOf(t("Client", "Kund"), client(b, en)),
+                ) + listOfNotNull(
+                    b.address.takeIf { it.isNotBlank() }?.let { listOf(t("Address", "Adress"), it) },
+                    b.phone.takeIf { it.isNotBlank() }?.let { listOf(t("Phone", "Telefon"), it) },
+                    b.email.takeIf { it.isNotBlank() }?.let { listOf(t("Email", "E-post"), it) },
+                ) + listOf(
                     listOf(t("Assignment", "Uppdrag"), or(b.assignment)),
                     listOf(t("Equipment", "Utrustning"), or(b.equipmentText(en))),
                     listOf(t("Rate", "Pris"), b.money(b.ratePerHour, en) + " " + b.perUnitText(en) + t(" (excl. VAT)", " (exkl. moms)")),

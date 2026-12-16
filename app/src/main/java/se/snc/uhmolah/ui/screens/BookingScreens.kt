@@ -623,6 +623,9 @@ fun BookingEditScreen(id: String?, draft: BookingDraft, onBack: () -> Unit, onSa
     var name by remember { mutableStateOf(existing?.name ?: "") }
     var company by remember { mutableStateOf(existing?.company ?: "") }
     var orgNo by remember { mutableStateOf(existing?.orgNo ?: "") }
+    var phone by remember { mutableStateOf(existing?.phone ?: "") }
+    var email by remember { mutableStateOf(existing?.email ?: "") }
+    var address by remember { mutableStateOf(existing?.address ?: "") }
     var place by remember { mutableStateOf(existing?.place ?: "") }
     var assignment by remember { mutableStateOf(existing?.assignment ?: "") }
     // Utrustning skrivs fritt (äldre bokningars val följer med som text)
@@ -671,6 +674,12 @@ fun BookingEditScreen(id: String?, draft: BookingDraft, onBack: () -> Unit, onSa
                 OutlinedTextField(company, { company = it }, label = { Text(tr("Företag", "Company")) }, singleLine = true, modifier = Modifier.weight(1.4f))
                 OutlinedTextField(orgNo, { orgNo = it }, label = { Text(tr("Org.nr", "Reg. no.")) }, singleLine = true, modifier = Modifier.weight(1f))
             }
+            // Kundens kontaktuppgifter (står i avtalet)
+            OutlinedTextField(phone, { phone = it }, label = { Text(tr("Telefon", "Phone")) }, singleLine = true, modifier = Modifier.fillMaxWidth(),
+                keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Phone))
+            OutlinedTextField(email, { email = it }, label = { Text(tr("E-post", "Email")) }, singleLine = true, modifier = Modifier.fillMaxWidth(),
+                keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Email))
+            OutlinedTextField(address, { address = it }, label = { Text(tr("Adress", "Address")) }, modifier = Modifier.fillMaxWidth())
             OutlinedTextField(place, { place = it }, label = { Text(tr("Plats", "Place")) }, singleLine = true, modifier = Modifier.fillMaxWidth())
         }
         UhmCard {
@@ -719,6 +728,7 @@ fun BookingEditScreen(id: String?, draft: BookingDraft, onBack: () -> Unit, onSa
                     val b = (existing ?: Booking(bid, d, from, to)).copy(
                         date = d, endDate = if (endD.isBefore(d)) d else endD, allDay = allDay,
                         from = if (allDay) LocalTime.MIDNIGHT else from, to = if (allDay) LocalTime.of(23, 59) else to, name = name.trim(), company = company.trim(), orgNo = orgNo.trim(),
+                        phone = phone.trim(), email = email.trim(), address = address.trim(),
                         place = place.trim(), assignment = assignment.trim(), equipment = emptyList(), equipmentNote = equipmentText.trim(),
                         ratePerHour = rate.toLongOrNull() ?: 0, unit = unit, currency = bookingCur,
                         vatPercent = bookingVat.toLongOrNull()?.coerceIn(0, 99) ?: Billing.vatPercent)
@@ -827,6 +837,9 @@ fun BookingDetailScreen(id: String, onBack: () -> Unit, onOpenPdf: (Uri, String)
             }
             Label(booking.whenText(en) + (if (booking.place.isNotBlank()) " · ${booking.place}" else ""))
             RowKV(tr("Kund", "Client"), listOf(booking.name, booking.company, booking.orgNo).filter { it.isNotBlank() }.joinToString(", "))
+            listOf(booking.phone, booking.email, booking.address).filter { it.isNotBlank() }.takeIf { it.isNotEmpty() }?.let {
+                RowKV(tr("Kontakt", "Contact"), it.joinToString("\n"))
+            }
             if (booking.assignment.isNotBlank()) RowKV(tr("Uppdrag", "Assignment"), booking.assignment)
             if (booking.equipmentText(en).isNotBlank()) RowKV(tr("Utrustning", "Equipment"), booking.equipmentText(en))
             RowKV(tr("Pris", "Rate"), booking.money(booking.ratePerHour) + "/" + booking.unitShort() + tr(" exkl. moms", " excl. VAT"))

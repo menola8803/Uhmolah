@@ -22,6 +22,10 @@ data class Booking(
     val orgNo: String = "",
     val place: String = "",
     val assignment: String = "",
+    /** Kundens kontaktuppgifter. */
+    val phone: String = "",
+    val email: String = "",
+    val address: String = "",
     /** Utrustning från äldre bokningar: nycklar ur [EQUIPMENT] eller fri text. Nya bokningar använder [equipmentNote]. */
     val equipment: List<String> = emptyList(),
     /** Pris per [unit] (timme eller minut) i vald valuta, exklusive moms. (Namnet är kvar från när det alltid var per timme.) */

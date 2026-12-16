@@ -47,22 +47,34 @@ class BookingStore(private val context: Context) {
         val w0 = today.minusWeeks(2).with(java.time.DayOfWeek.MONDAY); val w1 = w0.plusDays(4)
         val m0 = today.minusMonths(1).withDayOfMonth(1); val m1 = m0.withDayOfMonth(m0.lengthOfMonth())
         val demos = listOf(
-            Booking("BKG-DEMO-01", day, LocalTime.of(10, 0), LocalTime.of(13, 0), name = "Exempel Exempelsson", company = "Exempelföretaget AB",
-                orgNo = "556000-0000", place = "Stockholm", assignment = "Dag: rådgivning inför avtal", equipmentNote = "Mobil, dator",
-                ratePerHour = 1200, unit = Booking.RateUnit.HOUR, currency = "SEK",
+            Booking("BKG-DEMO-01", day, LocalTime.of(10, 0), LocalTime.of(13, 0),
+                name = "Anna Exempelsson", company = "Exempelföretaget AB", orgNo = "556000-0000",
+                phone = "+46 70 000 00 01", email = "anna@exempelforetaget.se", address = "Exempelgatan 1, 111 22 Stockholm",
+                place = "Exempelföretaget AB, Exempelgatan 1, Stockholm",
+                assignment = "Projekt Nordstjärnan – rådgivning inför ramavtal: genomgång av avtalsutkast, prismodell och risker, med rekommendationer inför förhandling.",
+                equipmentNote = "Mobil (samtal och röstanteckningar), bärbar dator med presentation, kamera för foto av whiteboard",
+                ratePerHour = 1200, unit = Booking.RateUnit.HOUR, currency = "SEK", vatPercent = 25,
                 startedAt = at(day, 10), stoppedAt = at(day, 12, 40), pausedSeconds = 15 * 60, status = Booking.Status.DONE,
-                notes = "Demo dag: 2 h 40 min med 15 min paus = 3 påbörjade timmar.", demo = true),
-            Booking("BKG-DEMO-02", w0, LocalTime.MIDNIGHT, LocalTime.of(23, 59), endDate = w1, allDay = true, name = "Example Client", company = "Example GmbH",
-                place = "Berlin", assignment = "Vecka: projektledning måndag–fredag", equipmentNote = "Dator, mobil",
-                ratePerHour = 95, unit = Booking.RateUnit.HOUR, currency = "EUR",
+                notes = "Demo dag: 2 h 40 min med 15 min paus = 3 påbörjade timmar. Nästa steg: skicka reviderat avtalsutkast.", demo = true),
+            Booking("BKG-DEMO-02", w0, LocalTime.MIDNIGHT, LocalTime.of(23, 59), endDate = w1, allDay = true,
+                name = "Jonas Beispiel", company = "Beispiel Handel GmbH", orgNo = "HRB 000000 B",
+                phone = "+49 30 0000000", email = "jonas.beispiel@beispiel-handel.de", address = "Beispielstraße 2, 10115 Berlin",
+                place = "Beispiel Handel GmbH, Berlin",
+                assignment = "Projekt Brücke – projektledning måndag–fredag: uppstart, leverantörsmöten, tidplan och veckorapport till ledningsgruppen.",
+                equipmentNote = "Bärbar dator, mobil, projektor",
+                ratePerHour = 95, unit = Booking.RateUnit.HOUR, currency = "EUR", vatPercent = 0,
                 startedAt = at(w0, 8), stoppedAt = at(w1, 16), pausedSeconds = (4 * 24 + 8) * h - 38 * h, status = Booking.Status.DONE,
-                notes = "Demo vecka: fem dagar, 38 timmar arbete efter pauser.", demo = true),
-            Booking("BKG-DEMO-03", m0, LocalTime.MIDNIGHT, LocalTime.of(23, 59), endDate = m1, allDay = true, name = "Example Buyer", company = "Example Inc.",
-                place = "New York", assignment = "Månad: rådgivning hela månaden, debiteras per minut", equipmentNote = "Mobil, kamera",
-                ratePerHour = 3, unit = Booking.RateUnit.MINUTE, currency = "USD",
+                notes = "Demo vecka: fem dagar, 38 timmar arbete efter pauser. Moms 0 % (köpare i annat EU-land, omvänd skattskyldighet – exempel).", demo = true),
+            Booking("BKG-DEMO-03", m0, LocalTime.MIDNIGHT, LocalTime.of(23, 59), endDate = m1, allDay = true,
+                name = "Mary Example", company = "Example Trading Inc.", orgNo = "EIN 00-0000000",
+                phone = "+1 212 000 0000", email = "mary.example@example-trading.com", address = "1 Example Avenue, New York, NY 10001",
+                place = "Example Trading Inc., New York (på distans via telefon och video)",
+                assignment = "Projekt Atlantic – rådgivning hela månaden: veckovisa samtal, marknadsanalys och stöd vid etablering i Norden, debiteras per minut.",
+                equipmentNote = "Mobil (samtal), kamera för video, bärbar dator",
+                ratePerHour = 3, unit = Booking.RateUnit.MINUTE, currency = "USD", vatPercent = 0,
                 startedAt = at(m0, 9), stoppedAt = at(m1, 17),
                 pausedSeconds = java.time.Duration.between(at(m0, 9), at(m1, 17)).seconds - 120 * h - 20 * 60, status = Booking.Status.DONE,
-                notes = "Demo månad: 120 h 20 min arbete efter pauser = 7 220 påbörjade minuter.", demo = true),
+                notes = "Demo månad: 120 h 20 min arbete efter pauser = 7 220 påbörjade minuter. Moms 0 % (export av tjänst – exempel).", demo = true),
         )
         // Äldre demobokningar och deras filer tas bort
         val raw = readRaw()
@@ -155,7 +167,7 @@ class BookingStore(private val context: Context) {
     companion object {
         fun csvName(calId: String) = "$calId-Bookings.csv"
         /** Höjs när demobokningarna ändras, så att de skapas om en gång. */
-        const val DEMO_VERSION = 2
+        const val DEMO_VERSION = 3
     }
 
     @Synchronized
@@ -174,6 +186,7 @@ class BookingStore(private val context: Context) {
         put("equipmentNote", b.equipmentNote); put("unit", b.unit.name)
         put("pausedAt", b.pausedAt?.toString() ?: ""); put("pausedSeconds", b.pausedSeconds)
         put("currency", b.currency); put("demo", b.demo); put("vat", b.vatPercent)
+        put("phone", b.phone); put("email", b.email); put("address", b.address)
     }
 
     private fun fromJson(o: JSONObject): Booking {
@@ -196,6 +209,7 @@ class BookingStore(private val context: Context) {
             pausedAt = o.optString("pausedAt").takeIf { it.isNotBlank() }?.let(LocalDateTime::parse),
             pausedSeconds = o.optLong("pausedSeconds", 0),
             currency = o.optString("currency"), demo = o.optBoolean("demo", false), vatPercent = o.optLong("vat", 25),
+            phone = o.optString("phone"), email = o.optString("email"), address = o.optString("address"),
         )
     }
 }
