@@ -46,6 +46,11 @@ class BookingDocs(private val context: Context) {
         val seal = repo.sealImage(settings)
         fun bmp(i: DocxWriter.Image?) = i?.let { BitmapFactory.decodeByteArray(it.png, 0, it.png.size) }
         val layout = ContractLayout(doc, bmp(sig), if (sealOnly) null else bmp(seal), settings.sealOverSignature)
+        // DOCX först, sedan PDF: PDF:en är aldrig äldre än DOCX-filen när appen själv skriver dem
+        if (docx) {
+            val uri = storage.createBookingFile(b.id, "$base.docx", CaseStorage.mimeFor("docx"))
+            storage.write(uri) { out -> DocxWriter().write(out, doc, sig, seal, settings.sealOverSignature) }
+        }
         val pdf = storage.createBookingFile(b.id, "$base.pdf", "application/pdf")
         storage.write(pdf) { out ->
             val d = PdfDocument()
@@ -58,10 +63,6 @@ class BookingDocs(private val context: Context) {
                 d.finishPage(page)
             }
             d.writeTo(out); d.close()
-        }
-        if (docx) {
-            val uri = storage.createBookingFile(b.id, "$base.docx", CaseStorage.mimeFor("docx"))
-            storage.write(uri) { out -> DocxWriter().write(out, doc, sig, seal, settings.sealOverSignature) }
         }
     }
 

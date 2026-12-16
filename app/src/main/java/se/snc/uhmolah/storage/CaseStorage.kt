@@ -34,7 +34,8 @@ class CaseStorage(private val context: Context) {
     private fun legacyPath(serial: SerialNumber) =
         "${Environment.DIRECTORY_DOWNLOADS}/$APP_FOLDER/${serial.legacyFolderName}/"
 
-    data class CaseFile(val uri: Uri, val name: String, val mime: String, val sizeBytes: Long = 0)
+    /** [modified] = senast ändrad, sekunder sedan 1970 (MediaStore DATE_MODIFIED). */
+    data class CaseFile(val uri: Uri, val name: String, val mime: String, val sizeBytes: Long = 0, val modified: Long = 0)
 
     /** Alla filer i ärendemappen (avtal, faktura, ljud, video, bilder). */
     /** Tar bort ärendets filer (obesvarat samtal). */
@@ -55,21 +56,21 @@ class CaseStorage(private val context: Context) {
     fun delete(uri: Uri) { runCatching { context.contentResolver.delete(uri, null, null) } }
 
     private fun listIn(paths: Array<String>): List<CaseFile> {
-        val proj = arrayOf(MediaStore.MediaColumns._ID, MediaStore.MediaColumns.DISPLAY_NAME, MediaStore.MediaColumns.MIME_TYPE, MediaStore.MediaColumns.SIZE)
+        val proj = arrayOf(MediaStore.MediaColumns._ID, MediaStore.MediaColumns.DISPLAY_NAME, MediaStore.MediaColumns.MIME_TYPE, MediaStore.MediaColumns.SIZE, MediaStore.MediaColumns.DATE_MODIFIED)
         val sel = "${MediaStore.MediaColumns.RELATIVE_PATH} IN (${paths.joinToString(",") { "?" }})"
         val out = mutableListOf<CaseFile>()
         context.contentResolver.query(MediaStore.Downloads.EXTERNAL_CONTENT_URI, proj, sel, paths, MediaStore.MediaColumns.DISPLAY_NAME)?.use { c ->
             while (c.moveToNext()) {
                 val name = c.getString(1)
                 out += CaseFile(android.content.ContentUris.withAppendedId(MediaStore.Downloads.EXTERNAL_CONTENT_URI, c.getLong(0)),
-                    name, c.getString(2) ?: mimeFor(name.substringAfterLast('.')), c.getLong(3))
+                    name, c.getString(2) ?: mimeFor(name.substringAfterLast('.')), c.getLong(3), c.getLong(4))
             }
         }
         return out.distinctBy { it.name }
     }
 
     fun listCaseFiles(serial: SerialNumber): List<CaseFile> {
-        val proj = arrayOf(MediaStore.MediaColumns._ID, MediaStore.MediaColumns.DISPLAY_NAME, MediaStore.MediaColumns.MIME_TYPE, MediaStore.MediaColumns.SIZE)
+        val proj = arrayOf(MediaStore.MediaColumns._ID, MediaStore.MediaColumns.DISPLAY_NAME, MediaStore.MediaColumns.MIME_TYPE, MediaStore.MediaColumns.SIZE, MediaStore.MediaColumns.DATE_MODIFIED)
         val sel = "${MediaStore.MediaColumns.RELATIVE_PATH} IN (?, ?)"
         val out = mutableListOf<CaseFile>()
         context.contentResolver.query(MediaStore.Downloads.EXTERNAL_CONTENT_URI, proj, sel,
@@ -78,7 +79,7 @@ class CaseStorage(private val context: Context) {
                 val name = c.getString(1)
                 out += CaseFile(
                     android.content.ContentUris.withAppendedId(MediaStore.Downloads.EXTERNAL_CONTENT_URI, c.getLong(0)),
-                    name, c.getString(2) ?: mimeFor(name.substringAfterLast('.')), c.getLong(3),
+                    name, c.getString(2) ?: mimeFor(name.substringAfterLast('.')), c.getLong(3), c.getLong(4),
                 )
             }
         }

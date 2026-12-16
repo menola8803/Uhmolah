@@ -14,8 +14,7 @@ class UhmolahApp : Application() {
         kotlin.concurrent.thread {
             runCatching {
                 se.snc.uhmolah.storage.BookingStore(app).createDemos().forEach { b ->
-                    runCatching { se.snc.uhmolah.contract.BookingDocs(app).writeConfirmation(b) }
-                    runCatching { se.snc.uhmolah.contract.BookingDocs(app).writeFinal(b) }
+                    runCatching { se.snc.uhmolah.contract.BookingDocs(app).writeAgreement(b) }
                 }
             }
             // Larm vid bokade starttider; notis för bokningar som redan är igång eller pausade

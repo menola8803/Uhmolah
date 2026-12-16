@@ -207,7 +207,7 @@ fun BookingsScreen(onBack: () -> Unit, onNew: (BookingDraft) -> Unit, onOpen: (S
         PlainButton(tr("Skapa demobokningarna igen", "Create the demo bookings again")) {
             val app = ctx.applicationContext
             val demos = store.createDemos(force = true)
-            kotlin.concurrent.thread { demos.forEach { b -> runCatching { BookingDocs(app).writeConfirmation(b); BookingDocs(app).writeFinal(b) } } }
+            kotlin.concurrent.thread { demos.forEach { b -> runCatching { BookingDocs(app).writeAgreement(b) } } }
             stopped++
             android.widget.Toast.makeText(ctx, trc(ctx, "${demos.size} demobokningar skapade (BKG-DEMO-…)", "${demos.size} demo bookings created (BKG-DEMO-…)"), android.widget.Toast.LENGTH_SHORT).show()
         }
@@ -759,6 +759,21 @@ fun BookingDetailScreen(id: String, onBack: () -> Unit, onOpenPdf: (Uri, String)
     var pendingUri by remember { mutableStateOf<Uri?>(null) }
     val en = isEn(ctx)
     fun refreshFiles() { files = storage.listBookingFiles(id) }
+
+    // DOCX styr: är avtalets DOCX sparad (t.ex. ändrad i Word) efter PDF:en görs PDF:en om från den
+    val lifecycle = androidx.lifecycle.compose.LocalLifecycleOwner.current
+    var resumed by remember { mutableIntStateOf(0) }
+    androidx.compose.runtime.DisposableEffect(lifecycle) {
+        val obs = androidx.lifecycle.LifecycleEventObserver { _, e -> if (e == androidx.lifecycle.Lifecycle.Event.ON_RESUME) resumed++ }
+        lifecycle.lifecycle.addObserver(obs); onDispose { lifecycle.lifecycle.removeObserver(obs) }
+    }
+    LaunchedEffect(resumed) {
+        val act = ctx.findActivity() ?: return@LaunchedEffect
+        val fresh = withContext(Dispatchers.IO) { storage.listBookingFiles(id) }
+        val n = se.snc.uhmolah.docs.DocSync.syncPdfs(act, storage, fresh)
+        files = withContext(Dispatchers.IO) { storage.listBookingFiles(id) }
+        if (n > 0) status = trc(ctx, "PDF uppdaterad från den sparade DOCX-filen", "PDF updated from the saved DOCX file")
+    }
     fun update(f: (Booking) -> Booking) { b?.let { val n = f(it); store.save(n); b = n; if (n.status != it.status) se.snc.uhmolah.service.BookingAlarms.notify(ctx, n) } }
 
     LaunchedEffect(b?.status) {
@@ -932,7 +947,8 @@ fun BookingDetailScreen(id: String, onBack: () -> Unit, onOpenPdf: (Uri, String)
                 Sharer.share(ctx, docFiles.map { it.uri }, "*/*", booking.id)
             }
         }
-        if (booking.status == Booking.Status.DONE) PlainButton(tr("Skapa dokumenten igen", "Create the documents again"), Modifier.fillMaxWidth()) {
+        // Gör om avtalet (DOCX och PDF) från bokningens uppgifter; ändringar gjorda i DOCX-filen skrivs över
+        PlainButton(tr("Skapa avtalet igen", "Create the agreement again"), Modifier.fillMaxWidth()) {
             busy = true
             scope.launch {
                 withContext(Dispatchers.IO) { runCatching { docs.writeFinal(b!!) } }

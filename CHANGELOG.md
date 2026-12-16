@@ -6,11 +6,17 @@ Varje avsnitt visas i appen under Uppdateringar, på svenska eller engelska efte
 - Bokningar: bara ett dokument per bokning – avtalet Agreement_BKG-….docx och .pdf – i stället för bekräftelse, rapport, faktura och anteckningar
 - När bokningen stoppas (även på sluttiden för timmar, dagar, veckor och månader) skrivs avtalet om med tid, pauser, debiterade enheter, belopp, moms, att betala, förfallodag, betalningsuppgifter och alla filer med anteckningar
 - Tidigare separata dokument för bokningen tas bort när avtalet skrivs
+- Samma för timmar, dag, vecka och månad: ett avtal, en DOCX och en PDF
+- DOCX styr: sparas avtalet (eller fakturan för samtal) om som DOCX, t.ex. ändrat i Word, görs PDF:en om från DOCX-filen när bokningen eller ärendet öppnas
+- Skapa avtalet igen finns alltid i bokningen
 
 ### English
 - Bookings: only one document per booking – the agreement Agreement_BKG-….docx and .pdf – instead of confirmation, report, invoice and notes
 - When the booking stops (also at the end time for hours, days, weeks and months) the agreement is written again with time, pauses, charged units, amount, VAT, total to pay, due date, payment details and all files with notes
 - Earlier separate documents for the booking are deleted when the agreement is written
+- The same for hours, day, week and month: one agreement, one DOCX and one PDF
+- DOCX leads: if the agreement (or the invoice for calls) is saved again as DOCX, e.g. edited in Word, the PDF is made again from the DOCX file when the booking or case is opened
+- Create the agreement again is always available in the booking
 
 ## 1.1.17
 - Dokument (PDF, DOCX, ODT) öppnas alltid i appens egen visare – avtal, faktura, bokningens dokument och filer i Alla filer – med scroll och zoom, Dela och Öppna i annan app

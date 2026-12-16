@@ -313,6 +313,7 @@ fun AgreementReadyScreen(onAdjust: () -> Unit, onShare: () -> Unit, onHome: () -
     val r = record
     val company = remember { AppSettings(ctx).company() }
     val storage = remember { CaseStorage(ctx) }
+    var bankMsgSync by remember { mutableStateOf<String?>(null) }
     val viewer = se.snc.uhmolah.ui.LocalDocViewer.current
     // Avtal och faktura öppnas i appens egen visare
     fun open(name: String) {
@@ -339,11 +340,20 @@ fun AgreementReadyScreen(onAdjust: () -> Unit, onShare: () -> Unit, onHome: () -
             storage.find(r.serial, "${ContractText.fileBase(r)}.pdf")?.let { onPlace(it.toString()) }
         }
         // Alla filer i ärendemappen: öppna, dela en och en, valda eller alla
-        val caseFiles = remember(r.serial, r.files) { runCatching { storage.listCaseFiles(r.serial).sortedBy { it.name } }.getOrDefault(emptyList()) }
+        var caseFiles by remember(r.serial, r.files) { mutableStateOf(runCatching { storage.listCaseFiles(r.serial).sortedBy { it.name } }.getOrDefault(emptyList())) }
+        // DOCX styr: avtal eller faktura som sparats om som DOCX (t.ex. i Word) får en ny PDF
+        LaunchedEffect(r.serial) {
+            val act = ctx.findActivity() ?: return@LaunchedEffect
+            if (se.snc.uhmolah.docs.DocSync.syncPdfs(act, storage, caseFiles) > 0) {
+                caseFiles = storage.listCaseFiles(r.serial).sortedBy { it.name }
+                bankMsgSync = trc(ctx, "PDF uppdaterad från den sparade DOCX-filen", "PDF updated from the saved DOCX file")
+            }
+        }
         se.snc.uhmolah.ui.FileShareList(caseFiles, r.serial.toString()) { f -> se.snc.uhmolah.ui.openFile(ctx, viewer, f.uri, f.name, f.mime) }
         // ✎ IBAN och bank i efterhand: sparas, avtal och faktura skapas igen
         var editBank by remember { mutableStateOf(false) }
         var bankMsg by remember { mutableStateOf<String?>(null) }
+        bankMsgSync?.let { bankMsg = it; bankMsgSync = null }
         PlainButton("✎ " + trc(ctx, "IBAN och bank i dokumenten", "IBAN and bank in the documents")) { editBank = true }
         if (editBank) se.snc.uhmolah.ui.BankEditDialog(onDismiss = { editBank = false }) {
             editBank = false
