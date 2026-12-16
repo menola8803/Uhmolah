@@ -2,6 +2,16 @@
 
 Varje avsnitt visas i appen under Uppdateringar, på svenska eller engelska efter appens språk. Svenska först, sedan rubriken ### English och samma punkter på engelska. Manualen i appen (ManualScreen.kt) och README uppdateras i samma version som funktionen.
 
+## 1.1.19
+- Bokningar som skapades före 1.1.18 (med bekräftelse, rapport, faktura och anteckningar) får automatiskt ett enda avtal när de öppnas; de gamla dokumenten tas bort
+- Dokumenten blir på appens språk även när de skapas i bakgrunden (på sluttiden, i notisen, efter omstart); förut kunde de bli på svenska fast appen var på engelska
+- Texterna efter stopp säger att avtalet är uppdaterat med tid, belopp och filer
+
+### English
+- Bookings created before 1.1.18 (with confirmation, report, invoice and notes) automatically get one agreement when opened; the old documents are deleted
+- The documents are in the app's language also when they are created in the background (at the end time, in the notification, after a restart); before, they could be in Swedish although the app was in English
+- The texts after stopping say that the agreement is updated with time, amount and files
+
 ## 1.1.18
 - Bokningar: bara ett dokument per bokning – avtalet Agreement_BKG-….docx och .pdf – i stället för bekräftelse, rapport, faktura och anteckningar
 - När bokningen stoppas (även på sluttiden för timmar, dagar, veckor och månader) skrivs avtalet om med tid, pauser, debiterade enheter, belopp, moms, att betala, förfallodag, betalningsuppgifter och alla filer med anteckningar

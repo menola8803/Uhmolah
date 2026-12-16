@@ -138,10 +138,22 @@ class AppSettings(context: Context) {
     )
 
     /** "sv" eller "en". Sparas av Android per app (fungerar även i systemets språkinställningar). */
+    /**
+     * Appens språk. Sparas även i inställningarna: i bakgrunden (när en bokning stannar på sluttiden, i notisen,
+     * efter omstart) kan systemets språkval för appen vara tomt, och då ska dokumenten ändå bli på rätt språk.
+     */
     var language: String
-        get() = AppCompatDelegate.getApplicationLocales().toLanguageTags().ifBlank { "sv" }.take(2)
-            .also { se.snc.uhmolah.domain.Billing.english = it == "en" }
-        set(v) { AppCompatDelegate.setApplicationLocales(LocaleListCompat.forLanguageTags(v)); se.snc.uhmolah.domain.Billing.english = v == "en" }
+        get() {
+            val sys = AppCompatDelegate.getApplicationLocales().toLanguageTags().take(2)
+            val lang = if (sys.isNotBlank()) sys.also { if (prefs.getString("language", null) != it) prefs.edit().putString("language", it).apply() }
+                else prefs.getString("language", null) ?: "sv"
+            se.snc.uhmolah.domain.Billing.english = lang == "en"
+            return lang
+        }
+        set(v) {
+            prefs.edit().putString("language", v).apply()
+            AppCompatDelegate.setApplicationLocales(LocaleListCompat.forLanguageTags(v)); se.snc.uhmolah.domain.Billing.english = v == "en"
+        }
 
     /** Valuta för alla belopp (ISO 4217-kod, t.ex. SEK, EUR, USD). */
     var currency: String

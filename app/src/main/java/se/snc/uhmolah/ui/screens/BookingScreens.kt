@@ -780,6 +780,13 @@ fun BookingDetailScreen(id: String, onBack: () -> Unit, onOpenPdf: (Uri, String)
     }
     LaunchedEffect(resumed) {
         val act = ctx.findActivity() ?: return@LaunchedEffect
+        // Äldre bokning med flera dokument (bekräftelse, rapport, faktura, anteckningar): ersätts av ett avtal
+        val before = withContext(Dispatchers.IO) { storage.listBookingFiles(id) }
+        val oldDocs = listOf("Booking_", "Report_", "Invoice_", "Faktura_", "Notes_").any { p -> before.any { it.name.startsWith(p + id + ".") } }
+        if (oldDocs) b?.let { cur ->
+            withContext(Dispatchers.IO) { runCatching { docs.writeAgreement(cur) } }
+            status = trc(ctx, "De gamla dokumenten är ersatta av ett avtal (DOCX och PDF)", "The old documents are replaced by one agreement (DOCX and PDF)")
+        }
         val fresh = withContext(Dispatchers.IO) { storage.listBookingFiles(id) }
         val n = se.snc.uhmolah.docs.DocSync.syncPdfs(act, storage, fresh)
         files = withContext(Dispatchers.IO) { storage.listBookingFiles(id) }
@@ -899,11 +906,11 @@ fun BookingDetailScreen(id: String, onBack: () -> Unit, onOpenPdf: (Uri, String)
                         val done = b!!
                         withContext(Dispatchers.IO) { runCatching { docs.writeFinal(done) } }
                         busy = false; refreshFiles()
-                        status = trc(ctx, "Timern är stoppad. Rapport och faktura har sparats i Booking/${done.id}/", "The timer is stopped. Report and invoice have been saved in Booking/${done.id}/")
+                        status = trc(ctx, "Timern är stoppad. Avtalet är uppdaterat med tid, belopp och filer (DOCX och PDF).", "The timer is stopped. The agreement is updated with time, amount and files (DOCX and PDF).")
                     }
                 }
             }
-            Booking.Status.DONE -> Text("✓ " + tr("Uppdraget är avslutat. Rapport och faktura finns i mappen.", "The assignment is finished. Report and invoice are in the folder."),
+            Booking.Status.DONE -> Text("✓ " + tr("Uppdraget är avslutat. Avtalet med tid, belopp och filer finns under Dokument.", "The assignment is finished. The agreement with time, amount and files is under Documents."),
                 color = c.ok, fontWeight = FontWeight.Bold, fontSize = 13.sp)
         }
 
