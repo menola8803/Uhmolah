@@ -2,6 +2,16 @@
 
 Varje avsnitt visas i appen under Uppdateringar, på svenska eller engelska efter appens språk. Svenska först, sedan rubriken ### English och samma punkter på engelska. Manualen i appen (ManualScreen.kt) och README uppdateras i samma version som funktionen.
 
+## 1.1.18
+- Bokningar: bara ett dokument per bokning – avtalet Agreement_BKG-….docx och .pdf – i stället för bekräftelse, rapport, faktura och anteckningar
+- När bokningen stoppas (även på sluttiden för timmar, dagar, veckor och månader) skrivs avtalet om med tid, pauser, debiterade enheter, belopp, moms, att betala, förfallodag, betalningsuppgifter och alla filer med anteckningar
+- Tidigare separata dokument för bokningen tas bort när avtalet skrivs
+
+### English
+- Bookings: only one document per booking – the agreement Agreement_BKG-….docx and .pdf – instead of confirmation, report, invoice and notes
+- When the booking stops (also at the end time for hours, days, weeks and months) the agreement is written again with time, pauses, charged units, amount, VAT, total to pay, due date, payment details and all files with notes
+- Earlier separate documents for the booking are deleted when the agreement is written
+
 ## 1.1.17
 - Dokument (PDF, DOCX, ODT) öppnas alltid i appens egen visare – avtal, faktura, bokningens dokument och filer i Alla filer – med scroll och zoom, Dela och Öppna i annan app
 - Dokumentlistan: namnet på en rad och formatet (PDF/DOCX) som en egen bricka, ↗ delar

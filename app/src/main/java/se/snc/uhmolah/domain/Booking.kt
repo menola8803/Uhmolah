@@ -8,7 +8,7 @@ import kotlin.math.roundToLong
 
 /**
  * En bokning: tid, kund, plats, uppdrag, utrustning och timpris. Egen nummerserie BKG-ÅÅÅÅ-NNNNNN och egen
- * mapp Download/Uhmolah/Booking/BKG-…/ med bokningsbekräftelse, foto, video, röst, anteckningar,
+ * mapp Download/Uhmolah/Booking/BKG-…/ med avtalet (Agreement_BKG-….docx/.pdf), foto, video, röst, anteckningar,
  * uppdragsrapport och faktura. Pris per timme eller per minut ([unit]); varje påbörjad timme eller minut
  * debiteras: pris × påbörjade enheter, plus moms (bokningens momssats). Belopp i vald valuta (Billing.currency).
  */
