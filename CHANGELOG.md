@@ -9,6 +9,7 @@ Varje avsnitt visas i appen under Uppdateringar, på svenska eller engelska efte
 - Samma för timmar, dag, vecka och månad: ett avtal, en DOCX och en PDF
 - DOCX styr: sparas avtalet (eller fakturan för samtal) om som DOCX, t.ex. ändrat i Word, görs PDF:en om från DOCX-filen när bokningen eller ärendet öppnas
 - Skapa avtalet igen finns alltid i bokningen
+- Tre demobokningar i stället för sex: en dag (SEK per timme), en vecka (EUR per timme) och en månad (USD per minut); de gamla demobokningarna och deras filer tas bort
 
 ### English
 - Bookings: only one document per booking – the agreement Agreement_BKG-….docx and .pdf – instead of confirmation, report, invoice and notes
@@ -17,6 +18,7 @@ Varje avsnitt visas i appen under Uppdateringar, på svenska eller engelska efte
 - The same for hours, day, week and month: one agreement, one DOCX and one PDF
 - DOCX leads: if the agreement (or the invoice for calls) is saved again as DOCX, e.g. edited in Word, the PDF is made again from the DOCX file when the booking or case is opened
 - Create the agreement again is always available in the booking
+- Three demo bookings instead of six: one day (SEK per hour), one week (EUR per hour) and one month (USD per minute); the old demo bookings and their files are deleted
 
 ## 1.1.17
 - Dokument (PDF, DOCX, ODT) öppnas alltid i appens egen visare – avtal, faktura, bokningens dokument och filer i Alla filer – med scroll och zoom, Dela och Öppna i annan app

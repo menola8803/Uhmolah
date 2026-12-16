@@ -32,55 +32,48 @@ class BookingStore(private val context: Context) {
     }
 
     /**
-     * Demobokningar (finns från start): dag, timmar, hela dagen, vecka och månad, i olika valutor (SEK, EUR, USD,
-     * NOK, AED, GBP) och med pris per timme eller minut. Alla ligger bakåt i tiden och är klara, så att de aldrig
-     * krockar med nya bokningar. Egna nummer BKG-DEMO-01 … (inte i nummerserien). Skapas en gång; [force] skapar om dem.
-     * Returnerar de nya demobokningarna (dokumenten skapas av anroparen).
+     * Tre demobokningar (finns från start): en dag (SEK per timme), en vecka (EUR per timme) och en månad
+     * (USD per minut). Alla ligger bakåt i tiden och är klara, så att de aldrig krockar med nya bokningar.
+     * Egna nummer BKG-DEMO-01 … 03 (inte i nummerserien). Skapas en gång (och en gång till när demon ändras,
+     * [DEMO_VERSION]); [force] skapar om dem. Äldre demobokningar och deras filer tas bort.
+     * Returnerar de nya demobokningarna (avtalet skapas av anroparen).
      */
     @Synchronized
     fun createDemos(force: Boolean = false, today: LocalDate = LocalDate.now()): List<Booking> {
-        if (!force && prefs.getBoolean("demos_created", false)) return emptyList()
+        if (!force && prefs.getInt("demos_version", if (prefs.getBoolean("demos_created", false)) 1 else 0) >= DEMO_VERSION) return emptyList()
         fun at(d: LocalDate, h: Int, m: Int = 0) = d.atTime(h, m)
-        val d1 = today.minusDays(3); val d2 = today.minusDays(5); val d3 = today.minusDays(9)
-        val d4 = today.minusDays(14); val w0 = today.minusDays(21); val w1 = today.minusDays(17)
-        val m0 = today.minusMonths(1).withDayOfMonth(3); val m1 = m0.withDayOfMonth(7)
         val h = 3600L
+        val day = today.minusDays(3)
+        val w0 = today.minusWeeks(2).with(java.time.DayOfWeek.MONDAY); val w1 = w0.plusDays(4)
+        val m0 = today.minusMonths(1).withDayOfMonth(1); val m1 = m0.withDayOfMonth(m0.lengthOfMonth())
         val demos = listOf(
-            Booking("BKG-DEMO-01", d1, LocalTime.of(10, 0), LocalTime.of(13, 0), name = "Exempel Exempelsson", company = "Exempelföretaget AB",
+            Booking("BKG-DEMO-01", day, LocalTime.of(10, 0), LocalTime.of(13, 0), name = "Exempel Exempelsson", company = "Exempelföretaget AB",
                 orgNo = "556000-0000", place = "Stockholm", assignment = "Dag: rådgivning inför avtal", equipmentNote = "Mobil, dator",
                 ratePerHour = 1200, unit = Booking.RateUnit.HOUR, currency = "SEK",
-                startedAt = at(d1, 10), stoppedAt = at(d1, 12, 40), pausedSeconds = 15 * 60, status = Booking.Status.DONE,
-                notes = "Demo: 2 h 40 min med 15 min paus = 3 påbörjade timmar.", demo = true),
-            Booking("BKG-DEMO-02", d2, LocalTime.of(14, 0), LocalTime.of(15, 30), name = "Example Person", company = "Example GmbH",
-                place = "Berlin", assignment = "Timmar: videomöte, debiteras per minut", equipmentNote = "Mobil",
-                ratePerHour = 45, unit = Booking.RateUnit.MINUTE, currency = "EUR",
-                startedAt = at(d2, 14), stoppedAt = at(d2, 14, 37).plusSeconds(20), status = Booking.Status.DONE,
-                notes = "Demo: 37 min 20 s = 38 påbörjade minuter.", demo = true),
-            Booking("BKG-DEMO-03", d3, LocalTime.MIDNIGHT, LocalTime.of(23, 59), allDay = true, name = "Example Buyer", company = "Example Inc.",
-                place = "New York", assignment = "Hela dagen: dokumentation på plats", equipmentNote = "Kamera, mobil, dator",
-                ratePerHour = 150, unit = Booking.RateUnit.HOUR, currency = "USD",
-                startedAt = at(d3, 0), stoppedAt = at(d3, 17, 30), pausedSeconds = 8 * h + 45 * 60, status = Booking.Status.DONE,
-                notes = "Demo: hela dagen, 8 h 45 min arbete efter pauser = 9 påbörjade timmar.", demo = true),
-            Booking("BKG-DEMO-04", d4, LocalTime.of(18, 0), LocalTime.of(19, 0), name = "Exempel Kund", company = "Example Trading LLC",
-                place = "Dubai", assignment = "Kritiskt samtal, per minut", equipmentNote = "Mobil",
-                ratePerHour = 25, unit = Booking.RateUnit.MINUTE, currency = "AED",
-                startedAt = at(d4, 18), stoppedAt = at(d4, 18, 52), status = Booking.Status.DONE,
-                notes = "Demo: 52 minuter i AED.", demo = true),
-            Booking("BKG-DEMO-05", w0, LocalTime.MIDNIGHT, LocalTime.of(23, 59), endDate = w1, allDay = true, name = "Example Client", company = "Example Ltd",
-                place = "London", assignment = "Vecka: projektledning, fem dagar", equipmentNote = "Dator, mobil",
-                ratePerHour = 90, unit = Booking.RateUnit.HOUR, currency = "GBP",
+                startedAt = at(day, 10), stoppedAt = at(day, 12, 40), pausedSeconds = 15 * 60, status = Booking.Status.DONE,
+                notes = "Demo dag: 2 h 40 min med 15 min paus = 3 påbörjade timmar.", demo = true),
+            Booking("BKG-DEMO-02", w0, LocalTime.MIDNIGHT, LocalTime.of(23, 59), endDate = w1, allDay = true, name = "Example Client", company = "Example GmbH",
+                place = "Berlin", assignment = "Vecka: projektledning måndag–fredag", equipmentNote = "Dator, mobil",
+                ratePerHour = 95, unit = Booking.RateUnit.HOUR, currency = "EUR",
                 startedAt = at(w0, 8), stoppedAt = at(w1, 16), pausedSeconds = (4 * 24 + 8) * h - 38 * h, status = Booking.Status.DONE,
-                notes = "Demo: fem dagar, 38 timmar arbete efter pauser.", demo = true),
-            Booking("BKG-DEMO-06", m0, LocalTime.MIDNIGHT, LocalTime.of(23, 59), endDate = m1, allDay = true, name = "Eksempel Kunde", company = "Eksempel AS",
-                orgNo = "999 999 999", place = "Oslo", assignment = "Månad: uppdrag över flera dagar", equipmentNote = "Kamera bild och video, drönare",
-                ratePerHour = 1100, unit = Booking.RateUnit.HOUR, currency = "NOK",
-                startedAt = at(m0, 9), stoppedAt = at(m1, 17), pausedSeconds = (4 * 24 + 8) * h - 40 * h, status = Booking.Status.DONE,
-                notes = "Demo: 3–7 i förra månaden, 40 timmar arbete.", demo = true),
+                notes = "Demo vecka: fem dagar, 38 timmar arbete efter pauser.", demo = true),
+            Booking("BKG-DEMO-03", m0, LocalTime.MIDNIGHT, LocalTime.of(23, 59), endDate = m1, allDay = true, name = "Example Buyer", company = "Example Inc.",
+                place = "New York", assignment = "Månad: rådgivning hela månaden, debiteras per minut", equipmentNote = "Mobil, kamera",
+                ratePerHour = 3, unit = Booking.RateUnit.MINUTE, currency = "USD",
+                startedAt = at(m0, 9), stoppedAt = at(m1, 17),
+                pausedSeconds = java.time.Duration.between(at(m0, 9), at(m1, 17)).seconds - 120 * h - 20 * 60, status = Booking.Status.DONE,
+                notes = "Demo månad: 120 h 20 min arbete efter pauser = 7 220 påbörjade minuter.", demo = true),
         )
-        val keep = readRaw().filter { !it.demo }
+        // Äldre demobokningar och deras filer tas bort
+        val raw = readRaw()
+        val st = CaseStorage(context)
+        raw.filter { it.demo && demos.none { d -> d.id == it.id } }.forEach { old ->
+            runCatching { st.listBookingFiles(old.id).forEach { f -> st.delete(f.uri) } }
+        }
+        val keep = raw.filter { !it.demo }
         val arr = JSONArray(); (keep + demos).forEach { arr.put(toJson(it)) }
         file.writeText(arr.toString())
-        prefs.edit().putBoolean("demos_created", true).apply()
+        prefs.edit().putInt("demos_version", DEMO_VERSION).apply()
         return demos
     }
 
@@ -159,7 +152,11 @@ class BookingStore(private val context: Context) {
         return "CAL-${today.year}-${next.toString().padStart(6, '0')}"
     }
 
-    companion object { fun csvName(calId: String) = "$calId-Bookings.csv" }
+    companion object {
+        fun csvName(calId: String) = "$calId-Bookings.csv"
+        /** Höjs när demobokningarna ändras, så att de skapas om en gång. */
+        const val DEMO_VERSION = 2
+    }
 
     @Synchronized
     fun remove(id: String) {
