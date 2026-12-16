@@ -12,7 +12,7 @@ import java.time.format.DateTimeFormatter
 
 /**
  * Ett enda dokument per bokning: avtalet Agreement_BKG-….docx och samma som .pdf, i Download/Uhmolah/Booking/BKG-…/,
- * på språket i Inställningar › Språk. Det skapas när bokningen sparas (bokad tid och pris) och skrivs om när uppdraget
+ * alltid på engelska. Det skapas när bokningen sparas (bokad tid och pris) och skrivs om när uppdraget
  * har stoppats, då med tid, pauser, debiterade enheter, belopp, moms, att betala, betalningsuppgifter och alla
  * filer (foto, video, röst) med anteckningar. Äldre separata dokument (bekräftelse, rapport, faktura, anteckningar)
  * tas bort när avtalet skrivs.
@@ -21,7 +21,8 @@ class BookingDocs(private val context: Context) {
     private val storage = CaseStorage(context)
     private val repo = SignatureSealRepository(context)
     private val co get() = se.snc.uhmolah.AppSettings(context).company()
-    private val lang get() = if (se.snc.uhmolah.AppSettings(context).language == "en") "en" else "sv"
+    /** Bokningens avtal skrivs alltid på engelska (oavsett appens språk). */
+    private val lang get() = "en"
 
     fun agreementBase(b: Booking) = "Agreement_${b.id}"
 
@@ -86,7 +87,7 @@ class BookingDocs(private val context: Context) {
             val en = lang == "en"
             // Demo: exempel på bankuppgifter om SNC:s egna inte är ifyllda, så att demoavtalet är komplett
             val co = if (b.demo && coIn.bank.iban.isBlank()) coIn.copy(
-                bank = coIn.bank.copy(bankName = "Exempelbanken (demo)", clearing = "5000", accountNumber = "000 000 00",
+                bank = coIn.bank.copy(bankName = "Example Bank (demo)", clearing = "5000", accountNumber = "000 000 00",
                     iban = "SE4550000000058398257466", bic = "EXMPSESS", bankgiro = "000-0000 (demo)"),
                 bankgiro = "000-0000 (demo)",
             ) else coIn

@@ -4,12 +4,14 @@ Varje avsnitt visas i appen under Uppdateringar, på svenska eller engelska efte
 
 ## 1.1.19
 - Bokningar som skapades före 1.1.18 (med bekräftelse, rapport, faktura och anteckningar) får automatiskt ett enda avtal när de öppnas; de gamla dokumenten tas bort
-- Dokumenten blir på appens språk även när de skapas i bakgrunden (på sluttiden, i notisen, efter omstart); förut kunde de bli på svenska fast appen var på engelska
+- Bokningens avtal skrivs alltid på engelska, även demobokningarna (texterna i demon är nu på engelska); alla befintliga avtal skrivs om en gång
+- Appens språk sparas även för bakgrunden (på sluttiden, i notisen, efter omstart)
 - Texterna efter stopp säger att avtalet är uppdaterat med tid, belopp och filer
 
 ### English
 - Bookings created before 1.1.18 (with confirmation, report, invoice and notes) automatically get one agreement when opened; the old documents are deleted
-- The documents are in the app's language also when they are created in the background (at the end time, in the notification, after a restart); before, they could be in Swedish although the app was in English
+- The booking agreement is always written in English, also for the demo bookings (the demo texts are now in English); all existing agreements are written again once
+- The app's language is also kept for the background (at the end time, in the notification, after a restart)
 - The texts after stopping say that the agreement is updated with time, amount and files
 
 ## 1.1.18

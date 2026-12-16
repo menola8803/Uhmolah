@@ -17,6 +17,16 @@ class UhmolahApp : Application() {
                     runCatching { se.snc.uhmolah.contract.BookingDocs(app).writeAgreement(b) }
                 }
             }
+            // En gång: alla bokningars avtal skrivs om (på engelska, ett avtal per bokning)
+            runCatching {
+                val prefs = app.getSharedPreferences("bookings", MODE_PRIVATE)
+                if (!prefs.getBoolean("agreements_en_v1", false)) {
+                    se.snc.uhmolah.storage.BookingStore(app).all().filter { !it.demo }.forEach { b ->
+                        runCatching { se.snc.uhmolah.contract.BookingDocs(app).writeAgreement(b) }
+                    }
+                    prefs.edit().putBoolean("agreements_en_v1", true).apply()
+                }
+            }
             // Larm vid bokade starttider; notis för bokningar som redan är igång eller pausade
             runCatching {
                 se.snc.uhmolah.service.BookingAlarms.scheduleAll(app)
