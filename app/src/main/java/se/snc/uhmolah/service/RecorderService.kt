@@ -488,11 +488,18 @@ class RecorderService : LifecycleService() {
 
     companion object {
         /** Avtal (.docx och .pdf) och faktura (.pdf) i ärendemappen. Skrivs över när uppgifterna ändras. */
-        fun writeCaseDocuments(context: Context, record: CaseRecord) {
+        fun writeCaseDocuments(context: Context, record: CaseRecord) = synchronized(se.snc.uhmolah.storage.CaseStorage.WRITE) {
             val e = DocumentExporter(context)
             runCatching { e.export(record, ExportFormat.DOCX, finished = true) }
             runCatching { e.export(record, ExportFormat.PDF, finished = true) }
             runCatching { se.snc.uhmolah.contract.InvoiceWriter(context).write(record) }
+            // Dubbletter ("Agreement_… (1).pdf") från samtidiga skrivningar tas bort
+            runCatching {
+                val st = se.snc.uhmolah.storage.CaseStorage(context)
+                val files = st.listCaseFiles(record.serial)
+                st.deleteDuplicates(files, se.snc.uhmolah.contract.ContractText.fileBase(record))
+                st.deleteDuplicates(files, se.snc.uhmolah.contract.InvoiceWriter.fileName(context, record).removeSuffix(".pdf"))
+            }
         }
 
         const val ACTION_START = "se.snc.uhmolah.START"

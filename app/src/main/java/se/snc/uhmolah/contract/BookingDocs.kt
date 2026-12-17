@@ -27,12 +27,14 @@ class BookingDocs(private val context: Context) {
     fun agreementBase(b: Booking) = "Agreement_${b.id}"
 
     /** Avtalet (DOCX och PDF). Stoppad bokning: med tid, belopp och filer. */
-    fun writeAgreement(b: Booking) {
+    fun writeAgreement(b: Booking) = synchronized(CaseStorage.WRITE) {
         val files = storage.listBookingFiles(b.id).filter { isMedia(it.name) }.sortedBy { it.name }
         write(b, agreementBase(b), agreement(b, co, files, lang), docx = true)
-        // Bara ett avtal: tidigare separata dokument tas bort
+        // Bara ett avtal: tidigare separata dokument och eventuella dubbletter ("… (1).pdf") tas bort
+        val after = storage.listBookingFiles(b.id)
         val old = listOf("Booking_", "Report_", "Invoice_", "Faktura_", "Notes_").map { it + b.id }
-        storage.listBookingFiles(b.id).filter { f -> old.any { f.name.startsWith("$it.") } }.forEach { runCatching { storage.delete(it.uri) } }
+        after.filter { f -> old.any { f.name.startsWith("$it.") || f.name.startsWith("$it (") } }.forEach { runCatching { storage.delete(it.uri) } }
+        runCatching { storage.deleteDuplicates(after, agreementBase(b)) }
     }
 
     /** Kallas när bokningen sparas. */

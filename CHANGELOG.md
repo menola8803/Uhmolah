@@ -2,6 +2,12 @@
 
 Varje avsnitt visas i appen under Uppdateringar, på svenska eller engelska efter appens språk. Svenska först, sedan rubriken ### English och samma punkter på engelska. Manualen i appen (ManualScreen.kt) och README uppdateras i samma version som funktionen.
 
+## 1.1.21
+- Inga fler dubbletter av avtal ("Agreement_… (1).pdf"): ett dokument skrivs i taget, en fil som håller på att skrivas hittas och skrivs över i stället för att en ny skapas, och dubbletter som redan finns tas bort nästa gång avtalet skrivs (bokningar och samtal)
+
+### English
+- No more duplicate agreements ("Agreement_… (1).pdf"): one document is written at a time, a file that is being written is found and overwritten instead of a new one being created, and existing duplicates are deleted the next time the agreement is written (bookings and calls)
+
 ## 1.1.20
 - Informationsmeddelandet (mp3/ogg) spelas direkt in i telefonsamtalet så att motparten hör det tydligt, inte bara i högtalaren; man hör det själv lågt i luren. Kräver modulen 1.1.20 (ny behörighet MODIFY_PHONE_STATE) och omstart
 - Inställningar › Behörigheter: femte kontrollen visar om meddelandet kan spelas in i samtal

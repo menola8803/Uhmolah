@@ -146,12 +146,28 @@ class CaseStorage(private val context: Context) {
         findDefault(fileName)?.let { runCatching { context.contentResolver.delete(it, null, null) } }
     }
 
+    /**
+     * Hittar en fil i en mapp – även en som håller på att skrivas (IS_PENDING). Annars kunde två skrivningar samtidigt
+     * skapa en dubblett ("Agreement_… (1).pdf").
+     */
     internal fun findIn(relativePath: String, fileName: String): Uri? {
         val proj = arrayOf(MediaStore.MediaColumns._ID)
-        val sel = "${MediaStore.MediaColumns.DISPLAY_NAME}=? AND ${MediaStore.MediaColumns.RELATIVE_PATH}=?"
-        return context.contentResolver.query(MediaStore.Downloads.EXTERNAL_CONTENT_URI, proj, sel, arrayOf(fileName, relativePath), null)
+        val args = android.os.Bundle().apply {
+            putString(android.content.ContentResolver.QUERY_ARG_SQL_SELECTION,
+                "${MediaStore.MediaColumns.DISPLAY_NAME}=? AND ${MediaStore.MediaColumns.RELATIVE_PATH}=?")
+            putStringArray(android.content.ContentResolver.QUERY_ARG_SQL_SELECTION_ARGS, arrayOf(fileName, relativePath))
+            putInt(MediaStore.QUERY_ARG_MATCH_PENDING, MediaStore.MATCH_INCLUDE)
+        }
+        return context.contentResolver.query(MediaStore.Downloads.EXTERNAL_CONTENT_URI, proj, args, null)
             ?.use { c -> if (c.moveToFirst()) android.content.ContentUris.withAppendedId(MediaStore.Downloads.EXTERNAL_CONTENT_URI, c.getLong(0)) else null }
     }
+
+    /** Tar bort dubbletter som "Namn (1).pdf", "Namn (2).docx" av [base] i en lista med filer. */
+    fun deleteDuplicates(files: List<CaseFile>, base: String) {
+        val dup = Regex("^" + Regex.escape(base) + " \\(\\d+\\)\\.(docx|pdf)$")
+        files.filter { dup.matches(it.name) }.forEach { delete(it.uri) }
+    }
+
 
     fun createDemoFile(fileName: String, mimeType: String): Uri = findDemo(fileName) ?: createIn(demoPath, fileName, mimeType)
 
@@ -182,6 +198,9 @@ class CaseStorage(private val context: Context) {
     }
 
     companion object {
+        /** Ett dokument skrivs i taget (bakgrundstrådar, notisen och skärmarna kan annars skriva samtidigt). */
+        val WRITE = Any()
+
         const val APP_FOLDER = "Uhmolah"
         const val DEMO_FOLDER = "Demo"
         const val DEFAULT_FOLDER = "Default"
