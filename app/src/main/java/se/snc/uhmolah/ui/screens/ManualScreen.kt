@@ -129,7 +129,7 @@ object Manual {
             "• Texten för det meddelande som spelas visas också på inspelningsskärmen, så att den kan läsas upp.",
             "• Mappen Download/Uhmolah/Default/ innehåller alla meddelanden: standardmeddelandet (Info_Default_en .ogg, .mp3 och .txt) och dina egna, både valda och inspelade (t.ex. Info_Svenska_sv.ogg och .txt). Tas ett eget meddelande bort försvinner också dess filer där.",
             "• Originalfilerna (Info_Default_en .ogg, .mp3 och .txt) finns alltid i Default-mappen. Raderas eller ändras de läggs originalen tillbaka när appen öppnas, när inställningarna visas och innan meddelandet spelas.",
-            "• Högtalaren slås på medan meddelandet spelas och återställs sedan. Android låter inte appar spela ljud direkt i samtalet, så motparten hör det via högtalaren.",
+            "• Telefonsamtal: meddelandet spelas direkt in i samtalet, så motparten hör det tydligt, och lågt i luren för dig (kräver rotmodulen 1.1.20 eller senare; se femte kontrollen under Inställningar › Behörigheter). WhatsApp och andra appsamtal: Android låter inte en app lägga ljud i en annan apps samtal, så där slås högtalaren på medan meddelandet spelas (kan stängas av) och återställs sedan; samtalets ekosläckning kan dämpa det.",
         ),
         "Efter samtalet" to listOf(
             "• Granska: spela upp ljud eller video, kontrollera kanalen och välj 9 kr, 200 kr eller eget pris per minut.",
@@ -252,7 +252,7 @@ object Manual {
             "• The text of the message being played is also shown on the recording screen, so it can be read out.",
             "• The folder Download/Uhmolah/Default/ contains all messages: the default message (Info_Default_en .ogg, .mp3 and .txt) and your own, both chosen and recorded (e.g. Info_Svenska_sv.ogg and .txt). When one of your own messages is removed, its files there are removed too.",
             "• The original files (Info_Default_en .ogg, .mp3 and .txt) are always in the Default folder. If they are deleted or changed, the originals are put back when the app opens, when the settings are shown and before the message is played.",
-            "• The speaker is turned on while the message plays and restored afterwards. Android does not let apps play audio directly into the call, so the other party hears it through the speaker.",
+            "• Phone calls: the message is played directly into the call, so the other party hears it clearly, and quietly in the earpiece for you (requires the root module 1.1.20 or later; see the fifth check under Settings › Permissions). WhatsApp and other app calls: Android does not let one app put audio into another app's call, so there the speaker is turned on while the message plays (can be turned off) and restored afterwards; the call's echo cancellation may dampen it.",
         ),
         "After the call" to listOf(
             "• Review: play back the audio or video, check the channel and choose SEK 9, SEK 200 or your own price per minute.",

@@ -2,6 +2,16 @@
 
 Varje avsnitt visas i appen under Uppdateringar, på svenska eller engelska efter appens språk. Svenska först, sedan rubriken ### English och samma punkter på engelska. Manualen i appen (ManualScreen.kt) och README uppdateras i samma version som funktionen.
 
+## 1.1.20
+- Informationsmeddelandet (mp3/ogg) spelas direkt in i telefonsamtalet så att motparten hör det tydligt, inte bara i högtalaren; man hör det själv lågt i luren. Kräver modulen 1.1.20 (ny behörighet MODIFY_PHONE_STATE) och omstart
+- Inställningar › Behörigheter: femte kontrollen visar om meddelandet kan spelas in i samtal
+- WhatsApp och andra appsamtal: Android låter inte en app lägga ljud i en annan apps samtal; där används högtalaren som förut
+
+### English
+- The information message (mp3/ogg) is played directly into the phone call so the other party hears it clearly, not only on the speaker; you hear it quietly in the earpiece. Requires the 1.1.20 module (new permission MODIFY_PHONE_STATE) and a restart
+- Settings › Permissions: a fifth check shows whether the message can be played into calls
+- WhatsApp and other app calls: Android does not let one app put audio into another app's call; the speaker is used there as before
+
 ## 1.1.19
 - Bokningar som skapades före 1.1.18 (med bekräftelse, rapport, faktura och anteckningar) får automatiskt ett enda avtal när de öppnas; de gamla dokumenten tas bort
 - Bokningens avtal skrivs alltid på engelska, även demobokningarna (texterna i demon är nu på engelska); alla befintliga avtal skrivs om en gång

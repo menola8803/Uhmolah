@@ -737,6 +737,13 @@ fun SystemModeCard() {
         ).forEach { (ok, label) ->
             Text((if (ok) "✓ " else "✗ ") + stringResource(label), color = if (ok) c.ok else c.warn, fontWeight = FontWeight.Bold, fontSize = 13.sp)
         }
+        // Femte kontrollen: informationsmeddelandet kan spelas in i telefonsamtalet (behörighet från modulen 1.1.20)
+        val intoCall = remember { ctx.checkSelfPermission("android.permission.MODIFY_PHONE_STATE") == android.content.pm.PackageManager.PERMISSION_GRANTED }
+        val en5 = se.snc.uhmolah.AppSettings(ctx).language == "en"
+        Text((if (intoCall) "✓ " else "✗ ") + (if (en5) "Information message is played into phone calls" else "Informationsmeddelandet spelas in i telefonsamtal"),
+            color = if (intoCall) c.ok else c.warn, fontWeight = FontWeight.Bold, fontSize = 13.sp)
+        if (!intoCall) Label(if (en5) "Install the module from 1.1.20 and restart the phone. Until then the message is played through the speaker."
+            else "Installera modulen från 1.1.20 och starta om telefonen. Till dess spelas meddelandet i högtalaren.")
         when {
             !chk.apkInSystem -> Label(stringResource(R.string.module_hint_not_mounted))
             !chk.runsAsSystemApp -> Label(stringResource(R.string.module_hint_reboot))
