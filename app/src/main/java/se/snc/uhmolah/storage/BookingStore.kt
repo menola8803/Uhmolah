@@ -107,6 +107,12 @@ class BookingStore(private val context: Context) {
             file.writeText(out.toString())
             // Nyss stoppade på sluttiden: rapport, faktura och anteckningar skapas, notisen tas bort
             val ended = list.filter { b -> b.status == Booking.Status.DONE && raw.firstOrNull { it.id == b.id }?.status != Booking.Status.DONE }
+            // Nyss startade på starttiden: avtalet skrivs om med starttid ("Stopped: ongoing"), som för samtal
+            val begun = list.filter { b -> b.status == Booking.Status.RUNNING && raw.firstOrNull { it.id == b.id }?.status == Booking.Status.BOOKED }
+            if (begun.isNotEmpty()) {
+                val app = context.applicationContext
+                kotlin.concurrent.thread { begun.forEach { b -> runCatching { se.snc.uhmolah.contract.BookingDocs(app).writeAgreement(b) } } }
+            }
             if (ended.isNotEmpty()) {
                 val app = context.applicationContext
                 kotlin.concurrent.thread {
