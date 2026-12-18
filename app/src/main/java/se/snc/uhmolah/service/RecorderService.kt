@@ -210,7 +210,9 @@ class RecorderService : LifecycleService() {
         val app = applicationContext
         kotlin.concurrent.thread {
             Thread.sleep(3000) // plats och telefonnummer hinner ofta komma först
-            runCatching { writeCaseDocuments(app, RecordingSession.current.value ?: record) }
+            // Bara om samma ärende fortfarande pågår (annars har stoppet redan skrivit det slutliga avtalet)
+            val now = RecordingSession.current.value
+            if (RecordingSession.isRecording && now?.serial == record.serial && now.stop == null) runCatching { writeCaseDocuments(app, now) }
         }
 
         val usesCamera = source == Source.DUAL_VIDEO
