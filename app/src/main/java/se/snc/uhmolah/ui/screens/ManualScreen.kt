@@ -288,7 +288,7 @@ object Manual {
             "• Seal: upload a transparent PNG. Size, opacity and rotation are set below the signatures.",
         ),
         "Company and bank details" to listOf(
-            "• Company details: CEO and company registration number are written into the agreement and invoice.",
+            "• Company details: CEO and company registration number are written into the agreement.",
             "• Bank details: account holder, bank, clearing and account number, IBAN (checked as you type), BIC/SWIFT and bankgiro.",
             "Save stores the details; they go into new agreements and invoices. Changes made via Adjust in an agreement are saved here too, and that agreement is updated.",
         ),
