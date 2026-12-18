@@ -2,6 +2,12 @@
 
 Varje avsnitt visas i appen under Uppdateringar, på svenska eller engelska efter appens språk. Svenska först, sedan rubriken ### English och samma punkter på engelska. Manualen i appen (ManualScreen.kt) och README uppdateras i samma version som funktionen.
 
+## 1.1.22
+- Samtal: bara ett dokument per ärende – avtalet Agreement_UHM-….docx och .pdf med belopp, moms, att betala och betalningsuppgifter. Ingen separat faktura skapas, knappen Faktura är borttagen, och fakturor från äldre versioner tas bort när ärendet öppnas
+
+### English
+- Calls: only one document per case – the agreement Agreement_UHM-….docx and .pdf with amount, VAT, total to pay and payment details. No separate invoice is created, the Invoice button is removed, and invoices from older versions are deleted when the case is opened
+
 ## 1.1.21
 - Inga fler dubbletter av avtal ("Agreement_… (1).pdf"): ett dokument skrivs i taget, en fil som håller på att skrivas hittas och skrivs över i stället för att en ny skapas, och dubbletter som redan finns tas bort nästa gång avtalet skrivs (bokningar och samtal)
 

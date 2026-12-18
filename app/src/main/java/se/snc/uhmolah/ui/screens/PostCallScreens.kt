@@ -332,14 +332,18 @@ fun AgreementReadyScreen(onAdjust: () -> Unit, onShare: () -> Unit, onHome: () -
         Text(stringResource(R.string.case_files), color = c.ink, fontWeight = FontWeight.ExtraBold, fontSize = 16.sp)
         Label(stringResource(R.string.case_files_sub, "Download/Uhmolah/${r.serial.caseFolderName}/"))
         MediaPlayers(r, withDocuments = true)
-        se.snc.uhmolah.ui.EqualRow(8.dp) {
-            PlainButton(stringResource(R.string.adjust), Modifier.weight(1f), onAdjust)
-            PlainButton(stringResource(R.string.invoice), Modifier.weight(1f)) { open(se.snc.uhmolah.contract.InvoiceWriter.fileName(ctx, r)) }
-        }
+        // Bara ett dokument (avtalet med belopp och betalning) – ingen separat faktura
+        PlainButton(stringResource(R.string.adjust), onClick = onAdjust)
         PlainButton(stringResource(R.string.move_signature_seal)) {
             storage.find(r.serial, "${ContractText.fileBase(r)}.pdf")?.let { onPlace(it.toString()) }
         }
         // Alla filer i ärendemappen: öppna, dela en och en, valda eller alla
+        // Äldre ärenden: separata fakturor och dubbletter tas bort, avtalet är det enda dokumentet
+        LaunchedEffect(r.serial) {
+            kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) {
+                runCatching { se.snc.uhmolah.service.RecorderService.removeExtraDocuments(ctx.applicationContext, r) }
+            }
+        }
         var caseFiles by remember(r.serial, r.files) { mutableStateOf(runCatching { storage.listCaseFiles(r.serial).sortedBy { it.name } }.getOrDefault(emptyList())) }
         // DOCX styr: avtal eller faktura som sparats om som DOCX (t.ex. i Word) får en ny PDF
         LaunchedEffect(r.serial) {
