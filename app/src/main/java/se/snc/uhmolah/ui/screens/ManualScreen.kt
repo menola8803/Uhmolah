@@ -140,6 +140,7 @@ object Manual {
         "Avtalet" to listOf(
             "Avtalet är alltid på engelska, i samma tema och struktur som SNC:s Interaction and Advisory Fee Agreement.",
             "• Innehåll: parter, avgifter, informationstid, betalningsuppgifter (punkt 7.4), registrerad interaktion med kanal, tider, plats, belopp och använda filer med storlek, samt underskrifter.",
+            "• Avtalet skapas direkt när timern startar (ärendenummer, kanal, datum, starttid) och skrivs om när timern stoppas med telefonnummer, start- och stopptid, datum, belopp och filer. Under Justera ändrar du namn, företag, org.nr, plats m.m. – avtalet skrivs om. Ändrar och sparar du DOCX-filen själv görs PDF:en om när ärendet öppnas.",
             "• Fil: Agreement_UHM-….docx och .pdf (engelska) i ärendets mapp – ett dokument med uppdrag, tid, belopp, moms, att betala och betalningsuppgifter. Fakturor från äldre versioner tas bort när ärendet öppnas.",
         ),
         "Mappar och delning" to listOf(
@@ -263,6 +264,7 @@ object Manual {
         "The agreement" to listOf(
             "The agreement is always in English, with the same theme and structure as SNC's Interaction and Advisory Fee Agreement.",
             "• Contents: parties, fees, information period, payment details (section 7.4), recorded interaction with channel, times, place, amount and files used with sizes, and signatures.",
+            "• The agreement is created as soon as the timer starts (case number, channel, date, start time) and written again when the timer stops with phone number, start and stop time, date, amount and files. Under Adjust you change name, company, reg. no., place etc. – the agreement is written again. If you change and save the DOCX file yourself, the PDF is made again when the case is opened.",
             "• File: Agreement_UHM-….docx and .pdf (English) in the case folder – one document with assignment, time, amount, VAT, total to pay and payment details. Invoices from older versions are deleted when the case is opened.",
         ),
         "Folders and sharing" to listOf(

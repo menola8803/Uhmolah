@@ -205,6 +205,13 @@ class RecorderService : LifecycleService() {
         if (outgoing && armed) watchOutgoingAnswer(source)
         autoInfoMessage(record)
         Place.lookup(this) { place -> RecordingSession.update { it.copy(place = place) } }
+        // Avtalet (en DOCX och en PDF) skapas direkt när timern startar: ärendenummer, kanal, datum och starttid.
+        // När timern stoppas skrivs samma avtal om med telefonnummer, start- och stopptid, datum, belopp och filer.
+        val app = applicationContext
+        kotlin.concurrent.thread {
+            Thread.sleep(3000) // plats och telefonnummer hinner ofta komma först
+            runCatching { writeCaseDocuments(app, RecordingSession.current.value ?: record) }
+        }
 
         val usesCamera = source == Source.DUAL_VIDEO
         goForeground(

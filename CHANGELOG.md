@@ -3,9 +3,11 @@
 Varje avsnitt visas i appen under Uppdateringar, på svenska eller engelska efter appens språk. Svenska först, sedan rubriken ### English och samma punkter på engelska. Manualen i appen (ManualScreen.kt) och README uppdateras i samma version som funktionen.
 
 ## 1.1.22
+- Samtal: avtalet (en DOCX och en PDF) skapas direkt när timern startar och skrivs om när den stoppas med telefonnummer, start- och stopptid, datum, belopp och filer; namn, företag, org.nr m.m. kan ändras efteråt under Justera (avtalet skrivs om), och en DOCX som sparats om ger en ny PDF när ärendet öppnas
 - Samtal: bara ett dokument per ärende – avtalet Agreement_UHM-….docx och .pdf med belopp, moms, att betala och betalningsuppgifter. Ingen separat faktura skapas, knappen Faktura är borttagen, och fakturor från äldre versioner tas bort när ärendet öppnas
 
 ### English
+- Calls: the agreement (one DOCX and one PDF) is created as soon as the timer starts and written again when it stops with phone number, start and stop time, date, amount and files; name, company, reg. no. etc. can be changed afterwards under Adjust (the agreement is written again), and a DOCX saved again gives a new PDF when the case is opened
 - Calls: only one document per case – the agreement Agreement_UHM-….docx and .pdf with amount, VAT, total to pay and payment details. No separate invoice is created, the Invoice button is removed, and invoices from older versions are deleted when the case is opened
 
 ## 1.1.21
