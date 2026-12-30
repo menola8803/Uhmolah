@@ -5,11 +5,13 @@ Varje avsnitt visas i appen under Uppdateringar, på svenska eller engelska efte
 ## 1.1.22
 - Samtal: avtalet (en DOCX och en PDF) skapas direkt när timern startar och skrivs om när den stoppas med telefonnummer, start- och stopptid, datum, belopp och filer; namn, företag, org.nr m.m. kan ändras efteråt under Justera (avtalet skrivs om), och en DOCX som sparats om ger en ny PDF när ärendet öppnas
 - Bokningar (dag, vecka, månad): avtalet skrivs nu också om när bokningen startar på starttiden (Started …, Stopped: pågår), precis som för samtal; det skapas redan när du bokar och skrivs om vid stopp och när du ändrar
+- Fakturan (demofakturan i Download/Demo) har nu SNC:s underskriftsblock med signatur och sigill, som avtalet
 - Samtal: bara ett dokument per ärende – avtalet Agreement_UHM-….docx och .pdf med belopp, moms, att betala och betalningsuppgifter. Ingen separat faktura skapas, knappen Faktura är borttagen, och fakturor från äldre versioner tas bort när ärendet öppnas
 
 ### English
 - Calls: the agreement (one DOCX and one PDF) is created as soon as the timer starts and written again when it stops with phone number, start and stop time, date, amount and files; name, company, reg. no. etc. can be changed afterwards under Adjust (the agreement is written again), and a DOCX saved again gives a new PDF when the case is opened
 - Bookings (day, week, month): the agreement is now also written again when the booking starts at its start time (Started …, Stopped: ongoing), just as for calls; it is already created when you book and written again at stop and when you edit
+- The invoice (demo invoice in Download/Demo) now has SNC's signature block with signature and seal, like the agreement
 - Calls: only one document per case – the agreement Agreement_UHM-….docx and .pdf with amount, VAT, total to pay and payment details. No separate invoice is created, the Invoice button is removed, and invoices from older versions are deleted when the case is opened
 
 ## 1.1.21

@@ -26,18 +26,18 @@ class InvoiceWriter(private val context: Context) {
         val uri = if (demo) storage.createDemoFile("Demo-" + fileName(record), "application/pdf")
             else storage.createFile(record.serial, fileName(record), "application/pdf")
         val repo = SignatureSealRepository(context)
-        val seal = repo.sealImage(repo.load())?.let { BitmapFactory.decodeByteArray(it.png, 0, it.png.size) }
+        val settings = repo.load()
+        val sigImg = repo.signatureImage()
+        val sealImg = repo.sealImage(settings)
+        fun bmp(i: DocxWriter.Image?) = i?.let { BitmapFactory.decodeByteArray(it.png, 0, it.png.size) }
         val doc = build(record, company, lang)
-        val layout = ContractLayout(doc, signature = null, seal = null)
+        // Signatur och sigill i underskriftsblocket, som i avtalet
+        val layout = ContractLayout(doc, bmp(sigImg), bmp(sealImg), settings.sealOverSignature)
         storage.write(uri) { out ->
             val pdf = PdfDocument()
             for (i in 0 until layout.pageCount) {
                 val page = pdf.startPage(PdfDocument.PageInfo.Builder(595, 842, i + 1).create())
                 layout.draw(page.canvas, i)
-                // Sigillet nere till höger på sista sidan
-                if (seal != null && i == layout.pageCount - 1) {
-                    page.canvas.drawBitmap(seal, null, android.graphics.RectF(445f, 690f, 535f, 780f), android.graphics.Paint(android.graphics.Paint.FILTER_BITMAP_FLAG))
-                }
                 pdf.finishPage(page)
             }
             pdf.writeTo(out); pdf.close()
@@ -47,7 +47,7 @@ class InvoiceWriter(private val context: Context) {
             val docxName = docxName(fileName(record))
             val mime = CaseStorage.mimeFor("docx")
             val d = if (demo) storage.createDemoFile("Demo-$docxName", mime) else storage.createFile(record.serial, docxName, mime)
-            storage.write(d) { out -> DocxWriter().write(out, doc, null, repo.sealImage(repo.load())) }
+            storage.write(d) { out -> DocxWriter().write(out, doc, sigImg, sealImg, settings.sealOverSignature) }
         }
         return uri
     }
@@ -113,6 +113,10 @@ class InvoiceWriter(private val context: Context) {
                 Block.Para(listOf(Span(if (en) "Please pay by the due date and state the invoice number ${r.serial} as reference."
                     else "Betala senast på förfallodagen och ange fakturanumret ${r.serial} som referens."))),
                 ContractText.paymentBlock(r, co, en),
+                // Underskrift för SNC (signatur och sigill), som i avtalet
+                Block.Signatures(if (en) "For Scandinavian Nexum\nConsulting AB (SNC)" else "För Scandinavian Nexum\nConsulting AB (SNC)",
+                    "", if (en) "Signature" else "Underskrift", "${co.ceoName} CEO",
+                    (if (en) "Company reg. no. " else "Org.nr ") + co.orgNumber, "", ""),
             )
             return ContractText.Doc(
                 blocks,
